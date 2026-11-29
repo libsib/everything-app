@@ -1,0 +1,98 @@
+# Everything
+
+A minimal, privacy-first mobile toolbox: video, PDF, and (soon) audio/image tools that run **entirely on the phone** — no uploads, no accounts.
+
+Built with Expo (SDK 58) + React Native 0.88 + TypeScript, Expo Router, bun.
+
+Current version: **0.2.0**
+
+---
+
+## Status
+
+### Built
+
+| Area  | Tool               | What it does                                                                                                                                                | Engine                                           |
+| ----- | ------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------ |
+| Video | **Compress video** | Pick a video → Small 480p / Balanced 720p / High 1080p → progress + cancel → save to gallery / share. Shows size estimate and % saved; strips GPS metadata. | `react-native-compressor` (hardware encoders)    |
+| PDF   | **Merge PDFs**     | Pick several PDFs, reorder/remove, merge into one.                                                                                                          | `@cantoo/pdf-lib`                                |
+| PDF   | **Split PDF**      | Page previews → Extract selected / Remove selected / Split every page into its own file.                                                                    | `@cantoo/pdf-lib` + `react-native-pdf-thumbnail` |
+| PDF   | **Images → PDF**   | Pick photos in order → A4 or fit-to-image, margin on/off → one PDF. Images normalised to JPEG, capped at ~300 dpi.                                          | `@cantoo/pdf-lib` + `expo-image-manipulator`     |
+| PDF   | **Compress PDF**   | Strong / Balanced / Light. Re-encodes the JPEG photos inside the PDF; tells you when there's nothing to gain.                                               | `@cantoo/pdf-lib` + `expo-image-manipulator`     |
+
+**Platform & infrastructure**
+
+- Feature-isolated architecture, enforced by ESLint (see [AGENTS.md](AGENTS.md)).
+- Home screen grouped by category (Video / PDF / Audio) with icons; planned tools show as "Soon".
+- Shared output flow for every tool: Share, plus **Save to folder** on Android.
+- Light/dark theme following the system.
+- Versioning from `package.json` → app version, Android `versionCode`, iOS `buildNumber`.
+- Local APK build script → `dist/everything-v<version>-<code>-<type>.apk`.
+
+### Verification so far
+
+| Check                                                         | Status                                                                                                |
+| ------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------- |
+| Typecheck, lint (incl. boundary rules), prettier, expo-doctor | ✅ passing                                                                                            |
+| Android release build — v0.1.1 (video only)                   | ✅ built                                                                                              |
+| Android release build — v0.2.0 (with PDF tools)               | ✅ built (`dist/everything-v0.2.0-200-release.apk`, `react-native-pdf-thumbnail` compiles on RN 0.88) |
+| iOS build                                                     | ❌ not possible locally yet (Xcode not installed)                                                     |
+| On-device testing of any tool                                 | ❌ not done yet                                                                                       |
+
+### Missing / next
+
+**Must do before a real release**
+
+- [ ] Test every tool on a real Android phone (video compress, all 4 PDF tools).
+- [x] Build v0.2.0 APK and confirm the PDF page-preview library compiles.
+- [ ] Real Android signing key (release APKs currently use Expo's debug keystore — fine for sideloading only).
+- [ ] Final bundle ID (`com.everythingapp.app` is a placeholder and can't change after store release).
+- [ ] App icon and splash screen (still the Expo defaults).
+- [ ] iOS build (install Xcode, or use EAS cloud builds).
+
+**Known limitations (v1)**
+
+- Video compression stops if you leave the app — no background processing yet (needs an Android foreground service / iOS background task).
+- PDF tools load the whole file into memory → files over ~150 MB show a warning and may fail on low-end phones.
+- Split "every page" produces one file + share button per page — clumsy for long PDFs (zip output would be better).
+- Split renders all page previews up front — slow to open 300+ page PDFs.
+- Compress PDF only shrinks JPEG images; skips PNG-style/JBIG2/JPEG2000 images, CMYK images and masks. Text-only PDFs won't shrink.
+- Password-protected PDFs are rejected (no unlock prompt yet).
+- No CI — checks only run locally.
+
+**Planned tools**
+
+- [ ] Audio: extract audio from video, compress/convert audio.
+- [ ] Image: compress / resize / convert (HEIC → JPEG).
+- [ ] PDF: PDF → images, rotate pages, password protect/unlock.
+- [ ] Video: trim, convert to GIF, mute.
+- [ ] "Compress anything" hub that routes a picked file to the right tool.
+
+**Nice to have**
+
+- [ ] CI on PRs (lint + typecheck + prettier).
+- [ ] Recent outputs / history screen.
+- [ ] Receive files via the system share sheet ("Share to Everything").
+
+---
+
+## Develop
+
+```bash
+bun install
+bun start                 # dev server (also generates typed routes in .expo/types)
+bun run android           # build + run a dev build on a connected device/emulator
+bun run lint && bun run typecheck && bun run fmt:check
+```
+
+Run `bun start` once after cloning — typed routes are generated into `.expo/types`, and `tsc` fails on new routes until they exist.
+
+## Build an APK locally
+
+```bash
+bun run version:patch     # or version:minor for new tools
+bun run build:apk         # release, arm64 → dist/
+adb install -r dist/everything-v<version>-<code>-release.apk
+```
+
+See [AGENTS.md](AGENTS.md) for architecture rules, adding a feature, and versioning details.

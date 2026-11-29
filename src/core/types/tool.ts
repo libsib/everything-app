@@ -1,5 +1,7 @@
 import type { Href } from 'expo-router';
 
+import type { IconName } from '../ui/Icon';
+
 export type ToolCategory = 'video' | 'audio' | 'pdf' | 'image';
 
 /**
@@ -11,6 +13,8 @@ export type ToolManifest = {
   title: string;
   description: string;
   category: ToolCategory;
+  /** MaterialCommunityIcons name. */
+  icon: IconName;
   /** Route that opens the tool. Omit for "coming soon" entries. */
   href?: Href;
 };

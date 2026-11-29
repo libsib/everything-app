@@ -5,5 +5,6 @@ export const manifest: ToolManifest = {
   title: 'Compress video',
   description: 'Shrink videos for sharing',
   category: 'video',
+  icon: 'video-outline',
   href: '/tools/video-compress',
 };
