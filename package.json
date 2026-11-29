@@ -1,7 +1,21 @@
 {
   "name": "everything-app",
-  "version": "1.0.0",
+  "version": "0.1.1",
   "main": "expo-router/entry",
+  "scripts": {
+    "start": "expo start",
+    "android": "expo run:android",
+    "ios": "expo run:ios",
+    "lint": "expo lint",
+    "typecheck": "tsc --noEmit",
+    "fmt": "prettier --write .",
+    "fmt:check": "prettier --check .",
+    "doctor": "expo-doctor",
+    "build:apk": "./scripts/local-apk-build.sh",
+    "version:patch": "npm version patch --no-git-tag-version",
+    "version:minor": "npm version minor --no-git-tag-version",
+    "version:major": "npm version major --no-git-tag-version"
+  },
   "dependencies": {
     "expo": "~58.1.0",
     "expo-constants": "~58.0.16",
@@ -27,16 +41,6 @@
     "eslint-import-resolver-typescript": "^4.4.5",
     "prettier": "^3.10.1",
     "typescript": "~6.0.3"
-  },
-  "scripts": {
-    "start": "expo start",
-    "android": "expo run:android",
-    "ios": "expo run:ios",
-    "lint": "expo lint",
-    "typecheck": "tsc --noEmit",
-    "fmt": "prettier --write .",
-    "fmt:check": "prettier --check .",
-    "doctor": "expo-doctor"
   },
   "private": true
 }

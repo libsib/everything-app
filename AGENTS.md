@@ -78,3 +78,26 @@ Rules (enforced by ESLint in `eslint.config.js`):
 2. Add a route: `src/app/tools/<name>.tsx`.
 3. Add its manifest to `src/features/registry.ts`.
 4. Run `bun run lint && bun run typecheck && bun run fmt:check`.
+
+## Versioning & local builds
+
+- **`package.json` `version` is the single source of truth.** `app.config.js` derives:
+  - `expo.version` = `x.y.z`
+  - `android.versionCode` / `ios.buildNumber` = `x*10000 + y*100 + z` (each part must stay 0–99)
+- Don't put `version` in `app.json`.
+- Bump before every build you hand out (Android refuses to install a lower or equal `versionCode` over an existing install):
+  - `bun run version:patch` — fixes (0.1.0 → 0.1.1)
+  - `bun run version:minor` — new feature/tool (0.1.1 → 0.2.0)
+  - `bun run version:major` — breaking/1.0
+- Check what Expo sees: `bunx expo config --type public | grep -i version`
+
+Local APK (no EAS):
+
+```bash
+bun run build:apk                       # release, arm64 → dist/everything-v<ver>-<code>-release.apk
+./scripts/local-apk-build.sh debug      # debug (needs `bun start` running)
+ARCH=all ./scripts/local-apk-build.sh   # all CPU architectures
+adb install -r dist/<apk>
+```
+
+Release APKs are currently signed with the **debug keystore** (Expo default) — fine for sideloading, not for the Play Store.
