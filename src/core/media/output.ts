@@ -1,0 +1,40 @@
+import { Directory, File, Paths } from 'expo-file-system';
+import { Platform } from 'react-native';
+
+export type OutputFile = { uri: string; name: string; size: number };
+
+/** Temp folder for generated files. Cleared by the OS under storage pressure. */
+function outputDir(): Directory {
+  const dir = new Directory(Paths.cache, 'outputs');
+  dir.create({ intermediates: true, idempotent: true });
+  return dir;
+}
+
+/** Writes bytes to a new file in the output folder (name is made unique). */
+export async function writeOutput(name: string, bytes: Uint8Array): Promise<OutputFile> {
+  const dot = name.lastIndexOf('.');
+  const base = dot > 0 ? name.slice(0, dot) : name;
+  const ext = dot > 0 ? name.slice(dot) : '';
+  const unique = `${base}-${Date.now().toString(36)}${ext}`;
+  const file = new File(outputDir(), unique);
+  await file.write(bytes);
+  return { uri: file.uri, name: unique, size: file.size };
+}
+
+/** "report.pdf" -> "report" */
+export function baseName(fileName: string): string {
+  const dot = fileName.lastIndexOf('.');
+  return dot > 0 ? fileName.slice(0, dot) : fileName;
+}
+
+/**
+ * Android: lets the user pick a folder and copies the file there.
+ * Returns false if not supported (iOS — use the share sheet's "Save to Files").
+ */
+export async function saveToFolder(file: OutputFile, mimeType: string): Promise<boolean> {
+  if (Platform.OS !== 'android') return false;
+  const dir = await Directory.pickDirectoryAsync();
+  const target = dir.createFile(file.name, mimeType);
+  await target.write(await new File(file.uri).bytes());
+  return true;
+}
