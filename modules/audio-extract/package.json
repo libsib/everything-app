@@ -1,0 +1,6 @@
+{
+  "name": "audio-extract",
+  "version": "1.0.0",
+  "description": "Local Expo module to extract audio tracks from local videos on-device.",
+  "main": "index.ts"
+}

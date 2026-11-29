@@ -10,15 +10,22 @@ function outputDir(): Directory {
   return dir;
 }
 
-/** Writes bytes to a new file in the output folder (name is made unique). */
-export async function writeOutput(name: string, bytes: Uint8Array): Promise<OutputFile> {
+/** Builds a unique file handle inside the output cache directory. */
+export function reserveOutputPath(name: string): { uri: string; name: string } {
   const dot = name.lastIndexOf('.');
   const base = dot > 0 ? name.slice(0, dot) : name;
   const ext = dot > 0 ? name.slice(dot) : '';
   const unique = `${base}-${Date.now().toString(36)}${ext}`;
   const file = new File(outputDir(), unique);
+  return { uri: file.uri, name: unique };
+}
+
+/** Writes bytes to a new file in the output folder (name is made unique). */
+export async function writeOutput(name: string, bytes: Uint8Array): Promise<OutputFile> {
+  const target = reserveOutputPath(name);
+  const file = new File(target.uri);
   await file.write(bytes);
-  return { uri: file.uri, name: unique, size: file.size };
+  return { uri: file.uri, name: target.name, size: file.size };
 }
 
 /** "report.pdf" -> "report" */

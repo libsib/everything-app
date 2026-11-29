@@ -1,0 +1,18 @@
+[
+    {
+        "merged": "expo.modules.audioextract.audio-extract-release-27:/layout-v21/notification_action.xml",
+        "source": "expo.modules.audioextract.audio-extract-core-1.13.1-1:/layout-v21/notification_action.xml"
+    },
+    {
+        "merged": "expo.modules.audioextract.audio-extract-release-27:/layout-v21/notification_template_custom_big.xml",
+        "source": "expo.modules.audioextract.audio-extract-core-1.13.1-1:/layout-v21/notification_template_custom_big.xml"
+    },
+    {
+        "merged": "expo.modules.audioextract.audio-extract-release-27:/layout-v21/notification_template_icon_group.xml",
+        "source": "expo.modules.audioextract.audio-extract-core-1.13.1-1:/layout-v21/notification_template_icon_group.xml"
+    },
+    {
+        "merged": "expo.modules.audioextract.audio-extract-release-27:/layout-v21/notification_action_tombstone.xml",
+        "source": "expo.modules.audioextract.audio-extract-core-1.13.1-1:/layout-v21/notification_action_tombstone.xml"
+    }
+]

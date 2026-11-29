@@ -4,6 +4,7 @@
  */
 import type { ToolManifest } from '@/core/types/tool';
 
+import { manifest as audioExtract } from './audio-extract';
 import { manifest as imagesToPdf } from './images-to-pdf';
 import { manifest as pdfCompress } from './pdf-compress';
 import { manifest as pdfMerge } from './pdf-merge';
@@ -16,12 +17,5 @@ export const TOOLS: readonly ToolManifest[] = [
   pdfSplit,
   imagesToPdf,
   pdfCompress,
-  // Planned — shown as "Soon" until they have a href.
-  {
-    id: 'audio-extract',
-    title: 'Extract audio',
-    description: 'Pull audio out of a video',
-    category: 'audio',
-    icon: 'music-note-outline',
-  },
+  audioExtract,
 ];

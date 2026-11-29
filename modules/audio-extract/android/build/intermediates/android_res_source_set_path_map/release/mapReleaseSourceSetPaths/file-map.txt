@@ -1,0 +1,9 @@
+expo.modules.audioextract.audio-extract-pngs-0 /Users/pradeepkumar/Desktop/code/everything-app/modules/audio-extract/android/build/generated/res/pngs/release
+expo.modules.audioextract.audio-extract-updated_navigation_xml-1 /Users/pradeepkumar/Desktop/code/everything-app/modules/audio-extract/android/build/generated/updated_navigation_xml/release
+expo.modules.audioextract.audio-extract-mergeReleaseResources-2 /Users/pradeepkumar/Desktop/code/everything-app/modules/audio-extract/android/build/intermediates/incremental/release/mergeReleaseResources/merged.dir
+expo.modules.audioextract.audio-extract-mergeReleaseResources-3 /Users/pradeepkumar/Desktop/code/everything-app/modules/audio-extract/android/build/intermediates/incremental/release/mergeReleaseResources/stripped.dir
+expo.modules.audioextract.audio-extract-release-4 /Users/pradeepkumar/Desktop/code/everything-app/modules/audio-extract/android/build/intermediates/merged_res/release/mergeReleaseResources
+expo.modules.audioextract.audio-extract-release-5 /Users/pradeepkumar/Desktop/code/everything-app/modules/audio-extract/android/build/intermediates/packaged_res/release/packageReleaseResources
+expo.modules.audioextract.audio-extract-main-6 /Users/pradeepkumar/Desktop/code/everything-app/modules/audio-extract/android/src/main/res
+expo.modules.audioextract.audio-extract-release-7 /Users/pradeepkumar/Desktop/code/everything-app/modules/audio-extract/android/src/release/res
+gradleHome-0 /Users/pradeepkumar/.gradle
