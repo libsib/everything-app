@@ -4,7 +4,7 @@ A minimal, privacy-first mobile toolbox: video, PDF, audio, and (soon) image too
 
 Built with Expo (SDK 58) + React Native 0.88 + TypeScript, Expo Router, bun.
 
-Current version: **0.2.0**
+Current version: **0.3.0** · **[Download Android APK (Releases)](https://github.com/libsib/everything-app/releases/latest)**
 
 ---
 
@@ -43,21 +43,22 @@ Current version: **0.2.0**
 
 ### Verification so far
 
-| Check                                                         | Status                                                                                 |
-| ------------------------------------------------------------- | -------------------------------------------------------------------------------------- |
-| Typecheck, lint (incl. boundary rules), prettier, expo-doctor | ✅ passing                                                                             |
-| Android release build — v0.1.1 (video only)                   | ✅ built                                                                               |
-| Android release build — v0.2.0 (PDF tools + Extract audio)    | ✅ built (`dist/everything-v0.2.0-200-release.apk`, native modules compile on RN 0.88) |
-| iOS build                                                     | ❌ not possible locally yet (Xcode not installed)                                      |
-| On-device testing of all tools                                | ⚠️ in progress                                                                         |
+| Check                                                         | Status                                                                             |
+| ------------------------------------------------------------- | ---------------------------------------------------------------------------------- |
+| Typecheck, lint (incl. boundary rules), prettier, expo-doctor | ✅ passing                                                                         |
+| Android release build — v0.1.1 (video only)                   | ✅ built                                                                           |
+| Android release build — v0.2.0 (PDF tools)                    | ✅ built (`react-native-pdf-thumbnail` compiles on RN 0.88)                        |
+| Android release build — v0.3.0 (sidebar + Extract audio)      | ✅ built & signed with release keystore (`dist/everything-v0.3.0-300-release.apk`) |
+| iOS build                                                     | ❌ not possible locally yet (Xcode not installed)                                  |
+| On-device testing of all tools                                | ⚠️ in progress                                                                     |
 
 ### Missing / next
 
-**Must do before a real release**
+**Must do before a real store release**
 
 - [ ] Test every tool on a real Android phone (video compress, all 4 PDF tools, extract audio).
-- [x] Build v0.2.0 APK and confirm native modules (`react-native-pdf-thumbnail`, `modules/audio-extract`) compile.
-- [ ] Real Android signing key (release APKs currently use Expo's debug keystore — fine for sideloading only).
+- [x] Build v0.3.0 APK and confirm native modules (`react-native-pdf-thumbnail`, `modules/audio-extract`) compile.
+- [x] Release Android signing keystore (local `.jks` wired via `plugins/withAndroidReleaseSigning.js`, kept out of git).
 - [ ] Final bundle ID (`com.everythingapp.app` is a placeholder and can't change after store release).
 - [ ] App icon and splash screen (still the Expo defaults).
 - [ ] iOS build (install Xcode, or use EAS cloud builds).

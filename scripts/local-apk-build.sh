@@ -29,6 +29,20 @@ if command -v brew >/dev/null && brew --prefix openjdk@17 >/dev/null 2>&1; then
   export PATH="$JAVA_HOME/bin:$PATH"
 fi
 
+# Load local release signing credentials if present (never committed to git).
+if [ "$BUILD_TYPE" = "release" ] && [ -z "${EVERYTHING_STORE_FILE:-}" ] && [ -f "$HOME/.android/everything-release.env" ]; then
+  # shellcheck disable=SC1091
+  . "$HOME/.android/everything-release.env"
+fi
+
+if [ "$BUILD_TYPE" = "release" ]; then
+  if [ -n "${EVERYTHING_STORE_FILE:-}" ]; then
+    echo "==> Signing release APK with keystore: $EVERYTHING_STORE_FILE"
+  else
+    echo "==> WARNING: EVERYTHING_STORE_FILE not set; release APK will use debug keystore" >&2
+  fi
+fi
+
 VERSION="$(node -p "require('./package.json').version")"
 VERSION_CODE="$(bunx expo config --type public --json | node -e "let s='';process.stdin.on('data',d=>s+=d).on('end',()=>console.log(JSON.parse(s).android.versionCode))")"
 
