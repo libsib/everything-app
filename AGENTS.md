@@ -39,3 +39,42 @@ Docs: https://docs.expo.dev/eas/index.md
 - If `ios/` and `android/` directories do not exist, they are generated (Continuous Native Generation). Never create or edit them by hand — configure native behavior in `app.json` and config plugins.
 - Expo Go only includes its bundled native modules. After adding a library with native code, the app needs a development build: `npx expo run:ios|android` locally, or `eas build --profile development`.
 - Prefer recommended Expo modules over third-party libraries, and check your available skills before adding dependencies. Docs: https://docs.expo.dev/versions/latest/index.md
+
+## Project architecture — feature isolation
+
+The app is a collection of independent tools (video, audio, PDF, …). **One feature must never break another.**
+
+```
+src/
+  app/                    # Expo Router routes ONLY — thin files that re-export a feature screen
+    _layout.tsx
+    index.tsx             # home: renders tiles from the registry
+    tools/<feature>.tsx   # `export { Screen as default } from '@/features/<feature>'`
+  core/                   # shared, feature-agnostic building blocks
+    ui/                   # Button, Card, Screen, Text, ProgressBar, theme
+    media/                # pick / save / share / file helpers
+    utils/                # formatting etc.
+    types/tool.ts         # ToolManifest
+  features/
+    registry.ts           # the ONLY file that imports every feature (manifests)
+    <feature>/
+      index.ts            # public API: `manifest` + `Screen`
+      manifest.ts
+      screens/ components/ hooks/ lib/
+      lib/engine.ts       # the only file touching that feature's native library
+modules/                  # (future) local Expo native modules, one per engine
+```
+
+Rules (enforced by ESLint in `eslint.config.js`):
+
+- A feature may import from `@/core/*` and from itself — **never from another feature**.
+- `core/` must never import from `features/` or `app/`.
+- Outside a feature, import only its index (`@/features/video-compress`), never deep paths.
+- Need something in two features? Move it into `core/`.
+
+### Adding a feature
+
+1. Create `src/features/<name>/` with `manifest.ts`, `index.ts`, `screens/`.
+2. Add a route: `src/app/tools/<name>.tsx`.
+3. Add its manifest to `src/features/registry.ts`.
+4. Run `bun run lint && bun run typecheck && bun run fmt:check`.
