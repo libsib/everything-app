@@ -1,3 +1,8 @@
+<img width="437" height="913" alt="Screenshot 2026-11-29 at 8 10 16 PM" src="https://github.com/user-attachments/assets/0a52f682-dacc-4e7b-ad93-270b61bb2821" />
+<img width="448" height="832" alt="Screenshot 2026-11-29 at 8 10 27 PM" src="https://github.com/user-attachments/assets/218bd1bb-1c2f-49b3-9ac7-574f1d54f8b1" />
+<img width="454" height="885" alt="Screenshot 2026-11-29 at 8 10 33 PM" src="https://github.com/user-attachments/assets/671617d9-cc90-4c9f-a3ba-8b557cc9a9b0" />
+<img width="431" height="916" alt="Screenshot 2026-11-29 at 8 10 41 PM" src="https://github.com/user-attachments/assets/139c9c6f-3d39-41d3-b203-c6009e55be8a" />
+
 # Everything
 
 A minimal, privacy-first mobile toolbox: video, PDF, and (soon) audio/image tools that run **entirely on the phone** — no uploads, no accounts.
