@@ -16,7 +16,7 @@ export default function RootLayout() {
           contentStyle: { backgroundColor: t.bg },
         }}
       >
-        <Stack.Screen name="index" options={{ title: 'Everything' }} />
+        <Stack.Screen name="index" options={{ title: 'PDF' }} />
       </Stack>
     </>
   );

@@ -7,5 +7,6 @@ export * from './ProgressBar';
 export * from './ReorderList';
 export * from './Screen';
 export * from './Segmented';
+export * from './Sidebar';
 export * from './Text';
 export * from './theme';
