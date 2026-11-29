@@ -1,11 +1,6 @@
-<img width="437" height="913" alt="Screenshot 2026-11-29 at 8 10 16 PM" src="https://github.com/user-attachments/assets/0a52f682-dacc-4e7b-ad93-270b61bb2821" />
-<img width="448" height="832" alt="Screenshot 2026-11-29 at 8 10 27 PM" src="https://github.com/user-attachments/assets/218bd1bb-1c2f-49b3-9ac7-574f1d54f8b1" />
-<img width="454" height="885" alt="Screenshot 2026-11-29 at 8 10 33 PM" src="https://github.com/user-attachments/assets/671617d9-cc90-4c9f-a3ba-8b557cc9a9b0" />
-<img width="431" height="916" alt="Screenshot 2026-11-29 at 8 10 41 PM" src="https://github.com/user-attachments/assets/139c9c6f-3d39-41d3-b203-c6009e55be8a" />
-
 # Everything
 
-A minimal, privacy-first mobile toolbox: video, PDF, and (soon) audio/image tools that run **entirely on the phone** — no uploads, no accounts.
+A minimal, privacy-first mobile toolbox: video, PDF, audio, and (soon) image tools that run **entirely on the phone** — no uploads, no accounts.
 
 Built with Expo (SDK 58) + React Native 0.88 + TypeScript, Expo Router, bun.
 
@@ -13,22 +8,34 @@ Current version: **0.2.0**
 
 ---
 
+## Screenshots
+
+<p align="center">
+  <img width="200" alt="Everything app screenshot 1" src="https://github.com/user-attachments/assets/0a52f682-dacc-4e7b-ad93-270b61bb2821" />
+  <img width="200" alt="Everything app screenshot 2" src="https://github.com/user-attachments/assets/218bd1bb-1c2f-49b3-9ac7-574f1d54f8b1" />
+  <img width="200" alt="Everything app screenshot 3" src="https://github.com/user-attachments/assets/671617d9-cc90-4c9f-a3ba-8b557cc9a9b0" />
+  <img width="200" alt="Everything app screenshot 4" src="https://github.com/user-attachments/assets/139c9c6f-3d39-41d3-b203-c6009e55be8a" />
+</p>
+
+---
+
 ## Status
 
 ### Built
 
-| Area  | Tool               | What it does                                                                                                                                                | Engine                                           |
-| ----- | ------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------ |
-| Video | **Compress video** | Pick a video → Small 480p / Balanced 720p / High 1080p → progress + cancel → save to gallery / share. Shows size estimate and % saved; strips GPS metadata. | `react-native-compressor` (hardware encoders)    |
-| PDF   | **Merge PDFs**     | Pick several PDFs, reorder/remove, merge into one.                                                                                                          | `@cantoo/pdf-lib`                                |
-| PDF   | **Split PDF**      | Page previews → Extract selected / Remove selected / Split every page into its own file.                                                                    | `@cantoo/pdf-lib` + `react-native-pdf-thumbnail` |
-| PDF   | **Images → PDF**   | Pick photos in order → A4 or fit-to-image, margin on/off → one PDF. Images normalised to JPEG, capped at ~300 dpi.                                          | `@cantoo/pdf-lib` + `expo-image-manipulator`     |
-| PDF   | **Compress PDF**   | Strong / Balanced / Light. Re-encodes the JPEG photos inside the PDF; tells you when there's nothing to gain.                                               | `@cantoo/pdf-lib` + `expo-image-manipulator`     |
+| Area  | Tool               | What it does                                                                                                                                                | Engine                                                                          |
+| ----- | ------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------- |
+| Video | **Compress video** | Pick a video → Small 480p / Balanced 720p / High 1080p → progress + cancel → save to gallery / share. Shows size estimate and % saved; strips GPS metadata. | `react-native-compressor` (hardware encoders)                                   |
+| PDF   | **Merge PDFs**     | Pick several PDFs, reorder/remove, merge into one.                                                                                                          | `@cantoo/pdf-lib`                                                               |
+| PDF   | **Split PDF**      | Page previews → Extract selected / Remove selected / Split every page into its own file.                                                                    | `@cantoo/pdf-lib` + `react-native-pdf-thumbnail`                                |
+| PDF   | **Images → PDF**   | Pick photos in order → A4 or fit-to-image, margin on/off → one PDF. Images normalised to JPEG, capped at ~300 dpi.                                          | `@cantoo/pdf-lib` + `expo-image-manipulator`                                    |
+| PDF   | **Compress PDF**   | Strong / Balanced / Light. Re-encodes the JPEG photos inside the PDF; tells you when there's nothing to gain.                                               | `@cantoo/pdf-lib` + `expo-image-manipulator`                                    |
+| Audio | **Extract audio**  | Pick a video from library or files → M4A (AAC lossless copy / transcode) or WAV → progress + cancel → share / save to folder.                               | Local Expo module (`MediaExtractor`/`MediaMuxer`/`MediaCodec` + `AVFoundation`) |
 
 **Platform & infrastructure**
 
-- Feature-isolated architecture, enforced by ESLint (see [AGENTS.md](AGENTS.md)).
-- Home screen grouped by category (Video / PDF / Audio) with icons; planned tools show as "Soon".
+- Feature-isolated architecture, enforced by ESLint (see [AGENTS.md](AGENTS.md)), plus `modules/` for local Expo native modules.
+- Home screen with a slide-out sections sidebar (`PDF`, `Video`, `Audio`, and `All tools`).
 - Shared output flow for every tool: Share, plus **Save to folder** on Android.
 - Light/dark theme following the system.
 - Versioning from `package.json` → app version, Android `versionCode`, iOS `buildNumber`.
@@ -36,20 +43,20 @@ Current version: **0.2.0**
 
 ### Verification so far
 
-| Check                                                         | Status                                                                                                |
-| ------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------- |
-| Typecheck, lint (incl. boundary rules), prettier, expo-doctor | ✅ passing                                                                                            |
-| Android release build — v0.1.1 (video only)                   | ✅ built                                                                                              |
-| Android release build — v0.2.0 (with PDF tools)               | ✅ built (`dist/everything-v0.2.0-200-release.apk`, `react-native-pdf-thumbnail` compiles on RN 0.88) |
-| iOS build                                                     | ❌ not possible locally yet (Xcode not installed)                                                     |
-| On-device testing of any tool                                 | ❌ not done yet                                                                                       |
+| Check                                                         | Status                                                                                 |
+| ------------------------------------------------------------- | -------------------------------------------------------------------------------------- |
+| Typecheck, lint (incl. boundary rules), prettier, expo-doctor | ✅ passing                                                                             |
+| Android release build — v0.1.1 (video only)                   | ✅ built                                                                               |
+| Android release build — v0.2.0 (PDF tools + Extract audio)    | ✅ built (`dist/everything-v0.2.0-200-release.apk`, native modules compile on RN 0.88) |
+| iOS build                                                     | ❌ not possible locally yet (Xcode not installed)                                      |
+| On-device testing of all tools                                | ⚠️ in progress                                                                         |
 
 ### Missing / next
 
 **Must do before a real release**
 
-- [ ] Test every tool on a real Android phone (video compress, all 4 PDF tools).
-- [x] Build v0.2.0 APK and confirm the PDF page-preview library compiles.
+- [ ] Test every tool on a real Android phone (video compress, all 4 PDF tools, extract audio).
+- [x] Build v0.2.0 APK and confirm native modules (`react-native-pdf-thumbnail`, `modules/audio-extract`) compile.
 - [ ] Real Android signing key (release APKs currently use Expo's debug keystore — fine for sideloading only).
 - [ ] Final bundle ID (`com.everythingapp.app` is a placeholder and can't change after store release).
 - [ ] App icon and splash screen (still the Expo defaults).
@@ -57,7 +64,7 @@ Current version: **0.2.0**
 
 **Known limitations (v1)**
 
-- Video compression stops if you leave the app — no background processing yet (needs an Android foreground service / iOS background task).
+- Video compression and audio extraction stop if you leave the app — no background processing yet (needs an Android foreground service / iOS background task).
 - PDF tools load the whole file into memory → files over ~150 MB show a warning and may fail on low-end phones.
 - Split "every page" produces one file + share button per page — clumsy for long PDFs (zip output would be better).
 - Split renders all page previews up front — slow to open 300+ page PDFs.
@@ -67,7 +74,8 @@ Current version: **0.2.0**
 
 **Planned tools**
 
-- [ ] Audio: extract audio from video, compress/convert audio.
+- [x] Audio: extract audio from video (`M4A` / `WAV`).
+- [ ] Audio: compress/convert audio.
 - [ ] Image: compress / resize / convert (HEIC → JPEG).
 - [ ] PDF: PDF → images, rotate pages, password protect/unlock.
 - [ ] Video: trim, convert to GIF, mute.
