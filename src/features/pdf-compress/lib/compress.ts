@@ -82,13 +82,13 @@ export async function compressPdf(
   if (candidates.length === 0) return { output: null, stats };
 
   for (const [i, [, stream]] of candidates.entries()) {
-    const width = stream.dict.lookup(N.Width, PDFNumber).asNumber();
-    const height = stream.dict.lookup(N.Height, PDFNumber).asNumber();
-    const original = stream.getContents();
-
     const temp = new File(Paths.cache, `pdfimg-${Date.now().toString(36)}-${i}.jpg`);
     let jpegUri: string | null = null;
     try {
+      const width = stream.dict.lookup(N.Width, PDFNumber).asNumber();
+      const height = stream.dict.lookup(N.Height, PDFNumber).asNumber();
+      const original = stream.getContents();
+
       await temp.write(original);
       const jpeg = await toJpeg(temp.uri, {
         width,

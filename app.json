@@ -29,7 +29,7 @@
       [
         "expo-image-picker",
         {
-          "photosPermission": "Everything needs access to your library to pick videos to process."
+          "photosPermission": "Everything needs access to your library to pick photos and videos to process."
         }
       ],
       [

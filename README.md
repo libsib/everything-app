@@ -31,20 +31,20 @@ Current version: **0.2.0**
 
 ### Verification so far
 
-| Check                                                         | Status                                                                               |
-| ------------------------------------------------------------- | ------------------------------------------------------------------------------------ |
-| Typecheck, lint (incl. boundary rules), prettier, expo-doctor | ✅ passing                                                                           |
-| Android release build — v0.1.1 (video only)                   | ✅ built                                                                             |
-| Android build — v0.2.0 (with PDF tools)                       | ⚠️ not yet run — `react-native-pdf-thumbnail` (new native lib) unverified on RN 0.88 |
-| iOS build                                                     | ❌ not possible locally yet (Xcode not installed)                                    |
-| On-device testing of any tool                                 | ❌ not done yet                                                                      |
+| Check                                                         | Status                                                                                                |
+| ------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------- |
+| Typecheck, lint (incl. boundary rules), prettier, expo-doctor | ✅ passing                                                                                            |
+| Android release build — v0.1.1 (video only)                   | ✅ built                                                                                              |
+| Android release build — v0.2.0 (with PDF tools)               | ✅ built (`dist/everything-v0.2.0-200-release.apk`, `react-native-pdf-thumbnail` compiles on RN 0.88) |
+| iOS build                                                     | ❌ not possible locally yet (Xcode not installed)                                                     |
+| On-device testing of any tool                                 | ❌ not done yet                                                                                       |
 
 ### Missing / next
 
 **Must do before a real release**
 
 - [ ] Test every tool on a real Android phone (video compress, all 4 PDF tools).
-- [ ] Build v0.2.0 APK and confirm the PDF page-preview library compiles.
+- [x] Build v0.2.0 APK and confirm the PDF page-preview library compiles.
 - [ ] Real Android signing key (release APKs currently use Expo's debug keystore — fine for sideloading only).
 - [ ] Final bundle ID (`com.everythingapp.app` is a placeholder and can't change after store release).
 - [ ] App icon and splash screen (still the Expo defaults).
