@@ -4,7 +4,7 @@ A minimal, privacy-first mobile toolbox: video, PDF, audio, and (soon) image too
 
 Built with Expo (SDK 58) + React Native 0.88 + TypeScript, Expo Router, bun.
 
-Current version: **0.3.0** · **[Download Android APK (Releases)](https://github.com/libsib/everything-app/releases/latest)**
+Current version: **0.4.0** · **[Download Android APK (Releases)](https://github.com/libsib/everything-app/releases/latest)**
 
 ---
 
@@ -26,6 +26,8 @@ Current version: **0.3.0** · **[Download Android APK (Releases)](https://github
 | Area  | Tool               | What it does                                                                                                                                                | Engine                                                                          |
 | ----- | ------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------- |
 | Video | **Compress video** | Pick a video → Small 480p / Balanced 720p / High 1080p → progress + cancel → save to gallery / share. Shows size estimate and % saved; strips GPS metadata. | `react-native-compressor` (hardware encoders)                                   |
+| Video | **Cut clip**       | Preview video on a timeline strip, drag start/end handles (`±0.5s` nudge), toggle audio/loop, and export the trimmed clip.                                  | `expo-video` + local Expo module (Media3 `Transformer` / `AVFoundation`)        |
+| Video | **Download video** | Paste a YouTube/web link → Best / 1080p / 720p / 480p / Audio (M4A) → progress + cancel + in-app `yt-dlp` updater. Android only.                            | Local Expo module (`youtubedl-android` + FFmpeg)                                |
 | PDF   | **Merge PDFs**     | Pick several PDFs, reorder/remove, merge into one.                                                                                                          | `@cantoo/pdf-lib`                                                               |
 | PDF   | **Split PDF**      | Page previews → Extract selected / Remove selected / Split every page into its own file.                                                                    | `@cantoo/pdf-lib` + `react-native-pdf-thumbnail`                                |
 | PDF   | **Images → PDF**   | Pick photos in order → A4 or fit-to-image, margin on/off → one PDF. Images normalised to JPEG, capped at ~300 dpi.                                          | `@cantoo/pdf-lib` + `expo-image-manipulator`                                    |
@@ -49,6 +51,7 @@ Current version: **0.3.0** · **[Download Android APK (Releases)](https://github
 | Android release build — v0.1.1 (video only)                   | ✅ built                                                                           |
 | Android release build — v0.2.0 (PDF tools)                    | ✅ built (`react-native-pdf-thumbnail` compiles on RN 0.88)                        |
 | Android release build — v0.3.0 (sidebar + Extract audio)      | ✅ built & signed with release keystore (`dist/everything-v0.3.0-300-release.apk`) |
+| Android release build — v0.4.0 (Cut clip + Download video)    | ✅ built & signed with release keystore (`dist/everything-v0.4.0-400-release.apk`) |
 | iOS build                                                     | ❌ not possible locally yet (Xcode not installed)                                  |
 | On-device testing of all tools                                | ⚠️ in progress                                                                     |
 
@@ -56,8 +59,8 @@ Current version: **0.3.0** · **[Download Android APK (Releases)](https://github
 
 **Must do before a real store release**
 
-- [ ] Test every tool on a real Android phone (video compress, all 4 PDF tools, extract audio).
-- [x] Build v0.3.0 APK and confirm native modules (`react-native-pdf-thumbnail`, `modules/audio-extract`) compile.
+- [ ] Test every tool on a real Android phone (video compress, cut clip, download video, all 4 PDF tools, extract audio).
+- [x] Build v0.4.0 APK and confirm native modules (`react-native-pdf-thumbnail`, `modules/audio-extract`, `modules/video-trim`, `modules/yt-dlp`) compile.
 - [x] Release Android signing keystore (local `.jks` wired via `plugins/withAndroidReleaseSigning.js`, kept out of git).
 - [ ] Final bundle ID (`com.everythingapp.app` is a placeholder and can't change after store release).
 - [ ] App icon and splash screen (still the Expo defaults).
@@ -79,7 +82,8 @@ Current version: **0.3.0** · **[Download Android APK (Releases)](https://github
 - [ ] Audio: compress/convert audio.
 - [ ] Image: compress / resize / convert (HEIC → JPEG).
 - [ ] PDF: PDF → images, rotate pages, password protect/unlock.
-- [ ] Video: trim, convert to GIF, mute.
+- [x] Video: trim & mute (`Cut clip`).
+- [ ] Video: convert to GIF.
 - [ ] "Compress anything" hub that routes a picked file to the right tool.
 
 **Nice to have**

@@ -4,12 +4,12 @@
 
 ## Current Target: **v0.4.0** — Clip Cutter & `yt-dlp` Downloader
 
-| Workstream                              | Status        | Target | Notes                                                              |
-| --------------------------------------- | ------------- | ------ | ------------------------------------------------------------------ |
-| 0. Shared groundwork (`expo-video`)     | `done`        | v0.4.0 | `expo-video` installed, `VIDEO_MIME` + `formatTimestamp`           |
-| 1. Clip Cutter / Video Trimmer          | `done`        | v0.4.0 | `modules/video-trim` + `src/features/video-trim/` (needs APK/test) |
-| 2. `yt-dlp` Video Downloader (Android)  | `done`        | v0.4.0 | `modules/yt-dlp` + `src/features/video-download/` (needs APK/test) |
-| 3. Registry, README & Release (`0.4.0`) | `in_progress` | v0.4.0 | Checks passing; ready for APK build & release                      |
+| Workstream                              | Status | Target | Notes                                                              |
+| --------------------------------------- | ------ | ------ | ------------------------------------------------------------------ |
+| 0. Shared groundwork (`expo-video`)     | `done` | v0.4.0 | `expo-video` installed, `VIDEO_MIME` + `formatTimestamp`           |
+| 1. Clip Cutter / Video Trimmer          | `done` | v0.4.0 | `modules/video-trim` + `src/features/video-trim/` (needs APK/test) |
+| 2. `yt-dlp` Video Downloader (Android)  | `done` | v0.4.0 | `modules/yt-dlp` + `src/features/video-download/` (needs APK/test) |
+| 3. Registry, README & Release (`0.4.0`) | `done` | v0.4.0 | Signed APK built & published on GitHub Release `v0.4.0`            |
 
 ---
 
@@ -87,12 +87,12 @@
 
 ## 3. Verification & Release (`v0.4.0`) — `todo`
 
-- [ ] `bun run lint && bun run typecheck && bun run fmt:check`
-- [ ] Update `README.md` with new tools and screenshots
-- [ ] Bump version to `0.4.0` (`bun run version:minor`)
-- [ ] Build signed release APK (`bun run build:apk`) and verify signature (`apksigner`)
+- [x] `bun run lint && bun run typecheck && bun run fmt:check`
+- [x] Update `README.md` with new tools
+- [x] Bump version to `0.4.0` (`bun run version:minor`)
+- [x] Build signed release APK (`bun run build:apk`) and verify signature (`apksigner`)
 - [ ] Test **Clip Cutter** and **yt-dlp Downloader** on a physical Android device
-- [ ] Push to `main` and publish GitHub Release `v0.4.0`
+- [x] Push to `main` and publish GitHub Release `v0.4.0`
 
 ---
 
