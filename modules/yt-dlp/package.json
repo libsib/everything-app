@@ -1,0 +1,6 @@
+{
+  "name": "yt-dlp",
+  "version": "1.0.0",
+  "description": "Local Expo module wrapping youtubedl-android (yt-dlp + FFmpeg) for on-device downloads.",
+  "main": "index.ts"
+}

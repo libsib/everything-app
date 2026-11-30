@@ -1,0 +1,6 @@
+{
+  "name": "video-trim",
+  "version": "1.0.0",
+  "description": "Local Expo module to generate video timeline thumbnails and trim video clips on-device.",
+  "main": "index.ts"
+}
