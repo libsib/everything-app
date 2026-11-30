@@ -12,6 +12,11 @@ function outputDir(): Directory {
   return dir;
 }
 
+/** URI of the shared cache outputs directory. */
+export function outputDirUri(): string {
+  return outputDir().uri;
+}
+
 /** Builds a unique file handle inside the output cache directory. */
 export function reserveOutputPath(name: string): { uri: string; name: string } {
   const dot = name.lastIndexOf('.');

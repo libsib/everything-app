@@ -4,12 +4,12 @@
 
 ## Current Target: **v0.4.0** — Clip Cutter & `yt-dlp` Downloader
 
-| Workstream                              | Status | Target | Notes                                                              |
-| --------------------------------------- | ------ | ------ | ------------------------------------------------------------------ |
-| 0. Shared groundwork (`expo-video`)     | `done` | v0.4.0 | `expo-video` installed, `VIDEO_MIME` + `formatTimestamp`           |
-| 1. Clip Cutter / Video Trimmer          | `done` | v0.4.0 | `modules/video-trim` + `src/features/video-trim/` (needs APK/test) |
-| 2. `yt-dlp` Video Downloader (Android)  | `todo` | v0.4.0 | `modules/yt-dlp` (`youtubedl-android` + FFmpeg + self-update)      |
-| 3. Registry, README & Release (`0.4.0`) | `todo` | v0.4.0 | Checks, signed APK build, GitHub Release `v0.4.0`                  |
+| Workstream                              | Status        | Target | Notes                                                              |
+| --------------------------------------- | ------------- | ------ | ------------------------------------------------------------------ |
+| 0. Shared groundwork (`expo-video`)     | `done`        | v0.4.0 | `expo-video` installed, `VIDEO_MIME` + `formatTimestamp`           |
+| 1. Clip Cutter / Video Trimmer          | `done`        | v0.4.0 | `modules/video-trim` + `src/features/video-trim/` (needs APK/test) |
+| 2. `yt-dlp` Video Downloader (Android)  | `done`        | v0.4.0 | `modules/yt-dlp` + `src/features/video-download/` (needs APK/test) |
+| 3. Registry, README & Release (`0.4.0`) | `in_progress` | v0.4.0 | Checks passing; ready for APK build & release                      |
 
 ---
 
@@ -53,29 +53,29 @@
 
 ---
 
-## 2. `yt-dlp` Video Downloader (`video-download`) — `todo`
+## 2. `yt-dlp` Video Downloader (`video-download`) — `done`
 
 **Category:** `video` · **Route:** `/tools/video-download` · **Module:** `modules/yt-dlp`
 
 ### Requirements
 
-- [ ] **URL input:**
-  - [ ] Text input + Paste from clipboard helper (`expo-clipboard` or RN `Clipboard` — check SDK 58 recommended API) + Clear button.
-  - [ ] Support YouTube links (`youtube.com`, `youtu.be`, Shorts) and other `yt-dlp`-supported URLs.
-- [ ] **Metadata & format selection:**
-  - [ ] Fetch video info (`getInfo`): title, channel/uploader, thumbnail, duration, and available quality options.
-  - [ ] Clean presets for users: **Best (up to 1080p)**, **720p**, **480p**, and **Audio only (M4A)** (using FFmpeg merge when video+audio streams are separate).
-- [ ] **Download & progress:**
-  - [ ] Stream real-time progress %, download speed / ETA, and **Cancel** (`destroyProcessById`).
-  - [ ] Keep-awake during download/merge.
-  - [ ] Write into app cache outputs folder (`reserveOutputPath`), then offer **Share**, **Save to folder** (Android), and **Save to gallery** (for video).
-- [ ] **In-app `yt-dlp` updater:**
-  - [ ] "Update yt-dlp" button/action calling `YoutubeDL.getInstance().updateYoutubeDL(context, UpdateChannel.STABLE)` so users can fix YouTube extractor breakages without waiting for an app update.
-- [ ] **Native module (`modules/yt-dlp`):**
-  - [ ] **Android:** `io.github.junkfood02.youtubedl-android:library` + `:ffmpeg` (`0.18.x`).
-  - [ ] Initialize `YoutubeDL` + `FFmpeg` safely (lazy/guarded on first use or `Application` lifecycle) with clear error reporting.
-  - [ ] Config plugin (`plugins/withYoutubeDl.js` or inside module plugin) setting `android:extractNativeLibs="true"` in `AndroidManifest.xml` (required by `youtubedl-android` to extract Python/FFmpeg `.so` binaries).
-  - [ ] **iOS:** Gracefully report unsupported on iOS (since `youtubedl-android` / embedded Python+FFmpeg is Android-only).
+- [x] **URL input:**
+  - [x] Text input + Paste from clipboard helper (`expo-clipboard`) + Clear button.
+  - [x] Support YouTube links (`youtube.com`, `youtu.be`, Shorts) and other `yt-dlp`-supported URLs.
+- [x] **Metadata & format selection:**
+  - [x] Fetch video info (`getInfo`): title, channel/uploader, thumbnail, duration, and available quality options.
+  - [x] Clean presets for users: **Best**, **1080p**, **720p**, **480p**, and **Audio (M4A)** (using FFmpeg merge when video+audio streams are separate).
+- [x] **Download & progress:**
+  - [x] Stream real-time progress %, ETA, status line, and **Cancel** (`destroyProcessById`).
+  - [x] Keep-awake during download/merge.
+  - [x] Write into app cache outputs folder, then offer **Share**, **Save to folder** (Android), and **Save to gallery** (for video).
+- [x] **In-app `yt-dlp` updater:**
+  - [x] "Update" button calling `YoutubeDL.getInstance().updateYoutubeDL(context, UpdateChannel.STABLE)` so users can fix YouTube extractor breakages without waiting for an app update.
+- [x] **Native module (`modules/yt-dlp`):**
+  - [x] **Android:** `io.github.junkfood02.youtubedl-android:library` + `:ffmpeg` (`0.18.1`).
+  - [x] Initialize `YoutubeDL` + `FFmpeg` lazily on first use with clear error reporting.
+  - [x] Config plugin (`plugins/withYoutubeDl.js`) setting `android:extractNativeLibs="true"` and `expo.useLegacyPackaging=true`.
+  - [x] **iOS:** Gracefully report unsupported on iOS (since `youtubedl-android` / embedded Python+FFmpeg is Android-only).
 
 ### Architecture & Tradeoffs (Read Before Implementing)
 

@@ -28,6 +28,7 @@
       "expo-video",
       "react-native-compressor",
       "./plugins/withAndroidReleaseSigning",
+      "./plugins/withYoutubeDl",
       [
         "expo-image-picker",
         {
