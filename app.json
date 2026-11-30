@@ -25,6 +25,7 @@
     "plugins": [
       "expo-router",
       "expo-sharing",
+      "expo-video",
       "react-native-compressor",
       "./plugins/withAndroidReleaseSigning",
       [

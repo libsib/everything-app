@@ -10,9 +10,11 @@ import { manifest as pdfCompress } from './pdf-compress';
 import { manifest as pdfMerge } from './pdf-merge';
 import { manifest as pdfSplit } from './pdf-split';
 import { manifest as videoCompress } from './video-compress';
+import { manifest as videoTrim } from './video-trim';
 
 export const TOOLS: readonly ToolManifest[] = [
   videoCompress,
+  videoTrim,
   pdfMerge,
   pdfSplit,
   imagesToPdf,

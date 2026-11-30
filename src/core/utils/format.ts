@@ -13,6 +13,14 @@ export function formatDuration(ms: number): string {
   return `${m}:${s.toString().padStart(2, '0')}`;
 }
 
+/** Formats milliseconds with tenths of a second, e.g. "0:12.4". */
+export function formatTimestamp(ms: number): string {
+  const clamped = Math.max(0, Math.round(ms / 100) / 10);
+  const m = Math.floor(clamped / 60);
+  const s = (clamped % 60).toFixed(1).padStart(4, '0');
+  return `${m}:${s}`;
+}
+
 /** Percentage saved, e.g. 120MB -> 18MB = 85 */
 export function percentSaved(before: number, after: number): number {
   if (before <= 0) return 0;

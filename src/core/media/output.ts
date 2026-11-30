@@ -3,6 +3,8 @@ import { Platform } from 'react-native';
 
 export type OutputFile = { uri: string; name: string; size: number };
 
+export const VIDEO_MIME = 'video/mp4';
+
 /** Temp folder for generated files. Cleared by the OS under storage pressure. */
 function outputDir(): Directory {
   const dir = new Directory(Paths.cache, 'outputs');

@@ -4,47 +4,47 @@
 
 ## Current Target: **v0.4.0** — Clip Cutter & `yt-dlp` Downloader
 
-| Workstream                              | Status | Target | Notes                                                         |
-| --------------------------------------- | ------ | ------ | ------------------------------------------------------------- |
-| 0. Shared groundwork (`expo-video`)     | `todo` | v0.4.0 | Install `expo-video`, shared video/gallery picker helpers     |
-| 1. Clip Cutter / Video Trimmer          | `todo` | v0.4.0 | `modules/video-trim` (Media3 Transformer + AVFoundation)      |
-| 2. `yt-dlp` Video Downloader (Android)  | `todo` | v0.4.0 | `modules/yt-dlp` (`youtubedl-android` + FFmpeg + self-update) |
-| 3. Registry, README & Release (`0.4.0`) | `todo` | v0.4.0 | Checks, signed APK build, GitHub Release `v0.4.0`             |
+| Workstream                              | Status | Target | Notes                                                              |
+| --------------------------------------- | ------ | ------ | ------------------------------------------------------------------ |
+| 0. Shared groundwork (`expo-video`)     | `done` | v0.4.0 | `expo-video` installed, `VIDEO_MIME` + `formatTimestamp`           |
+| 1. Clip Cutter / Video Trimmer          | `done` | v0.4.0 | `modules/video-trim` + `src/features/video-trim/` (needs APK/test) |
+| 2. `yt-dlp` Video Downloader (Android)  | `todo` | v0.4.0 | `modules/yt-dlp` (`youtubedl-android` + FFmpeg + self-update)      |
+| 3. Registry, README & Release (`0.4.0`) | `todo` | v0.4.0 | Checks, signed APK build, GitHub Release `v0.4.0`                  |
 
 ---
 
-## 0. Shared groundwork — `todo`
+## 0. Shared groundwork — `done`
 
-- [ ] Install `expo-video` via `bunx expo install expo-video` (SDK 58 compatible; check `app.json` plugin if required)
-- [ ] Review `core/media`:
-  - [ ] Reuse `pickVideo` (Gallery) and `pickVideoFile` (Files) + `reserveOutputPath`
-  - [ ] Support saving downloaded/trimmed videos via `saveVideoToGallery` and `OutputCard` (Share + Android Save to folder)
-  - [ ] Add `MIME` constants (`video/mp4`, `audio/mp4`) where shared
+- [x] Install `expo-video` via `bunx expo install expo-video` (`~58.0.14` + `app.json` plugin)
+- [x] Review `core/media` & `core/utils`:
+  - [x] Reuse `pickVideo` (Gallery) and `pickVideoFile` (Files) + `reserveOutputPath`
+  - [x] Support saving downloaded/trimmed videos via `saveVideoToGallery` and `OutputCard` (Share + Android Save to folder)
+  - [x] Add `VIDEO_MIME` (`video/mp4`) and `formatTimestamp` (`0:12.4`)
 
 ---
 
-## 1. Clip Cutter / Timeline Video Trimmer (`video-trim`) — `todo`
+## 1. Clip Cutter / Timeline Video Trimmer (`video-trim`) — `done`
 
 **Category:** `video` · **Route:** `/tools/video-trim` · **Module:** `modules/video-trim`
 
 ### Requirements
 
-- [ ] **Pick video:** Choose from library (`pickVideo`) or browse video file (`pickVideoFile`).
-- [ ] **Video preview:** Playback inside screen using `expo-video` (`useVideoPlayer` + `VideoView`), synced with timeline position and optional loop inside `[startMs, endMs]`.
-- [ ] **Timeline scrubber:**
-  - [ ] Generate evenly spaced frame thumbnails along the video duration for the timeline strip.
-  - [ ] Draggable start and end trim handles (`PanResponder`) + playhead indicator.
-  - [ ] Fine-tune nudge buttons (e.g. `-0.5s` / `+0.5s` on start and end) for precision on small phone screens.
-  - [ ] Live display of `Start`, `End`, and `Selected duration` (enforce minimum clip length, e.g. `>= 500ms`).
-- [ ] **Native trim engine (`modules/video-trim`):**
-  - [ ] **Android:** Jetpack Media3 Transformer (`androidx.media3:media3-transformer`, `media3-effect`, `media3-common`) using `ClippingConfiguration` for frame-accurate clipping + `MediaMetadataRetriever` for timeline thumbnails.
-  - [ ] **iOS:** `AVAssetExportSession` (`timeRange`) + `AVAssetImageGenerator` for timeline thumbnails.
-  - [ ] Progress events (`onProgress`) + cancellation (`cancel(jobId)`).
-  - [ ] Optional audio toggle (`includeAudio: boolean` / mute clip option).
-- [ ] **Output & UX:**
-  - [ ] Keep-awake (`expo-keep-awake`) during export.
-  - [ ] Result card with Share, Android Save to folder (`OutputCard`), and Save to Gallery (`saveVideoToGallery`).
-  - [ ] Clean up temporary thumbnail & discarded output files on reset/unmount.
+- [x] **Pick video:** Choose from library (`pickVideo`) or browse video file (`pickVideoFile`).
+- [x] **Video preview:** Playback inside screen using `expo-video` (`useVideoPlayer` + `VideoView`), synced with timeline position and loop-within-selection toggle.
+- [x] **Timeline scrubber:**
+  - [x] Generate evenly spaced frame thumbnails along the video duration for the timeline strip.
+  - [x] Draggable start and end trim handles + tap-to-seek playhead indicator.
+  - [x] Fine-tune nudge buttons (`-0.5s` / `+0.5s` on start and end) for precision on small phone screens.
+  - [x] Live display of `Start`, `End`, and `Clip length` (minimum clip length `500ms`).
+- [x] **Native trim engine (`modules/video-trim`):**
+  - [x] **Android:** Jetpack Media3 Transformer (`1.9.1`: `ClippingConfiguration` + `EditedMediaItem` + `Transformer`) + `MediaMetadataRetriever` for timeline thumbnails.
+  - [x] **iOS:** `AVAssetExportSession` (`timeRange`) + `AVAssetImageGenerator` for timeline thumbnails.
+  - [x] Progress events (`onProgress`) + cancellation (`cancel(jobId)`).
+  - [x] Audio toggle (`Audio on` / `Muted`).
+- [x] **Output & UX:**
+  - [x] Keep-awake (`expo-keep-awake`) during export.
+  - [x] Result card with Share, Android Save to folder (`OutputCard`), and Save to gallery (`saveVideoToGallery`).
+  - [x] Clean up temporary thumbnail & discarded output files on reset/unmount.
 
 ### Architecture & Constraints
 
