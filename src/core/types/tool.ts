@@ -2,7 +2,8 @@ import type { Href } from 'expo-router';
 
 import type { IconName } from '../ui/Icon';
 
-export type ToolCategory = 'video' | 'audio' | 'pdf' | 'image';
+/** `general` holds cross-media tools (e.g. the compress hub). */
+export type ToolCategory = 'general' | 'video' | 'audio' | 'pdf' | 'image';
 
 /**
  * Every feature exports one of these. The home screen and registry only

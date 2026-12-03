@@ -2,13 +2,14 @@ import { Stack, useLocalSearchParams } from 'expo-router';
 import { useCallback, useState } from 'react';
 import { ActivityIndicator, View } from 'react-native';
 
-import { parseSharedFiles, toPickedFiles, type OutputFile } from '@/core/media';
+import { parseSharedFiles, toPickedFiles, type OutputFile, ZIP_MIME } from '@/core/media';
 import { LARGE_PDF_BYTES, PDF_MIME, usePdfPreview } from '@/core/pdf';
 import {
   Button,
   Card,
   OutputCard,
   PageGrid,
+  PasswordPrompt,
   ProgressBar,
   Screen,
   Segmented,
@@ -44,7 +45,10 @@ export function SplitScreen() {
     taskReset();
   }, [taskReset]);
 
-  const { doc, loading, loadError, choose } = usePdfPreview(initialFile, onLoaded);
+  const { doc, loading, loadError, choose, passwordRequest, unlock } = usePdfPreview(
+    initialFile,
+    onLoaded,
+  );
 
   const toggle = (i: number) => {
     task.reset();
@@ -64,7 +68,7 @@ export function SplitScreen() {
 
   const actionLabel =
     mode === 'each'
-      ? `Split into ${doc?.pages ?? 0} files`
+      ? `Split into ${doc?.pages ?? 0} files (.zip)`
       : mode === 'keep'
         ? `Extract ${selected.size} page${selected.size === 1 ? '' : 's'}`
         : `Remove ${selected.size} page${selected.size === 1 ? '' : 's'}`;
@@ -91,6 +95,14 @@ export function SplitScreen() {
         <Card>
           <Text style={{ color: t.danger }}>{loadError}</Text>
         </Card>
+      )}
+
+      {passwordRequest && !loading && (
+        <PasswordPrompt
+          fileName={passwordRequest.file.name}
+          wrongPassword={passwordRequest.wrongPassword}
+          onSubmit={(password) => void unlock(password)}
+        />
       )}
 
       {doc && (
@@ -163,9 +175,15 @@ export function SplitScreen() {
 
           {task.state.status === 'done' && (
             <OutputCard
-              title={task.state.result.length === 1 ? 'Done' : `${task.state.result.length} files`}
+              title={
+                task.state.result[0]?.name.endsWith('.zip')
+                  ? `${doc.pages} pages in one .zip`
+                  : task.state.result.length === 1
+                    ? 'Done'
+                    : `${task.state.result.length} files`
+              }
               files={task.state.result}
-              mimeType={PDF_MIME}
+              mimeType={task.state.result[0]?.name.endsWith('.zip') ? ZIP_MIME : PDF_MIME}
             />
           )}
 
