@@ -8,7 +8,7 @@ A minimal, privacy-first mobile toolbox: video, PDF, image, and audio tools that
 
 Built with Expo (SDK 58) + React Native 0.88 + TypeScript, Expo Router, bun.
 
-Current version: **0.8.0** (v0.9.0 tools on `main`, not yet released) · **[Download Android APK (Releases)](https://github.com/libsib/everything-app/releases/latest)**
+Current version: **0.9.0** · **[Download Android APK (Releases)](https://github.com/libsib/everything-app/releases/latest)**
 
 ---
 

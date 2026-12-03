@@ -42,7 +42,7 @@ Legend: ✅ shipped · 🔀 PR open · 🛠 next up · 💡 idea
 | ✅     | **Photo info & privacy**          | Image     | See a photo's hidden details (camera, date, location) and remove them before sharing.             |
 | ✅     | **Currency converter**            | Utilities | 30+ currencies from European Central Bank daily rates; last rates cached for offline use.         |
 
-## v0.9.0 — in progress
+## v0.9.0 — tools shipped, platform work pending
 
 Theme: make the 33 tools feel like one app — jobs that survive leaving the app, a history of
 what you made, batch work — plus a few high-demand tools. Effort: S ≈ a day, M ≈ 2–3 days, L ≈ a week.
@@ -61,7 +61,7 @@ Not started.
 
 ### Tools
 
-All planned tools are merged on `main` (not released yet — still `0.8.0`); Searchable PDF parked.
+All planned tools shipped in v0.9.0; Searchable PDF parked.
 
 | Tool                                                                                  | Category  | What                                                                                 | Approach                                                                                                   | Effort |
 | ------------------------------------------------------------------------------------- | --------- | ------------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------- | ------ |
