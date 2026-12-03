@@ -6,6 +6,7 @@ import { ActivityIndicator, Alert, Linking, StyleSheet, View } from 'react-nativ
 import { Button, Card, Icon, radius, spacing, Text, useTheme } from '@/core/ui';
 
 import { BARCODE_TYPES, scanImageFromGallery, type ScanHit } from '../lib/engine';
+import { recordScan } from '../lib/history';
 import { ScanResultCard } from './ScanResultCard';
 
 export function ScanPanel() {
@@ -17,10 +18,15 @@ export function ScanPanel() {
   // The camera fires many events per second; only the first one counts.
   const locked = useRef(false);
 
+  const acceptHit = (next: ScanHit) => {
+    locked.current = true;
+    setHit(next);
+    void recordScan(next);
+  };
+
   const onScanned = ({ type, data }: BarcodeScanningResult) => {
     if (locked.current) return;
-    locked.current = true;
-    setHit({ type, data });
+    acceptHit({ type, data });
   };
 
   const scanAgain = () => {
@@ -37,8 +43,7 @@ export function ScanPanel() {
         Alert.alert('No code found', 'Try a sharper image where the code fills most of the frame.');
         return;
       }
-      locked.current = true;
-      setHit(found);
+      acceptHit(found);
     } catch (e) {
       Alert.alert('Could not scan image', e instanceof Error ? e.message : String(e));
     } finally {
