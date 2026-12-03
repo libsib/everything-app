@@ -19,11 +19,21 @@ Legend: ✅ shipped · 🔀 PR open · 🛠 next up · 💡 idea
 | ✅     | **Crop & rotate image** — [#9](https://github.com/libsib/everything-app/pull/9)      | Rotate, flip, aspect-ratio crop presets. Strips location data.                                                     |
 | ✅     | **Text to PDF** — [#10](https://github.com/libsib/everything-app/pull/10)            | Type, paste or import `.txt` → paginated PDF.                                                                      |
 
+## v0.7.0 — everyday utilities (in progress)
+
+| Status | Tool                        | Category  | Notes                                                                                                        |
+| ------ | --------------------------- | --------- | ------------------------------------------------------------------------------------------------------------ |
+| 🔀     | **QR code** — scan & create | Utilities | Camera scanner (QR + common barcodes) with open/copy/share; generator for text, links, Wi-Fi, contact → PNG. |
+| 🔀     | **Scan document**           | PDF       | Camera document scanner with auto edge detection & crop (ML Kit on Android) → multi-page PDF or images.      |
+| 🔀     | **Sign PDF**                | PDF       | Draw your signature, place it on any page, resize/move, save. Signature stays vector.                        |
+| 🔀     | **Zip & unzip**             | Utilities | Pack several files into a .zip; open a .zip to preview, extract and share files.                             |
+| 🔀     | **Unit converter**          | Utilities | Length, weight, temperature, area, volume, speed, data size, time — offline.                                 |
+| 🔀     | **Text tools**              | Utilities | Word/char counter, case converter, Base64/URL encode, SHA-256/MD5 of text or any file, password generator.   |
+
 ## Next up 🛠
 
 **PDF**
 
-- Sign PDF — draw a signature once, place it on pages.
 - Fill simple PDF forms (AcroForm text fields / checkboxes).
 - Extract text from PDF (text layer) → `.txt` / copy.
 - Lazy page thumbnails for 300+ page PDFs (render on scroll).
@@ -32,7 +42,6 @@ Legend: ✅ shipped · 🔀 PR open · 🛠 next up · 💡 idea
 
 - Remove photo metadata in bulk (EXIF / GPS) without re-compressing much.
 - Images → collage / grid.
-- Scan document: camera → auto-crop → PDF.
 
 **Video & audio**
 
@@ -41,11 +50,11 @@ Legend: ✅ shipped · 🔀 PR open · 🛠 next up · 💡 idea
 - Video → MP3 shortcut from the share sheet.
 - Merge videos (same codec, no re-encode).
 
-**Utility (new "Quick" category)**
+**Utilities**
 
-- QR code: generate from text/link, scan with camera.
-- File checksum (SHA-256 / MD5) to verify downloads.
-- Unzip / zip files.
+- Image to text (OCR, ML Kit) — copy text from photos and screenshots.
+- Voice recorder with trim.
+- Compress / resize images in bulk (batch).
 
 ## Platform 💡
 
