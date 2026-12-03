@@ -19,16 +19,16 @@ Legend: ✅ shipped · 🔀 PR open · 🛠 next up · 💡 idea
 | ✅     | **Crop & rotate image** — [#9](https://github.com/libsib/everything-app/pull/9)      | Rotate, flip, aspect-ratio crop presets. Strips location data.                                                     |
 | ✅     | **Text to PDF** — [#10](https://github.com/libsib/everything-app/pull/10)            | Type, paste or import `.txt` → paginated PDF.                                                                      |
 
-## v0.7.0 — everyday utilities (in progress)
+## v0.7.0 — everyday utilities (shipped)
 
 | Status | Tool                        | Category  | Notes                                                                                                        |
 | ------ | --------------------------- | --------- | ------------------------------------------------------------------------------------------------------------ |
-| 🔀     | **QR code** — scan & create | Utilities | Camera scanner (QR + common barcodes) with open/copy/share; generator for text, links, Wi-Fi, contact → PNG. |
-| 🔀     | **Scan document**           | PDF       | Camera document scanner with auto edge detection & crop (ML Kit on Android) → multi-page PDF or images.      |
-| 🔀     | **Sign PDF**                | PDF       | Draw your signature, place it on any page, resize/move, save. Signature stays vector.                        |
-| 🔀     | **Zip & unzip**             | Utilities | Pack several files into a .zip; open a .zip to preview, extract and share files.                             |
-| 🔀     | **Unit converter**          | Utilities | Length, weight, temperature, area, volume, speed, data size, time — offline.                                 |
-| 🔀     | **Text tools**              | Utilities | Word/char counter, case converter, Base64/URL encode, SHA-256/MD5 of text or any file, password generator.   |
+| ✅     | **QR code** — scan & create | Utilities | Camera scanner (QR + common barcodes) with open/copy/share; generator for text, links, Wi-Fi, contact → PNG. |
+| ✅     | **Scan document**           | PDF       | Camera document scanner with auto edge detection & crop (ML Kit on Android) → multi-page PDF or images.      |
+| ✅     | **Sign PDF**                | PDF       | Draw your signature, place it on any page, resize/move, save. Signature stays vector.                        |
+| ✅     | **Zip & unzip**             | Utilities | Pack several files into a .zip; open a .zip to preview, extract and share files.                             |
+| ✅     | **Unit converter**          | Utilities | Length, weight, temperature, area, volume, speed, data size, time — offline.                                 |
+| ✅     | **Text tools**              | Utilities | Word/char counter, case converter, Base64/URL encode, SHA-256/MD5 of text or any file, password generator.   |
 
 ## Next up 🛠
 
