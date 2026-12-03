@@ -15,8 +15,10 @@ const TOOL_IDS_BY_KIND: Record<ShareKind, readonly string[]> = {
   url: ['video-download'],
   video: [
     'video-compress',
+    'compress-target',
     'video-trim',
     'video-merge',
+    'video-speed',
     'video-frame',
     'video-gif',
     'audio-extract',
@@ -30,6 +32,7 @@ const TOOL_IDS_BY_KIND: Record<ShareKind, readonly string[]> = {
     'pdf-rotate',
     'pdf-organize',
     'pdf-compress',
+    'compress-target',
     'pdf-stamp',
     'pdf-sign',
     'pdf-forms',
@@ -38,6 +41,7 @@ const TOOL_IDS_BY_KIND: Record<ShareKind, readonly string[]> = {
   image: [
     'image-to-text',
     'image-convert',
+    'compress-target',
     'image-presets',
     'image-edit',
     'image-metadata',

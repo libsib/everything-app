@@ -8,6 +8,7 @@ import { manifest as audioCompress } from './audio-compress';
 import { manifest as audioCut } from './audio-cut';
 import { manifest as audioExtract } from './audio-extract';
 import { manifest as compressHub } from './compress-hub';
+import { manifest as compressTarget } from './compress-target';
 import { manifest as currencyConvert } from './currency-convert';
 import { manifest as docScan } from './doc-scan';
 import { manifest as imageCollage } from './image-collage';
@@ -37,6 +38,7 @@ import { manifest as videoDownload } from './video-download';
 import { manifest as videoFrame } from './video-frame';
 import { manifest as videoGif } from './video-gif';
 import { manifest as videoMerge } from './video-merge';
+import { manifest as videoSpeed } from './video-speed';
 import { manifest as videoToMp3 } from './video-to-mp3';
 import { manifest as videoTrim } from './video-trim';
 import { manifest as voiceRecorder } from './voice-recorder';
@@ -44,6 +46,7 @@ import { manifest as zipTools } from './zip-tools';
 
 export const TOOLS: readonly ToolManifest[] = [
   compressHub,
+  compressTarget,
   qrCode,
   unitConvert,
   currencyConvert,
@@ -52,6 +55,7 @@ export const TOOLS: readonly ToolManifest[] = [
   videoCompress,
   videoTrim,
   videoMerge,
+  videoSpeed,
   videoFrame,
   videoGif,
   videoDownload,
