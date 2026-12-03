@@ -33,7 +33,7 @@ const TOOL_IDS_BY_KIND: Record<ShareKind, readonly string[]> = {
     'images-to-pdf',
     'image-collage',
   ],
-  audio: ['audio-compress'],
+  audio: ['audio-compress', 'audio-cut'],
   zip: ['zip-tools'],
 };
 

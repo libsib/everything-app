@@ -1,0 +1,6 @@
+{
+  "name": "ffmpeg",
+  "version": "1.0.0",
+  "description": "Local Expo module: run the bundled FFmpeg binary with arbitrary arguments (Android).",
+  "main": "index.ts"
+}
