@@ -18,6 +18,7 @@ type Props = {
   title: string;
   subtitle?: string;
   options: readonly ShareChooserOption[];
+  busy?: boolean;
   onSelect: (id: string) => void;
   onDismiss: () => void;
 };
@@ -28,11 +29,15 @@ export function ShareChooserModal({
   title,
   subtitle,
   options,
+  busy = false,
   onSelect,
   onDismiss,
 }: Props) {
   const t = useTheme();
   const insets = useSafeAreaInsets();
+  const dismiss = () => {
+    if (!busy) onDismiss();
+  };
 
   return (
     <Modal
@@ -40,10 +45,10 @@ export function ShareChooserModal({
       transparent
       statusBarTranslucent
       animationType="fade"
-      onRequestClose={onDismiss}
+      onRequestClose={dismiss}
     >
       <View style={styles.root}>
-        <Pressable style={[StyleSheet.absoluteFill, styles.backdrop]} onPress={onDismiss} />
+        <Pressable style={[StyleSheet.absoluteFill, styles.backdrop]} onPress={dismiss} />
         <View
           style={[
             styles.sheet,
@@ -66,13 +71,15 @@ export function ShareChooserModal({
               <Pressable
                 key={opt.id}
                 accessibilityRole="button"
+                accessibilityState={{ disabled: busy }}
+                disabled={busy}
                 onPress={() => onSelect(opt.id)}
                 style={({ pressed }) => [
                   styles.option,
                   {
                     backgroundColor: t.bg,
                     borderColor: t.border,
-                    opacity: pressed ? 0.7 : 1,
+                    opacity: busy ? 0.5 : pressed ? 0.7 : 1,
                   },
                 ]}
               >
@@ -88,7 +95,7 @@ export function ShareChooserModal({
             ))}
           </ScrollView>
 
-          <Button label="Cancel" variant="secondary" onPress={onDismiss} />
+          <Button label="Cancel" variant="secondary" loading={busy} onPress={dismiss} />
         </View>
       </View>
     </Modal>

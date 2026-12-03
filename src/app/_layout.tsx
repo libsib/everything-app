@@ -143,6 +143,7 @@ export default function RootLayout() {
           description: o.description,
           icon: o.icon,
         }))}
+        busy={picking}
         onSelect={onSelectTool}
         onDismiss={clearSharedPayloads}
       />

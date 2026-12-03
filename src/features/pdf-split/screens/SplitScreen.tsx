@@ -37,11 +37,12 @@ export function SplitScreen() {
   const [progress, setProgress] = useState(0);
   const task = useTask<OutputFile[]>();
   const busy = task.state.status === 'running';
+  const taskReset = task.reset;
 
   const onLoaded = useCallback(() => {
     setSelected(new Set());
-    task.reset();
-  }, [task]);
+    taskReset();
+  }, [taskReset]);
 
   const { doc, loading, loadError, choose } = usePdfPreview(initialFile, onLoaded);
 
@@ -124,13 +125,14 @@ export function SplitScreen() {
                 <Text muted>Tap pages to select</Text>
                 <Text
                   style={{ color: t.accent }}
-                  onPress={() =>
+                  onPress={() => {
+                    taskReset();
                     setSelected(
                       selected.size === doc.pages
                         ? new Set()
                         : new Set(Array.from({ length: doc.pages }, (_, i) => i)),
-                    )
-                  }
+                    );
+                  }}
                 >
                   {selected.size === doc.pages ? 'Clear' : 'Select all'}
                 </Text>

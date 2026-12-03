@@ -17,12 +17,14 @@ export function outputDirUri(): string {
   return outputDir().uri;
 }
 
+let seq = 0;
+
 /** Builds a unique file handle inside the output cache directory. */
 export function reserveOutputPath(name: string): { uri: string; name: string } {
   const dot = name.lastIndexOf('.');
   const base = dot > 0 ? name.slice(0, dot) : name;
   const ext = dot > 0 ? name.slice(dot) : '';
-  const unique = `${base}-${Date.now().toString(36)}${ext}`;
+  const unique = `${base}-${Date.now().toString(36)}-${(seq++).toString(36)}${ext}`;
   const file = new File(outputDir(), unique);
   return { uri: file.uri, name: unique };
 }
