@@ -12,6 +12,7 @@ import { manifest as pdfCompress } from './pdf-compress';
 import { manifest as pdfMerge } from './pdf-merge';
 import { manifest as pdfRotate } from './pdf-rotate';
 import { manifest as pdfSplit } from './pdf-split';
+import { manifest as pdfStamp } from './pdf-stamp';
 import { manifest as pdfToImages } from './pdf-to-images';
 import { manifest as videoCompress } from './video-compress';
 import { manifest as videoDownload } from './video-download';
@@ -27,6 +28,7 @@ export const TOOLS: readonly ToolManifest[] = [
   pdfRotate,
   imagesToPdf,
   pdfCompress,
+  pdfStamp,
   imageConvert,
   audioExtract,
   audioCompress,
