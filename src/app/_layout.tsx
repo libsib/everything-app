@@ -17,6 +17,7 @@ const TOOL_IDS_BY_KIND: Record<ShareKind, readonly string[]> = {
     'video-compress',
     'video-trim',
     'video-merge',
+    'video-speed',
     'video-frame',
     'video-gif',
     'audio-extract',
