@@ -75,6 +75,13 @@
         {
           "cameraPermission": "Everything uses the camera to scan QR codes and documents."
         }
+      ],
+      [
+        "expo-audio",
+        {
+          "microphonePermission": "Everything uses the microphone to record voice notes.",
+          "enableBackgroundPlayback": false
+        }
       ]
     ],
     "scheme": "everythingapp",
