@@ -21,6 +21,7 @@ const TOOL_IDS_BY_KIND: Record<ShareKind, readonly string[]> = {
     'video-frame',
     'video-gif',
     'audio-extract',
+    'video-to-mp3',
   ],
   pdf: [
     'pdf-merge',
@@ -32,12 +33,14 @@ const TOOL_IDS_BY_KIND: Record<ShareKind, readonly string[]> = {
     'compress-target',
     'pdf-stamp',
     'pdf-sign',
+    'pdf-forms',
     'pdf-protect',
   ],
   image: [
     'image-to-text',
     'image-convert',
     'compress-target',
+    'image-presets',
     'image-edit',
     'image-metadata',
     'images-to-pdf',

@@ -15,9 +15,11 @@ import { manifest as imageCollage } from './image-collage';
 import { manifest as imageConvert } from './image-convert';
 import { manifest as imageEdit } from './image-edit';
 import { manifest as imageMetadata } from './image-metadata';
+import { manifest as imagePresets } from './image-presets';
 import { manifest as imageToText } from './image-to-text';
 import { manifest as imagesToPdf } from './images-to-pdf';
 import { manifest as pdfCompress } from './pdf-compress';
+import { manifest as pdfForms } from './pdf-forms';
 import { manifest as pdfMerge } from './pdf-merge';
 import { manifest as pdfOrganize } from './pdf-organize';
 import { manifest as pdfProtect } from './pdf-protect';
@@ -35,6 +37,7 @@ import { manifest as videoDownload } from './video-download';
 import { manifest as videoFrame } from './video-frame';
 import { manifest as videoGif } from './video-gif';
 import { manifest as videoMerge } from './video-merge';
+import { manifest as videoToMp3 } from './video-to-mp3';
 import { manifest as videoTrim } from './video-trim';
 import { manifest as voiceRecorder } from './voice-recorder';
 import { manifest as zipTools } from './zip-tools';
@@ -64,14 +67,17 @@ export const TOOLS: readonly ToolManifest[] = [
   pdfCompress,
   pdfStamp,
   pdfSign,
+  pdfForms,
   pdfProtect,
   imageConvert,
+  imagePresets,
   imageMetadata,
   imageEdit,
   imageCollage,
   imageToText,
   voiceRecorder,
   audioExtract,
+  videoToMp3,
   audioCompress,
   audioCut,
 ];
