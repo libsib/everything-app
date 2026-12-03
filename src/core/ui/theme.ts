@@ -49,6 +49,10 @@ export function useTheme(): Theme {
 /** Semantic accent pair for each media category badge. */
 export function categoryTone(t: Theme, category: ToolCategory): CategoryTone {
   switch (category) {
+    case 'general':
+      return t.isDark
+        ? { fg: '#60A5FA', bg: 'rgba(96, 165, 250, 0.15)' }
+        : { fg: '#1D4ED8', bg: 'rgba(29, 78, 216, 0.10)' };
     case 'pdf':
       return t.isDark
         ? { fg: '#FB7185', bg: 'rgba(251, 113, 133, 0.15)' }

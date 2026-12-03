@@ -1,0 +1,6 @@
+{
+  "name": "video-gif",
+  "version": "1.0.0",
+  "description": "Local Expo module: turn a local video clip into an animated GIF with the bundled FFmpeg (Android).",
+  "main": "index.ts"
+}

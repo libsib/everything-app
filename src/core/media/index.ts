@@ -5,3 +5,4 @@ export * from './output';
 export * from './pick';
 export * from './pickFiles';
 export * from './sharedInput';
+export * from './zip';

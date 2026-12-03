@@ -10,6 +10,7 @@ import {
   IconButton,
   OutputCard,
   PageGrid,
+  PasswordPrompt,
   radius,
   Screen,
   spacing,
@@ -47,7 +48,10 @@ export function OrganizePdfScreen() {
     [taskReset],
   );
 
-  const { doc, loading, loadError, choose } = usePdfPreview(initialFile, onLoaded);
+  const { doc, loading, loadError, choose, passwordRequest, unlock } = usePdfPreview(
+    initialFile,
+    onLoaded,
+  );
 
   const edit = (next: number[], nextSelected: number | null) => {
     taskReset();
@@ -100,6 +104,14 @@ export function OrganizePdfScreen() {
         <Card>
           <Text style={{ color: t.danger }}>{loadError}</Text>
         </Card>
+      )}
+
+      {passwordRequest && !loading && (
+        <PasswordPrompt
+          fileName={passwordRequest.file.name}
+          wrongPassword={passwordRequest.wrongPassword}
+          onSubmit={(password) => void unlock(password)}
+        />
       )}
 
       {doc && (

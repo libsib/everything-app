@@ -8,7 +8,7 @@ A minimal, privacy-first mobile toolbox: video, PDF, image, and audio tools that
 
 Built with Expo (SDK 58) + React Native 0.88 + TypeScript, Expo Router, bun.
 
-Current version: **0.5.1** · **[Download Android APK (Releases)](https://github.com/libsib/everything-app/releases/latest)**
+Current version: **0.6.0** · **[Download Android APK (Releases)](https://github.com/libsib/everything-app/releases/latest)**
 
 ---
 
@@ -29,14 +29,17 @@ Current version: **0.5.1** · **[Download Android APK (Releases)](https://github
 
 | Area  | Tool                   | What it does                                                                                                                                                | Engine                                                                          |
 | ----- | ---------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------- |
+| Any   | **Compress anything**  | Pick any file (or a gallery photo/video) → opens the matching compressor with the file loaded.                                                              | Routes to the tools below                                                       |
 | Video | **Compress video**     | Pick a video → Small 480p / Balanced 720p / High 1080p → progress + cancel → save to gallery / share. Shows size estimate and % saved; strips GPS metadata. | `react-native-compressor` (hardware encoders)                                   |
 | Video | **Cut clip**           | Preview video on a timeline strip, drag start/end handles (`±0.5s` nudge), toggle audio/loop, and export the trimmed clip.                                  | `expo-video` + local Expo module (Media3 `Transformer` / `AVFoundation`)        |
+| Video | **Video to GIF**       | Pick a start point, 2–8 s length, size and fps → palette-optimised animated GIF → share / save to gallery. Android only.                                    | Local Expo module (bundled FFmpeg from `youtubedl-android`)                     |
 | Video | **Download video**     | Paste a YouTube/web link → Best / 1080p / 720p / 480p / Audio (M4A) → progress + cancel + in-app `yt-dlp` updater. Android only.                            | Local Expo module (`youtubedl-android` + FFmpeg)                                |
 | PDF   | **Merge PDFs**         | Pick several PDFs, reorder/remove, merge into one.                                                                                                          | `@cantoo/pdf-lib`                                                               |
-| PDF   | **Split PDF**          | Page previews → Extract selected / Remove selected / Split every page into its own file.                                                                    | `@cantoo/pdf-lib` + `react-native-pdf-thumbnail`                                |
+| PDF   | **Split PDF**          | Page previews → Extract selected / Remove selected / Split every page (one `.zip`).                                                                         | `@cantoo/pdf-lib` + `react-native-pdf-thumbnail`                                |
 | PDF   | **PDF to images**      | Select pages → export as JPEG or PNG at Standard (1200px) or High (2400px) resolution.                                                                      | `react-native-pdf-thumbnail` + `expo-image-manipulator`                         |
 | PDF   | **Rotate PDF**         | Tap pages or batch-rotate 90° / 180° with live rotated previews, then save.                                                                                 | `@cantoo/pdf-lib` + `react-native-pdf-thumbnail`                                |
 | PDF   | **Images → PDF**       | Pick photos in order → A4 or fit-to-image, margin on/off → one PDF. Images normalised to JPEG, capped at ~300 dpi.                                          | `@cantoo/pdf-lib` + `expo-image-manipulator`                                    |
+| PDF   | **Lock / unlock PDF**  | Add an AES-256 password, or remove a known one (also clears owner-only print/copy restrictions). Other PDF tools ask for the password when needed.          | `@cantoo/pdf-lib` + `expo-crypto`                                               |
 | PDF   | **Compress PDF**       | Strong / Balanced / Light. Re-encodes the JPEG photos inside the PDF; tells you when there's nothing to gain.                                               | `@cantoo/pdf-lib` + `expo-image-manipulator`                                    |
 | Image | **Compress & convert** | Resize, compress, or batch-convert images to JPEG, WebP, or PNG.                                                                                            | `expo-image-manipulator`                                                        |
 | Audio | **Extract audio**      | Pick a video from library or files → M4A (AAC lossless copy / transcode) or WAV → progress + cancel → share / save to folder.                               | Local Expo module (`MediaExtractor`/`MediaMuxer`/`MediaCodec` + `AVFoundation`) |
@@ -45,7 +48,7 @@ Current version: **0.5.1** · **[Download Android APK (Releases)](https://github
 **Platform & infrastructure**
 
 - Feature-isolated architecture, enforced by ESLint (see [AGENTS.md](AGENTS.md)), plus `modules/` for local Expo native modules.
-- Home screen with a slide-out sections sidebar (`PDF`, `Video`, `Image`, `Audio`, and `All tools`).
+- Home screen with category chips (`Quick`, `PDF`, `Video`, `Image`, `Audio`, `All`), search, and a utility drawer.
 - **Share to Everything** (Android): share links, videos, PDFs, images, or audio from other apps straight into the matching tool (`expo-sharing`).
 - Custom app icon, Android adaptive icons, and splash screen.
 - GitHub Actions CI running `lint`, `typecheck`, and `fmt:check` on PRs and pushes to `main`.
@@ -81,20 +84,21 @@ Current version: **0.5.1** · **[Download Android APK (Releases)](https://github
 
 - Video compression and audio extraction stop if you leave the app — no background processing yet (needs an Android foreground service / iOS background task).
 - PDF tools load the whole file into memory → files over ~150 MB show a warning and may fail on low-end phones.
-- Split "every page" produces one file + share button per page — clumsy for long PDFs (zip output would be better).
 - Split renders all page previews up front — slow to open 300+ page PDFs.
 - Compress PDF only shrinks JPEG images; skips PNG-style/JBIG2/JPEG2000 images, CMYK images and masks. Text-only PDFs won't shrink.
-- Password-protected PDFs are rejected (no unlock prompt yet).
+- Merge and Compress don't prompt for passwords yet — unlock the PDF first with Lock / unlock PDF.
+- Video to GIF is Android-only (uses the FFmpeg binary bundled for Download video).
 
 **Planned tools**
 
 - [x] Audio: extract audio from video (`M4A` / `WAV`), compress audio.
 - [x] Image: compress / resize / convert (`JPEG` / `WebP` / `PNG`).
 - [x] PDF: PDF → images, rotate pages.
-- [ ] PDF: password protect/unlock.
+- [x] PDF: password protect/unlock.
 - [x] Video: trim & mute (`Cut clip`).
-- [ ] Video: convert to GIF.
-- [ ] "Compress anything" hub that routes a picked file to the right tool.
+- [x] Video: convert to GIF.
+- [x] "Compress anything" hub that routes a picked file to the right tool.
+- More planned tools and ideas: see [ROADMAP.md](ROADMAP.md).
 
 **Nice to have**
 
