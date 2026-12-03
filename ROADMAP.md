@@ -32,9 +32,15 @@ Legend: ✅ shipped · 🔀 PR open · 🛠 next up · 💡 idea
 
 ## v0.8.0 (in progress)
 
-| Status | Tool                    | Category | Notes                                                                             |
-| ------ | ----------------------- | -------- | --------------------------------------------------------------------------------- |
-| 🔀     | **Image to text (OCR)** | Image    | On-device ML Kit, English + Hindi (Devanagari), editable result, copy/share/.txt. |
+| Status | Tool                              | Category  | Notes                                                                                             |
+| ------ | --------------------------------- | --------- | ------------------------------------------------------------------------------------------------- |
+| ✅     | **Image to text (OCR)**           | Image     | On-device ML Kit, English + Hindi (Devanagari), editable result, copy/share/.txt.                 |
+| 🔀     | **Voice recorder**                | Audio     | Record with pause/resume, live level meter, quality presets; play, rename, share your recordings. |
+| 🔀     | **Audio cutter / ringtone maker** | Audio     | Trim any audio with start/end handles, fade in/out, export M4A/MP3 — FFmpeg on-device.            |
+| 🔀     | **Merge videos**                  | Video     | Join several clips into one video in your chosen order.                                           |
+| 🔀     | **Photo collage**                 | Image     | 2–9 photos into grid layouts with spacing, corner radius and background colour → JPEG.            |
+| 🔀     | **Photo info & privacy**          | Image     | See a photo's hidden details (camera, date, location) and remove them before sharing.             |
+| 🔀     | **Currency converter**            | Utilities | 30+ currencies from European Central Bank daily rates; last rates cached for offline use.         |
 
 ## Next up 🛠
 
@@ -46,19 +52,13 @@ Legend: ✅ shipped · 🔀 PR open · 🛠 next up · 💡 idea
 
 **Image**
 
-- Remove photo metadata in bulk (EXIF / GPS) without re-compressing much.
-- Images → collage / grid.
-
 **Video & audio**
 
 - Mute / change speed of a video.
-- Trim audio (MP3 / M4A).
 - Video → MP3 shortcut from the share sheet.
-- Merge videos (same codec, no re-encode).
 
 **Utilities**
 
-- Voice recorder with trim.
 - Compress / resize images in bulk (batch).
 
 ## Platform 💡
