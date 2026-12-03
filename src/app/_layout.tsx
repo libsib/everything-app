@@ -22,6 +22,7 @@ const TOOL_IDS_BY_KIND: Record<ShareKind, readonly string[]> = {
     'pdf-organize',
     'pdf-compress',
     'pdf-stamp',
+    'pdf-sign',
     'pdf-protect',
   ],
   image: ['image-convert', 'image-edit', 'images-to-pdf'],
