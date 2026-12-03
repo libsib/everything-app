@@ -6,28 +6,40 @@ import type { ToolManifest } from '@/core/types/tool';
 
 import { manifest as audioCompress } from './audio-compress';
 import { manifest as audioExtract } from './audio-extract';
+import { manifest as compressHub } from './compress-hub';
 import { manifest as imageConvert } from './image-convert';
 import { manifest as imageEdit } from './image-edit';
 import { manifest as imagesToPdf } from './images-to-pdf';
 import { manifest as pdfCompress } from './pdf-compress';
 import { manifest as pdfMerge } from './pdf-merge';
+import { manifest as pdfOrganize } from './pdf-organize';
+import { manifest as pdfProtect } from './pdf-protect';
 import { manifest as pdfRotate } from './pdf-rotate';
 import { manifest as pdfSplit } from './pdf-split';
+import { manifest as pdfStamp } from './pdf-stamp';
 import { manifest as pdfToImages } from './pdf-to-images';
 import { manifest as videoCompress } from './video-compress';
 import { manifest as videoDownload } from './video-download';
+import { manifest as videoFrame } from './video-frame';
+import { manifest as videoGif } from './video-gif';
 import { manifest as videoTrim } from './video-trim';
 
 export const TOOLS: readonly ToolManifest[] = [
+  compressHub,
   videoCompress,
   videoTrim,
+  videoFrame,
+  videoGif,
   videoDownload,
   pdfMerge,
   pdfSplit,
   pdfToImages,
   pdfRotate,
+  pdfOrganize,
   imagesToPdf,
   pdfCompress,
+  pdfStamp,
+  pdfProtect,
   imageConvert,
   imageEdit,
   audioExtract,

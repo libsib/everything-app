@@ -4,7 +4,17 @@ import { ActivityIndicator, View } from 'react-native';
 
 import { parseSharedFiles, toPickedFiles, type OutputFile } from '@/core/media';
 import { LARGE_PDF_BYTES, PDF_MIME, usePdfPreview } from '@/core/pdf';
-import { Button, Card, OutputCard, PageGrid, Screen, spacing, Text, useTheme } from '@/core/ui';
+import {
+  Button,
+  Card,
+  OutputCard,
+  PageGrid,
+  PasswordPrompt,
+  Screen,
+  spacing,
+  Text,
+  useTheme,
+} from '@/core/ui';
 import { formatBytes } from '@/core/utils/format';
 import { useTask } from '@/core/utils/useTask';
 
@@ -26,7 +36,10 @@ export function RotatePdfScreen() {
     taskReset();
   }, [taskReset]);
 
-  const { doc, loading, loadError, choose } = usePdfPreview(initialFile, onLoaded);
+  const { doc, loading, loadError, choose, passwordRequest, unlock } = usePdfPreview(
+    initialFile,
+    onLoaded,
+  );
 
   const cyclePage = (index: number) => {
     taskReset();
@@ -72,6 +85,14 @@ export function RotatePdfScreen() {
         <Card>
           <Text style={{ color: t.danger }}>{loadError}</Text>
         </Card>
+      )}
+
+      {passwordRequest && !loading && (
+        <PasswordPrompt
+          fileName={passwordRequest.file.name}
+          wrongPassword={passwordRequest.wrongPassword}
+          onSubmit={(password) => void unlock(password)}
+        />
       )}
 
       {doc && (
