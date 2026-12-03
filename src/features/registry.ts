@@ -18,6 +18,7 @@ import { manifest as pdfRotate } from './pdf-rotate';
 import { manifest as pdfSplit } from './pdf-split';
 import { manifest as pdfStamp } from './pdf-stamp';
 import { manifest as pdfToImages } from './pdf-to-images';
+import { manifest as qrCode } from './qr-code';
 import { manifest as textToPdf } from './text-to-pdf';
 import { manifest as videoCompress } from './video-compress';
 import { manifest as videoDownload } from './video-download';
@@ -27,6 +28,7 @@ import { manifest as videoTrim } from './video-trim';
 
 export const TOOLS: readonly ToolManifest[] = [
   compressHub,
+  qrCode,
   videoCompress,
   videoTrim,
   videoFrame,
