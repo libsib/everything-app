@@ -64,3 +64,38 @@ export async function pickImages(): Promise<PickedImage[]> {
     mimeType: a.mimeType ?? 'image/jpeg',
   }));
 }
+
+export type PickedAnyFile = PickedFile & { mimeType?: string };
+
+/** Pick a single file of any type from the system file browser. Returns null if canceled. */
+export async function pickAnyFile(): Promise<PickedAnyFile | null> {
+  const result = await DocumentPicker.getDocumentAsync({
+    type: '*/*',
+    multiple: false,
+    copyToCacheDirectory: true,
+  });
+  if (result.canceled || result.assets.length === 0) return null;
+  const a = result.assets[0];
+  return { id: nextId(), uri: a.uri, name: a.name, size: a.size ?? 0, mimeType: a.mimeType };
+}
+
+/** Pick a single photo or video from the gallery. Returns null if canceled. */
+export async function pickPhotoOrVideo(): Promise<PickedAnyFile | null> {
+  const result = await ImagePicker.launchImageLibraryAsync({
+    mediaTypes: ['images', 'videos'],
+    allowsMultipleSelection: false,
+    quality: 1,
+    preferredAssetRepresentationMode:
+      ImagePicker.UIImagePickerPreferredAssetRepresentationMode.Current,
+  });
+  if (result.canceled || result.assets.length === 0) return null;
+  const a = result.assets[0];
+  const fallbackMime = a.type === 'video' ? 'video/mp4' : 'image/jpeg';
+  return {
+    id: nextId(),
+    uri: a.uri,
+    name: a.fileName ?? (a.type === 'video' ? 'video.mp4' : 'photo.jpg'),
+    size: a.fileSize ?? 0,
+    mimeType: a.mimeType ?? fallbackMime,
+  };
+}

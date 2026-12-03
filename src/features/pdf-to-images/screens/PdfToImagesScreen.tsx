@@ -9,6 +9,7 @@ import {
   Card,
   OutputCard,
   PageGrid,
+  PasswordPrompt,
   ProgressBar,
   Screen,
   Segmented,
@@ -53,7 +54,10 @@ export function PdfToImagesScreen() {
     [taskReset],
   );
 
-  const { doc, loading, loadError, choose } = usePdfPreview(initialFile, onLoaded);
+  const { doc, loading, loadError, choose, passwordRequest, unlock } = usePdfPreview(
+    initialFile,
+    onLoaded,
+  );
 
   const resetResults = () => {
     taskReset();
@@ -117,6 +121,14 @@ export function PdfToImagesScreen() {
         <Card>
           <Text style={{ color: t.danger }}>{loadError}</Text>
         </Card>
+      )}
+
+      {passwordRequest && !loading && (
+        <PasswordPrompt
+          fileName={passwordRequest.file.name}
+          wrongPassword={passwordRequest.wrongPassword}
+          onSubmit={(password) => void unlock(password)}
+        />
       )}
 
       {doc && (
