@@ -24,6 +24,7 @@ import { TOOLS } from '@/features/registry';
 type SectionId = ToolCategory | 'all';
 
 const CATEGORIES: { id: ToolCategory; label: string; icon: IconName }[] = [
+  { id: 'general', label: 'Quick', icon: 'lightning-bolt-outline' },
   { id: 'pdf', label: 'PDF', icon: 'file-document-outline' },
   { id: 'video', label: 'Video', icon: 'video-outline' },
   { id: 'image', label: 'Image', icon: 'image-outline' },
