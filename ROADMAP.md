@@ -30,17 +30,17 @@ Legend: ✅ shipped · 🔀 PR open · 🛠 next up · 💡 idea
 | ✅     | **Unit converter**          | Utilities | Length, weight, temperature, area, volume, speed, data size, time — offline.                                 |
 | ✅     | **Text tools**              | Utilities | Word/char counter, case converter, Base64/URL encode, SHA-256/MD5 of text or any file, password generator.   |
 
-## v0.8.0 (in progress)
+## v0.8.0 (shipped)
 
 | Status | Tool                              | Category  | Notes                                                                                             |
 | ------ | --------------------------------- | --------- | ------------------------------------------------------------------------------------------------- |
 | ✅     | **Image to text (OCR)**           | Image     | On-device ML Kit, English + Hindi (Devanagari), editable result, copy/share/.txt.                 |
-| 🔀     | **Voice recorder**                | Audio     | Record with pause/resume, live level meter, quality presets; play, rename, share your recordings. |
-| 🔀     | **Audio cutter / ringtone maker** | Audio     | Trim any audio with start/end handles, fade in/out, export M4A/MP3 — FFmpeg on-device.            |
-| 🔀     | **Merge videos**                  | Video     | Join several clips into one video in your chosen order.                                           |
-| 🔀     | **Photo collage**                 | Image     | 2–9 photos into grid layouts with spacing, corner radius and background colour → JPEG.            |
-| 🔀     | **Photo info & privacy**          | Image     | See a photo's hidden details (camera, date, location) and remove them before sharing.             |
-| 🔀     | **Currency converter**            | Utilities | 30+ currencies from European Central Bank daily rates; last rates cached for offline use.         |
+| ✅     | **Voice recorder**                | Audio     | Record with pause/resume, live level meter, quality presets; play, rename, share your recordings. |
+| ✅     | **Audio cutter / ringtone maker** | Audio     | Trim any audio with start/end handles, fade in/out, export M4A/MP3 — FFmpeg on-device.            |
+| ✅     | **Merge videos**                  | Video     | Join several clips into one video in your chosen order.                                           |
+| ✅     | **Photo collage**                 | Image     | 2–9 photos into grid layouts with spacing, corner radius and background colour → JPEG.            |
+| ✅     | **Photo info & privacy**          | Image     | See a photo's hidden details (camera, date, location) and remove them before sharing.             |
+| ✅     | **Currency converter**            | Utilities | 30+ currencies from European Central Bank daily rates; last rates cached for offline use.         |
 
 ## Next up 🛠
 
