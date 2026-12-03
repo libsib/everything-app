@@ -208,6 +208,7 @@ export function SignPdfScreen() {
                   <View key={n.icon} style={styles.flex}>
                     <Button
                       label=""
+                      accessibilityLabel={n.label}
                       icon={n.icon}
                       variant="secondary"
                       disabled={busy}
