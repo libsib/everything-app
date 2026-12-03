@@ -15,11 +15,13 @@ import { manifest as pdfSplit } from './pdf-split';
 import { manifest as pdfToImages } from './pdf-to-images';
 import { manifest as videoCompress } from './video-compress';
 import { manifest as videoDownload } from './video-download';
+import { manifest as videoFrame } from './video-frame';
 import { manifest as videoTrim } from './video-trim';
 
 export const TOOLS: readonly ToolManifest[] = [
   videoCompress,
   videoTrim,
+  videoFrame,
   videoDownload,
   pdfMerge,
   pdfSplit,
