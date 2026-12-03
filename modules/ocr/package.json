@@ -1,0 +1,6 @@
+{
+  "name": "ocr",
+  "version": "1.0.0",
+  "description": "Local Expo module: on-device text recognition with Google ML Kit (bundled Latin + Devanagari models, Android).",
+  "main": "index.ts"
+}
