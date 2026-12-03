@@ -3,7 +3,7 @@
 Everything is a privacy-first toolbox: every tool runs **on the phone**, no uploads, no accounts.
 This file tracks what's coming. [README.md](README.md) tracks what's shipped.
 
-Legend: ✅ shipped · ✅ PR open · 🛠 next up · 💡 idea
+Legend: ✅ shipped · 🔀 PR open · 🛠 next up · 💡 idea
 
 ## v0.6.0 — shipped
 
