@@ -7,6 +7,7 @@ import type { ToolManifest } from '@/core/types/tool';
 import { manifest as audioCompress } from './audio-compress';
 import { manifest as audioExtract } from './audio-extract';
 import { manifest as compressHub } from './compress-hub';
+import { manifest as docScan } from './doc-scan';
 import { manifest as imageConvert } from './image-convert';
 import { manifest as imageEdit } from './image-edit';
 import { manifest as imagesToPdf } from './images-to-pdf';
@@ -17,9 +18,11 @@ import { manifest as pdfProtect } from './pdf-protect';
 import { manifest as pdfRotate } from './pdf-rotate';
 import { manifest as pdfSplit } from './pdf-split';
 import { manifest as pdfStamp } from './pdf-stamp';
+import { manifest as pdfSign } from './pdf-sign';
 import { manifest as pdfToImages } from './pdf-to-images';
 import { manifest as qrCode } from './qr-code';
 import { manifest as textToPdf } from './text-to-pdf';
+import { manifest as unitConvert } from './unit-convert';
 import { manifest as videoCompress } from './video-compress';
 import { manifest as videoDownload } from './video-download';
 import { manifest as videoFrame } from './video-frame';
@@ -29,6 +32,7 @@ import { manifest as videoTrim } from './video-trim';
 export const TOOLS: readonly ToolManifest[] = [
   compressHub,
   qrCode,
+  unitConvert,
   videoCompress,
   videoTrim,
   videoFrame,
@@ -39,10 +43,12 @@ export const TOOLS: readonly ToolManifest[] = [
   pdfToImages,
   pdfRotate,
   pdfOrganize,
+  docScan,
   imagesToPdf,
   textToPdf,
   pdfCompress,
   pdfStamp,
+  pdfSign,
   pdfProtect,
   imageConvert,
   imageEdit,
