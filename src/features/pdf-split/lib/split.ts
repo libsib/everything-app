@@ -1,4 +1,4 @@
-import { baseName, type OutputFile, type PickedFile } from '@/core/media';
+import { baseName, writeZip, type OutputFile, type PickedFile, type ZipEntry } from '@/core/media';
 import { loadPdf, PDFDocument, PdfError, savePdf } from '@/core/pdf';
 
 export type SplitMode = 'keep' | 'remove' | 'each';
@@ -22,12 +22,28 @@ export async function splitPdf(
   const base = baseName(file.name);
 
   if (mode === 'each') {
-    const outputs: OutputFile[] = [];
-    for (const i of all) {
-      outputs.push(await pagesToPdf(src, [i], `${base}-page-${i + 1}.pdf`));
-      onProgress((i + 1) / all.length);
+    if (all.length === 1) {
+      const only = await pagesToPdf(src, all, `${base}-page-1.pdf`);
+      onProgress(1);
+      return [only];
     }
-    return outputs;
+    // One .zip instead of a share button per page.
+    const pad = String(all.length).length;
+    const entries: ZipEntry[] = [];
+    for (const i of all) {
+      const out = await PDFDocument.create();
+      const [page] = await out.copyPages(src, [i]);
+      out.addPage(page);
+      const num = String(i + 1).padStart(pad, '0');
+      entries.push({
+        name: `${base}-page-${num}.pdf`,
+        bytes: await out.save({ useObjectStreams: true }),
+      });
+      onProgress(((i + 1) / all.length) * 0.95);
+    }
+    const zip = await writeZip(`${base}-pages.zip`, entries);
+    onProgress(1);
+    return [zip];
   }
 
   const indices =

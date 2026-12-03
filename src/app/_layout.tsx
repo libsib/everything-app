@@ -13,9 +13,18 @@ type ShareKind = 'url' | 'video' | 'pdf' | 'image' | 'audio';
 
 const TOOL_IDS_BY_KIND: Record<ShareKind, readonly string[]> = {
   url: ['video-download'],
-  video: ['video-compress', 'video-trim', 'audio-extract'],
-  pdf: ['pdf-merge', 'pdf-split', 'pdf-to-images', 'pdf-rotate', 'pdf-compress'],
-  image: ['image-convert', 'images-to-pdf'],
+  video: ['video-compress', 'video-trim', 'video-frame', 'video-gif', 'audio-extract'],
+  pdf: [
+    'pdf-merge',
+    'pdf-split',
+    'pdf-to-images',
+    'pdf-rotate',
+    'pdf-organize',
+    'pdf-compress',
+    'pdf-stamp',
+    'pdf-protect',
+  ],
+  image: ['image-convert', 'image-edit', 'images-to-pdf'],
   audio: ['audio-compress'],
 };
 
