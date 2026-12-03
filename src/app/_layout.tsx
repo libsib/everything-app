@@ -26,7 +26,7 @@ const TOOL_IDS_BY_KIND: Record<ShareKind, readonly string[]> = {
     'pdf-protect',
   ],
   image: ['image-to-text', 'image-convert', 'image-edit', 'images-to-pdf'],
-  audio: ['audio-compress'],
+  audio: ['audio-compress', 'audio-cut'],
   zip: ['zip-tools'],
 };
 

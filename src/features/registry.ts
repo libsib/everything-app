@@ -5,6 +5,7 @@
 import type { ToolManifest } from '@/core/types/tool';
 
 import { manifest as audioCompress } from './audio-compress';
+import { manifest as audioCut } from './audio-cut';
 import { manifest as audioExtract } from './audio-extract';
 import { manifest as compressHub } from './compress-hub';
 import { manifest as docScan } from './doc-scan';
@@ -60,4 +61,5 @@ export const TOOLS: readonly ToolManifest[] = [
   imageToText,
   audioExtract,
   audioCompress,
+  audioCut,
 ];
