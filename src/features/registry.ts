@@ -9,6 +9,7 @@ import { manifest as audioExtract } from './audio-extract';
 import { manifest as compressHub } from './compress-hub';
 import { manifest as currencyConvert } from './currency-convert';
 import { manifest as docScan } from './doc-scan';
+import { manifest as imageCollage } from './image-collage';
 import { manifest as imageConvert } from './image-convert';
 import { manifest as imageEdit } from './image-edit';
 import { manifest as imageMetadata } from './image-metadata';
@@ -62,6 +63,7 @@ export const TOOLS: readonly ToolManifest[] = [
   imageConvert,
   imageMetadata,
   imageEdit,
+  imageCollage,
   imageToText,
   voiceRecorder,
   audioExtract,
