@@ -8,6 +8,7 @@ import { manifest as audioCompress } from './audio-compress';
 import { manifest as audioExtract } from './audio-extract';
 import { manifest as compressHub } from './compress-hub';
 import { manifest as docScan } from './doc-scan';
+import { manifest as imageCollage } from './image-collage';
 import { manifest as imageConvert } from './image-convert';
 import { manifest as imageEdit } from './image-edit';
 import { manifest as imageToText } from './image-to-text';
@@ -57,6 +58,7 @@ export const TOOLS: readonly ToolManifest[] = [
   pdfProtect,
   imageConvert,
   imageEdit,
+  imageCollage,
   imageToText,
   audioExtract,
   audioCompress,
