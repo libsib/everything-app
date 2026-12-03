@@ -6,6 +6,17 @@ export const manifest: ToolManifest = {
   description: 'Scan QR codes and barcodes, or create your own',
   category: 'general',
   icon: 'qrcode-scan',
-  keywords: ['qr', 'barcode', 'scan', 'scanner', 'wifi', 'generate', 'create'],
+  keywords: [
+    'qr',
+    'barcode',
+    'scan',
+    'scanner',
+    'wifi',
+    'generate',
+    'create',
+    'history',
+    'saved',
+    'past',
+  ],
   href: '/tools/qr-code',
 };

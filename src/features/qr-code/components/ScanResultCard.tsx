@@ -1,11 +1,12 @@
 import * as Clipboard from 'expo-clipboard';
 import { useState } from 'react';
-import { Alert, Linking, Share, StyleSheet, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 
 import { Button, Card, IconButton, radius, spacing, Text, useTheme } from '@/core/ui';
 
+import { openScanAction, shareScanData } from '../lib/actions';
 import type { ScanHit } from '../lib/engine';
-import { barcodeLabel, parseScan, type ScanAction } from '../lib/parse';
+import { barcodeLabel, parseScan } from '../lib/parse';
 
 type Props = { hit: ScanHit; onScanAgain: () => void };
 
@@ -19,27 +20,6 @@ export function ScanResultCard({ hit, onScanAgain }: Props) {
     await Clipboard.setStringAsync(value);
     setCopied(key);
   };
-
-  const open = async ({ url }: ScanAction) => {
-    try {
-      await Linking.openURL(url);
-    } catch {
-      Alert.alert('Could not open', 'No app on this device can open this.');
-    }
-  };
-
-  const onAction = (target: ScanAction) => {
-    if (!target.confirm) return void open(target);
-    Alert.alert('Open this link?', `${target.url}\n\nThis link is not secure (no https).`, [
-      { text: 'Cancel', style: 'cancel' },
-      { text: 'Open', onPress: () => void open(target) },
-    ]);
-  };
-
-  const share = () =>
-    Share.share({ message: hit.data }).catch((e: unknown) =>
-      Alert.alert('Could not share', e instanceof Error ? e.message : String(e)),
-    );
 
   return (
     <Card>
@@ -84,7 +64,7 @@ export function ScanResultCard({ hit, onScanAgain }: Props) {
       ) : null}
 
       {action ? (
-        <Button label={action.label} icon="open-in-new" onPress={() => onAction(action)} />
+        <Button label={action.label} icon="open-in-new" onPress={() => openScanAction(action)} />
       ) : null}
       <View style={styles.row}>
         <View style={styles.flex}>
@@ -96,7 +76,12 @@ export function ScanResultCard({ hit, onScanAgain }: Props) {
           />
         </View>
         <View style={styles.flex}>
-          <Button label="Share" icon="share-variant-outline" variant="secondary" onPress={share} />
+          <Button
+            label="Share"
+            icon="share-variant-outline"
+            variant="secondary"
+            onPress={() => shareScanData(hit.data)}
+          />
         </View>
       </View>
       <Button label="Scan again" icon="qrcode-scan" variant="secondary" onPress={onScanAgain} />
