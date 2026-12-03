@@ -14,6 +14,7 @@ import { manifest as imageCollage } from './image-collage';
 import { manifest as imageConvert } from './image-convert';
 import { manifest as imageEdit } from './image-edit';
 import { manifest as imageMetadata } from './image-metadata';
+import { manifest as imagePresets } from './image-presets';
 import { manifest as imageToText } from './image-to-text';
 import { manifest as imagesToPdf } from './images-to-pdf';
 import { manifest as pdfCompress } from './pdf-compress';
@@ -65,6 +66,7 @@ export const TOOLS: readonly ToolManifest[] = [
   pdfSign,
   pdfProtect,
   imageConvert,
+  imagePresets,
   imageMetadata,
   imageEdit,
   imageCollage,

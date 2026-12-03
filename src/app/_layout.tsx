@@ -36,6 +36,7 @@ const TOOL_IDS_BY_KIND: Record<ShareKind, readonly string[]> = {
   image: [
     'image-to-text',
     'image-convert',
+    'image-presets',
     'image-edit',
     'image-metadata',
     'images-to-pdf',
