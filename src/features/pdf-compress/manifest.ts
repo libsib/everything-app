@@ -6,5 +6,6 @@ export const manifest: ToolManifest = {
   description: 'Shrink PDFs with photos or scans',
   category: 'pdf',
   icon: 'file-download-outline',
+  keywords: ['shrink', 'size', 'reduce', 'email', 'scan', 'smaller'],
   href: '/tools/pdf-compress',
 };

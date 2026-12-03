@@ -1,6 +1,6 @@
 import { Pressable, StyleSheet, View } from 'react-native';
 
-import { formatBytes, radius, spacing, Text, useTheme } from '../ui';
+import { cardShadow, formatBytes, radius, spacing, Text, useTheme } from '../ui';
 import { estimateOutputBytes, PRESETS, type PresetId } from '../lib/presets';
 
 type Props = {
@@ -14,7 +14,7 @@ type Props = {
 export function PresetPicker({ value, onChange, durationMs, inputBytes, disabled }: Props) {
   const t = useTheme();
   return (
-    <View style={styles.row}>
+    <View style={[styles.track, { backgroundColor: t.surface, borderColor: t.border }]}>
       {PRESETS.map((p) => {
         const selected = p.id === value;
         return (
@@ -24,20 +24,25 @@ export function PresetPicker({ value, onChange, durationMs, inputBytes, disabled
             accessibilityState={{ selected, disabled }}
             disabled={disabled}
             onPress={() => onChange(p.id)}
-            style={[
+            style={({ pressed }) => [
               styles.option,
-              {
-                borderColor: selected ? t.accent : t.border,
-                backgroundColor: t.card,
-                opacity: disabled ? 0.5 : 1,
-              },
+              selected ? [{ backgroundColor: t.card }, cardShadow(t)] : null,
+              { opacity: disabled ? 0.45 : pressed ? 0.8 : 1 },
             ]}
           >
-            <Text variant="heading">{p.label}</Text>
-            <Text variant="caption" muted>
+            <Text
+              variant="heading"
+              style={{ color: selected ? t.accent : t.text, fontWeight: '700' }}
+            >
+              {p.label}
+            </Text>
+            <Text variant="caption" muted numberOfLines={1}>
               {p.hint}
             </Text>
-            <Text variant="caption">
+            <Text
+              variant="caption"
+              style={{ color: selected ? t.accent : t.muted, fontWeight: '600', marginTop: 2 }}
+            >
               ~{formatBytes(estimateOutputBytes(p, durationMs, inputBytes))}
             </Text>
           </Pressable>
@@ -48,6 +53,18 @@ export function PresetPicker({ value, onChange, durationMs, inputBytes, disabled
 }
 
 const styles = StyleSheet.create({
-  row: { flexDirection: 'row', gap: spacing.sm },
-  option: { flex: 1, borderWidth: 2, borderRadius: radius.md, padding: spacing.sm, gap: 2 },
+  track: {
+    flexDirection: 'row',
+    gap: spacing.xs,
+    borderWidth: 1,
+    borderRadius: radius.lg,
+    padding: spacing.xs,
+  },
+  option: {
+    flex: 1,
+    borderRadius: radius.md,
+    padding: spacing.sm,
+    alignItems: 'center',
+    gap: 2,
+  },
 });

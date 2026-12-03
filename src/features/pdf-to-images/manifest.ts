@@ -6,5 +6,6 @@ export const manifest: ToolManifest = {
   description: 'Save PDF pages as JPEG or PNG',
   category: 'pdf',
   icon: 'file-export-outline',
+  keywords: ['jpg', 'jpeg', 'png', 'export', 'render', 'screenshot', 'pages'],
   href: '/tools/pdf-to-images',
 };

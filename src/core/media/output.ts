@@ -63,3 +63,33 @@ export async function saveToFolder(file: OutputFile, mimeType: string): Promise<
   await target.write(await new File(file.uri).bytes());
   return true;
 }
+
+const TEMP_CACHE_DIRS = ['outputs', 'shared'] as const;
+
+/** Total size in bytes of temporary outputs and shared copies cached on device. */
+export function tempCacheBytes(): number {
+  let total = 0;
+  for (const name of TEMP_CACHE_DIRS) {
+    try {
+      const dir = new Directory(Paths.cache, name);
+      if (dir.exists) total += dir.size ?? 0;
+    } catch {
+      // ignore unreadable cache dir
+    }
+  }
+  return total;
+}
+
+/** Deletes cached temporary outputs and shared file copies. Returns bytes freed. */
+export function clearTempCache(): number {
+  const before = tempCacheBytes();
+  for (const name of TEMP_CACHE_DIRS) {
+    try {
+      const dir = new Directory(Paths.cache, name);
+      if (dir.exists) dir.delete();
+    } catch {
+      // cache cleanup is best-effort
+    }
+  }
+  return before;
+}

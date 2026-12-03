@@ -15,36 +15,41 @@ import { IconButton } from './IconButton';
 import { Text } from './Text';
 import { radius, spacing, useTheme } from './theme';
 
-export type SidebarItem<T extends string = string> = {
-  id: T;
+export type SidebarItem = {
+  id: string;
   label: string;
+  description?: string;
   icon: IconName;
-  count?: number;
-  dividerBefore?: boolean;
+  badge?: string;
+  tone?: { fg: string; bg: string };
+  disabled?: boolean;
+  onPress?: () => void;
 };
 
-type Props<T extends string> = {
+type Props = {
   open: boolean;
   onClose: () => void;
   title: string;
   subtitle?: string;
+  sectionLabel?: string;
+  items: readonly SidebarItem[];
+  noteTitle?: string;
+  noteBody?: string;
   footer?: string;
-  items: readonly SidebarItem<T>[];
-  selectedId: T;
-  onSelect: (id: T) => void;
 };
 
-/** Slide-out navigation drawer for switching between tool sections. */
-export function Sidebar<T extends string>({
+/** Slide-out utility & about drawer. */
+export function Sidebar({
   open,
   onClose,
   title,
   subtitle,
-  footer,
+  sectionLabel = 'MENU',
   items,
-  selectedId,
-  onSelect,
-}: Props<T>) {
+  noteTitle,
+  noteBody,
+  footer,
+}: Props) {
   const t = useTheme();
   const insets = useSafeAreaInsets();
   const { width } = useWindowDimensions();
@@ -79,7 +84,6 @@ export function Sidebar<T extends string>({
 
   const backdropOpacity = anim.interpolate({ inputRange: [0, 1], outputRange: [0, 0.45] });
   const translateX = anim.interpolate({ inputRange: [0, 1], outputRange: [-drawerWidth, 0] });
-  const activeBg = t.bg === '#FAFAFA' ? 'rgba(37, 99, 235, 0.10)' : 'rgba(59, 130, 246, 0.16)';
 
   return (
     <Modal
@@ -115,6 +119,9 @@ export function Sidebar<T extends string>({
           ]}
         >
           <View style={[styles.header, { borderBottomColor: t.border }]}>
+            <View style={[styles.brandBadge, { backgroundColor: t.accent }]}>
+              <Icon name="apps" size={20} color={t.accentText} />
+            </View>
             <View style={styles.headerText}>
               <Text variant="heading">{title}</Text>
               {subtitle ? (
@@ -127,55 +134,63 @@ export function Sidebar<T extends string>({
           </View>
 
           <ScrollView contentContainerStyle={styles.list}>
-            <Text variant="caption" muted style={styles.sectionHeading}>
-              SECTIONS
+            <Text variant="label" muted style={styles.sectionHeading}>
+              {sectionLabel}
             </Text>
             {items.map((item) => {
-              const selected = item.id === selectedId;
+              const badgeFg = item.tone?.fg ?? t.accent;
+              const badgeBg = item.tone?.bg ?? t.accentSoft;
+              const interactive = Boolean(item.onPress) && !item.disabled;
               return (
-                <View key={item.id}>
-                  {item.dividerBefore ? (
-                    <View style={[styles.divider, { backgroundColor: t.border }]} />
-                  ) : null}
-                  <Pressable
-                    accessibilityRole="button"
-                    accessibilityState={{ selected }}
-                    onPress={() => {
-                      onSelect(item.id);
-                      onClose();
-                    }}
-                    style={({ pressed }) => [
-                      styles.item,
-                      {
-                        backgroundColor: selected ? activeBg : 'transparent',
-                        opacity: pressed ? 0.7 : 1,
-                      },
-                    ]}
-                  >
-                    <Icon name={item.icon} size={20} color={selected ? t.accent : t.muted} />
-                    <Text
-                      style={[
-                        styles.itemLabel,
-                        {
-                          color: selected ? t.accent : t.text,
-                          fontWeight: selected ? '600' : '400',
-                        },
-                      ]}
-                    >
-                      {item.label}
-                    </Text>
-                    {item.count !== undefined ? (
-                      <Text
-                        variant="caption"
-                        style={{ color: selected ? t.accent : t.muted, fontWeight: '600' }}
-                      >
-                        {item.count}
+                <Pressable
+                  key={item.id}
+                  accessibilityRole="button"
+                  accessibilityState={{ disabled: !interactive }}
+                  disabled={!interactive}
+                  onPress={item.onPress}
+                  style={({ pressed }) => [
+                    styles.item,
+                    {
+                      backgroundColor: t.bg,
+                      borderColor: t.border,
+                      opacity: item.disabled ? 0.5 : pressed && interactive ? 0.72 : 1,
+                    },
+                  ]}
+                >
+                  <View style={[styles.itemIcon, { backgroundColor: badgeBg }]}>
+                    <Icon name={item.icon} size={18} color={badgeFg} />
+                  </View>
+                  <View style={styles.itemBody}>
+                    <Text style={{ fontWeight: '600' }}>{item.label}</Text>
+                    {item.description ? (
+                      <Text variant="caption" muted numberOfLines={2}>
+                        {item.description}
                       </Text>
                     ) : null}
-                  </Pressable>
-                </View>
+                  </View>
+                  {item.badge ? (
+                    <View style={[styles.countPill, { backgroundColor: t.surface }]}>
+                      <Text variant="caption" muted style={{ fontWeight: '700' }}>
+                        {item.badge}
+                      </Text>
+                    </View>
+                  ) : null}
+                </Pressable>
               );
             })}
+
+            {noteTitle && noteBody ? (
+              <View
+                style={[styles.noteCard, { backgroundColor: t.surface, borderColor: t.border }]}
+              >
+                <Text variant="caption" style={{ fontWeight: '700' }}>
+                  {noteTitle}
+                </Text>
+                <Text variant="caption" muted>
+                  {noteBody}
+                </Text>
+              </View>
+            ) : null}
           </ScrollView>
 
           {footer ? (
@@ -204,24 +219,51 @@ const styles = StyleSheet.create({
   header: {
     flexDirection: 'row',
     alignItems: 'center',
-    justifyContent: 'space-between',
+    gap: spacing.sm + 2,
     paddingHorizontal: spacing.md,
     paddingBottom: spacing.md,
     borderBottomWidth: StyleSheet.hairlineWidth,
   },
-  headerText: { flex: 1, gap: 2 },
-  list: { padding: spacing.md, gap: spacing.xs },
-  sectionHeading: { letterSpacing: 1, marginBottom: spacing.xs, paddingHorizontal: spacing.sm },
-  divider: { height: StyleSheet.hairlineWidth, marginVertical: spacing.sm },
+  brandBadge: {
+    width: 38,
+    height: 38,
+    borderRadius: radius.md,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  headerText: { flex: 1, gap: 1 },
+  list: { padding: spacing.md, gap: spacing.sm },
+  sectionHeading: { paddingHorizontal: spacing.xs },
   item: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: spacing.md,
-    paddingHorizontal: spacing.sm,
+    gap: spacing.sm + 2,
+    borderWidth: 1,
+    paddingHorizontal: spacing.sm + 2,
     paddingVertical: spacing.sm + 2,
     borderRadius: radius.md,
   },
-  itemLabel: { flex: 1 },
+  itemIcon: {
+    width: 34,
+    height: 34,
+    borderRadius: radius.sm,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  itemBody: { flex: 1, gap: 2 },
+  countPill: {
+    borderRadius: radius.full,
+    paddingHorizontal: spacing.sm,
+    paddingVertical: 3,
+    alignItems: 'center',
+  },
+  noteCard: {
+    borderWidth: 1,
+    borderRadius: radius.md,
+    padding: spacing.md - 2,
+    gap: 4,
+    marginTop: spacing.xs,
+  },
   footer: {
     paddingHorizontal: spacing.md,
     paddingTop: spacing.md,
