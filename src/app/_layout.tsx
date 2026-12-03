@@ -9,7 +9,7 @@ import type { ToolManifest } from '@/core/types/tool';
 import { categoryTone, ShareChooserModal, useTheme } from '@/core/ui';
 import { TOOLS } from '@/features/registry';
 
-type ShareKind = 'url' | 'video' | 'pdf' | 'image' | 'audio';
+type ShareKind = 'url' | 'video' | 'pdf' | 'image' | 'audio' | 'zip';
 
 const TOOL_IDS_BY_KIND: Record<ShareKind, readonly string[]> = {
   url: ['video-download'],
@@ -27,6 +27,7 @@ const TOOL_IDS_BY_KIND: Record<ShareKind, readonly string[]> = {
   ],
   image: ['image-convert', 'image-edit', 'images-to-pdf'],
   audio: ['audio-compress'],
+  zip: ['zip-tools'],
 };
 
 function extractUrl(text: string): string | null {
@@ -63,8 +64,14 @@ export default function RootLayout() {
     const name = (filePayloads[0].originalName ?? filePayloads[0].value ?? '').toLowerCase();
     const cType = filePayloads[0].contentType;
 
+    const isZip =
+      mime === 'application/zip' ||
+      mime === 'application/x-zip-compressed' ||
+      name.endsWith('.zip');
+
     let kind: ShareKind | null = null;
-    if (mime === 'application/pdf' || name.endsWith('.pdf')) kind = 'pdf';
+    if (isZip) kind = 'zip';
+    else if (mime === 'application/pdf' || name.endsWith('.pdf')) kind = 'pdf';
     else if (cType === 'video' || mime.startsWith('video/')) kind = 'video';
     else if (cType === 'image' || mime.startsWith('image/')) kind = 'image';
     else if (cType === 'audio' || mime.startsWith('audio/')) kind = 'audio';
