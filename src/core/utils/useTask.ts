@@ -1,4 +1,4 @@
-import { useCallback, useRef, useState } from 'react';
+import { useCallback, useMemo, useRef, useState } from 'react';
 
 export type TaskState<T> =
   | { status: 'idle' }
@@ -32,5 +32,5 @@ export function useTask<T>() {
     setState({ status: 'idle' });
   }, []);
 
-  return { state, run, reset };
+  return useMemo(() => ({ state, run, reset }), [state, run, reset]);
 }

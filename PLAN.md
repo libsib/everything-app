@@ -2,102 +2,82 @@
 
 > Living tracker for upcoming features, requirements, architecture decisions, and live status so any agent or contributor can pick up work without losing context.
 
-## Current Target: **v0.4.0** — Clip Cutter & `yt-dlp` Downloader
+## Current Target: **v0.5.0** — Image Tools, More PDF/Audio Tools, Share Receiver & Polish
 
-| Workstream                              | Status | Target | Notes                                                              |
-| --------------------------------------- | ------ | ------ | ------------------------------------------------------------------ |
-| 0. Shared groundwork (`expo-video`)     | `done` | v0.4.0 | `expo-video` installed, `VIDEO_MIME` + `formatTimestamp`           |
-| 1. Clip Cutter / Video Trimmer          | `done` | v0.4.0 | `modules/video-trim` + `src/features/video-trim/` (needs APK/test) |
-| 2. `yt-dlp` Video Downloader (Android)  | `done` | v0.4.0 | `modules/yt-dlp` + `src/features/video-download/` (needs APK/test) |
-| 3. Registry, README & Release (`0.4.0`) | `done` | v0.4.0 | Signed APK built & published on GitHub Release `v0.4.0`            |
+| Workstream                                      | Status | Target | Notes                                                                   |
+| ----------------------------------------------- | ------ | ------ | ----------------------------------------------------------------------- |
+| 0. Shared groundwork (`core/media`, `PageGrid`) | `done` | v0.5.0 | `transformImage`, `saveImageToGallery`, `pickAudioFile`, shared grid    |
+| 1. Image Convert & Resize (`image-convert`)     | `done` | v0.5.0 | JPEG / PNG / WebP, max edge resize, quality presets, batch output       |
+| 2. PDF → Images (`pdf-to-images`)               | `done` | v0.5.0 | Page grid selection, Standard/High resolution, JPEG/PNG export          |
+| 3. Rotate PDF (`pdf-rotate`)                    | `done` | v0.5.0 | Visual rotated page grid, 90° CW / 180° / 90° CCW, save via `pdf-lib`   |
+| 4. Compress Audio (`audio-compress`)            | `done` | v0.5.0 | `react-native-compressor` `Audio.compress` + Voice / Balanced / High    |
+| 5. Share-to-Everything (`expo-sharing`)         | `done` | v0.5.0 | Android incoming share intents + chooser modal + deep-link route params |
+| 6. App Icon, Splash & GitHub Actions CI         | `done` | v0.5.0 | Custom generated icon/splash assets + PR lint/typecheck/fmt workflow    |
 
 ---
 
 ## 0. Shared groundwork — `done`
 
-- [x] Install `expo-video` via `bunx expo install expo-video` (`~58.0.14` + `app.json` plugin)
-- [x] Review `core/media` & `core/utils`:
-  - [x] Reuse `pickVideo` (Gallery) and `pickVideoFile` (Files) + `reserveOutputPath`
-  - [x] Support saving downloaded/trimmed videos via `saveVideoToGallery` and `OutputCard` (Share + Android Save to folder)
-  - [x] Add `VIDEO_MIME` (`video/mp4`) and `formatTimestamp` (`0:12.4`)
+- [x] Generalize `src/core/media/image.ts` (`transformImage` supporting `JPEG`, `PNG`, `WEBP` + `toJpeg` wrapper)
+- [x] Add `pickAudioFile` in `src/core/media/pickFiles.ts`
+- [x] Add `saveImageToGallery` in `src/core/media/export.ts` + update `app.json` `expo-media-library` `granularPermissions` to `["video", "photo"]`
+- [x] Move `renderThumbnails` / `renderPdfPage` + `usePdfPreview` + `degrees` export into `src/core/pdf/`
+- [x] Move `PageGrid` into `src/core/ui/` with optional rotation/badge display
 
----
+## 1. Image Convert & Resize (`image-convert`) — `done`
 
-## 1. Clip Cutter / Timeline Video Trimmer (`video-trim`) — `done`
+**Category:** `image` · **Route:** `/tools/image-convert`
 
-**Category:** `video` · **Route:** `/tools/video-trim` · **Module:** `modules/video-trim`
+- [x] Pick 1 or more images (`pickImages`)
+- [x] Format selector (`JPEG`, `PNG`, `WEBP`) + Max dimension (`Original`, `2048px`, `1080px`, `720px`) + Quality (`Strong`, `Balanced`, `High`)
+- [x] Batch process with progress bar, total size before → after, Share / Save to folder / Save to gallery
 
-### Requirements
+## 2. PDF → Images (`pdf-to-images`) — `done`
 
-- [x] **Pick video:** Choose from library (`pickVideo`) or browse video file (`pickVideoFile`).
-- [x] **Video preview:** Playback inside screen using `expo-video` (`useVideoPlayer` + `VideoView`), synced with timeline position and loop-within-selection toggle.
-- [x] **Timeline scrubber:**
-  - [x] Generate evenly spaced frame thumbnails along the video duration for the timeline strip.
-  - [x] Draggable start and end trim handles + tap-to-seek playhead indicator.
-  - [x] Fine-tune nudge buttons (`-0.5s` / `+0.5s` on start and end) for precision on small phone screens.
-  - [x] Live display of `Start`, `End`, and `Clip length` (minimum clip length `500ms`).
-- [x] **Native trim engine (`modules/video-trim`):**
-  - [x] **Android:** Jetpack Media3 Transformer (`1.9.1`: `ClippingConfiguration` + `EditedMediaItem` + `Transformer`) + `MediaMetadataRetriever` for timeline thumbnails.
-  - [x] **iOS:** `AVAssetExportSession` (`timeRange`) + `AVAssetImageGenerator` for timeline thumbnails.
-  - [x] Progress events (`onProgress`) + cancellation (`cancel(jobId)`).
-  - [x] Audio toggle (`Audio on` / `Muted`).
-- [x] **Output & UX:**
-  - [x] Keep-awake (`expo-keep-awake`) during export.
-  - [x] Result card with Share, Android Save to folder (`OutputCard`), and Save to gallery (`saveVideoToGallery`).
-  - [x] Clean up temporary thumbnail & discarded output files on reset/unmount.
+**Category:** `pdf` · **Route:** `/tools/pdf-to-images`
 
-### Architecture & Constraints
+- [x] Pick PDF, show `PageGrid` for page selection (with Select all / Clear)
+- [x] Resolution (`Standard 1200px`, `High 2400px`) and Format (`JPEG`, `PNG`)
+- [x] Render selected pages sequentially with progress, `OutputCard` + Save to gallery
 
-- Keep `modules/video-trim` as the only native code; expose a single `src/features/video-trim/lib/engine.ts` wrapper using `requireOptionalNativeModule` (never crash at startup on older dev builds).
-- Use React Native's built-in `PanResponder` for trim handles unless gesture complexity requires adding `react-native-gesture-handler`.
+## 3. Rotate PDF (`pdf-rotate`) — `done`
 
----
+**Category:** `pdf` · **Route:** `/tools/pdf-rotate`
 
-## 2. `yt-dlp` Video Downloader (`video-download`) — `done`
+- [x] Pick PDF, show `PageGrid` with live visual rotation preview per page
+- [x] Tap page to cycle rotation or apply `All +90°` / `All 180°` / `Reset`
+- [x] Save rotated PDF via `@cantoo/pdf-lib` (`page.setRotation(degrees(...))`), Share / Save to folder
 
-**Category:** `video` · **Route:** `/tools/video-download` · **Module:** `modules/yt-dlp`
+## 4. Compress Audio (`audio-compress`) — `done`
 
-### Requirements
+**Category:** `audio` · **Route:** `/tools/audio-compress`
 
-- [x] **URL input:**
-  - [x] Text input + Paste from clipboard helper (`expo-clipboard`) + Clear button.
-  - [x] Support YouTube links (`youtube.com`, `youtu.be`, Shorts) and other `yt-dlp`-supported URLs.
-- [x] **Metadata & format selection:**
-  - [x] Fetch video info (`getInfo`): title, channel/uploader, thumbnail, duration, and available quality options.
-  - [x] Clean presets for users: **Best**, **1080p**, **720p**, **480p**, and **Audio (M4A)** (using FFmpeg merge when video+audio streams are separate).
-- [x] **Download & progress:**
-  - [x] Stream real-time progress %, ETA, status line, and **Cancel** (`destroyProcessById`).
-  - [x] Keep-awake during download/merge.
-  - [x] Write into app cache outputs folder, then offer **Share**, **Save to folder** (Android), and **Save to gallery** (for video).
-- [x] **In-app `yt-dlp` updater:**
-  - [x] "Update" button calling `YoutubeDL.getInstance().updateYoutubeDL(context, UpdateChannel.STABLE)` so users can fix YouTube extractor breakages without waiting for an app update.
-- [x] **Native module (`modules/yt-dlp`):**
-  - [x] **Android:** `io.github.junkfood02.youtubedl-android:library` + `:ffmpeg` (`0.18.1`).
-  - [x] Initialize `YoutubeDL` + `FFmpeg` lazily on first use with clear error reporting.
-  - [x] Config plugin (`plugins/withYoutubeDl.js`) setting `android:extractNativeLibs="true"` and `expo.useLegacyPackaging=true`.
-  - [x] **iOS:** Gracefully report unsupported on iOS (since `youtubedl-android` / embedded Python+FFmpeg is Android-only).
+- [x] Pick audio file (`pickAudioFile`)
+- [x] Quality presets (`Voice`, `Balanced`, `High`) via `react-native-compressor` `Audio.compress`
+- [x] Show before → after size + `% smaller` (with no-gain guard), Share / Save to folder
 
-### Architecture & Tradeoffs (Read Before Implementing)
+## 5. Share-to-Everything (`expo-sharing` incoming intents) — `done`
 
-- **APK size impact:** Bundling Python + FFmpeg inside `youtubedl-android` increases the `arm64-v8a` APK size substantially (typically **+30–50 MB**, bringing the APK from ~35 MB to ~70–85 MB).
-- **Distribution policy:** Google Play Store prohibits YouTube downloaders; this feature targets direct sideloading / GitHub Releases. (If a Play Store build is ever needed later, keep `video-download` behind a build-time flag or separate flavor.)
-- **Isolation:** Always use `requireOptionalNativeModule('YoutubeDl')` so older dev builds or iOS never crash on import.
+- [x] Enable `expo-sharing` Android incoming share intents (`text/plain`, `application/pdf`, `video/*`, `image/*`, `audio/*`) in `app.json`
+- [x] Global incoming share handler in `_layout.tsx` + `ShareChooserModal` using `useIncomingShare()`:
+  - [x] Shared URL → **Download video** (`/tools/video-download?sharedUrl=...`)
+  - [x] Shared video → chooser for **Compress video**, **Cut clip**, **Extract audio**
+  - [x] Shared PDF(s) → chooser for **Merge**, **Split**, **PDF → Images**, **Rotate**, **Compress**
+  - [x] Shared image(s) → chooser for **Compress & convert**, **Images → PDF**
+  - [x] Shared audio → **Compress audio**
+- [x] Support `shared` / `sharedUrl` params across all 12 tool screens
 
----
+## 6. App Icon, Splash & CI — `done`
 
-## 3. Verification & Release (`v0.4.0`) — `todo`
-
-- [x] `bun run lint && bun run typecheck && bun run fmt:check`
-- [x] Update `README.md` with new tools
-- [x] Bump version to `0.4.0` (`bun run version:minor`)
-- [x] Build signed release APK (`bun run build:apk`) and verify signature (`apksigner`)
-- [ ] Test **Clip Cutter** and **yt-dlp Downloader** on a physical Android device
-- [x] Push to `main` and publish GitHub Release `v0.4.0`
+- [x] Generate custom cohesive icon, Android adaptive foreground/background/monochrome, and splash assets in `assets/`
+- [x] Configure `splash` and adaptive icon background `#2563EB` in `app.json`
+- [x] Add `.github/workflows/ci.yml` running `bun run lint`, `bun run typecheck`, `bun run fmt:check` on PRs & `main`
 
 ---
 
 ## Completed Milestones
 
+- **v0.4.0** (`15a3170`) — **Cut clip** (`modules/video-trim`), **Download video** (`modules/yt-dlp`), `PLAN.md`, GitHub Release `v0.4.0`.
 - **v0.3.0** (`a1a1682`) — Slide-out sections sidebar (`Sidebar.tsx`), **Extract audio** (`modules/audio-extract`), local release keystore + `withAndroidReleaseSigning` plugin, GitHub Release `v0.3.0`.
 - **v0.2.0** (`c958a87`) — **Merge PDFs**, **Split PDF**, **Images → PDF**, **Compress PDF**, category-grouped home screen.
 - **v0.1.x** (`490f251`) — **Compress video**, feature-isolated architecture, local APK build script.

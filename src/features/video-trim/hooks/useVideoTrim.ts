@@ -29,8 +29,10 @@ export type TrimState =
   | { status: 'done'; input: VideoInput; output: TrimmedClip }
   | { status: 'error'; input: VideoInput; message: string };
 
-export function useVideoTrim() {
-  const [state, setState] = useState<TrimState>({ status: 'idle' });
+export function useVideoTrim(initialInput?: VideoInput | null) {
+  const [state, setState] = useState<TrimState>(() =>
+    initialInput ? { status: 'ready', input: initialInput } : { status: 'idle' },
+  );
   const [durationMs, setDurationMs] = useState(0);
   const [startMs, setStartMs] = useState(0);
   const [endMs, setEndMs] = useState(0);
@@ -41,6 +43,24 @@ export function useVideoTrim() {
   const outputUri = useRef<string | null>(null);
   const thumbUris = useRef<string[]>([]);
   const loadSeq = useRef(0);
+
+  const loadThumbs = useCallback((uri: string) => {
+    const seq = ++loadSeq.current;
+    loadTimelineThumbnails(uri, 8, 160).then((uris) => {
+      if (loadSeq.current !== seq) {
+        for (const u of uris) deleteFile(u);
+        return;
+      }
+      thumbUris.current = uris;
+      setThumbs(uris);
+    });
+  }, []);
+
+  useEffect(() => {
+    if (initialInput) {
+      loadThumbs(initialInput.uri);
+    }
+  }, [initialInput, loadThumbs]);
 
   const discardOutput = useCallback(() => {
     if (outputUri.current) deleteFile(outputUri.current);
@@ -75,17 +95,9 @@ export function useVideoTrim() {
       setEndMs(initialDuration);
       setState({ status: 'ready', input });
 
-      const seq = ++loadSeq.current;
-      loadTimelineThumbnails(input.uri, 8, 160).then((uris) => {
-        if (loadSeq.current !== seq) {
-          for (const u of uris) deleteFile(u);
-          return;
-        }
-        thumbUris.current = uris;
-        setThumbs(uris);
-      });
+      loadThumbs(input.uri);
     },
-    [discardOutput, discardThumbs],
+    [discardOutput, discardThumbs, loadThumbs],
   );
 
   const syncDuration = useCallback((nextDurationMs: number) => {

@@ -1,5 +1,7 @@
-import { Stack } from 'expo-router';
+import { Stack, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
+
+import { parseSharedFiles, toPickedVideo } from '@/core/media';
 
 import { PresetPicker } from '../components/PresetPicker';
 import { ResultCard } from '../components/ResultCard';
@@ -11,7 +13,12 @@ import { Button, Card, ProgressBar, Screen, Text, useTheme } from '../ui';
 
 export function CompressVideoScreen() {
   const t = useTheme();
-  const { state, pick, start, cancel } = useVideoCompression();
+  const { shared } = useLocalSearchParams<{ shared?: string }>();
+  const [initialInput] = useState(() => {
+    const first = parseSharedFiles(shared)[0];
+    return first ? toPickedVideo(first) : null;
+  });
+  const { state, pick, start, cancel } = useVideoCompression(initialInput);
   const [presetId, setPresetId] = useState<PresetId>(DEFAULT_PRESET);
   const preset = PRESETS.find((p) => p.id === presetId) ?? PRESETS[1];
 

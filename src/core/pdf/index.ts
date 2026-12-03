@@ -3,6 +3,7 @@
  * never from '@cantoo/pdf-lib' directly, so the library can be swapped in one place.
  */
 import {
+  degrees,
   EncryptedPDFError,
   PDFArray,
   PDFDict,
@@ -15,7 +16,9 @@ import { File } from 'expo-file-system';
 
 import { writeOutput, type OutputFile } from '../media/output';
 
-export { PDFArray, PDFDict, PDFDocument, PDFName, PDFNumber, PDFRawStream };
+export { degrees, PDFArray, PDFDict, PDFDocument, PDFName, PDFNumber, PDFRawStream };
+export * from './thumbnails';
+export * from './usePdfPreview';
 
 /** pdf-lib keeps the whole file in JS memory; above this we warn the user. */
 export const LARGE_PDF_BYTES = 150 * 1024 * 1024;

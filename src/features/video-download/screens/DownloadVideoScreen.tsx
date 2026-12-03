@@ -1,4 +1,4 @@
-import { Stack } from 'expo-router';
+import { Stack, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 import { Alert, Image, Platform, Pressable, StyleSheet, TextInput, View } from 'react-native';
 
@@ -25,6 +25,7 @@ import { manifest } from '../manifest';
 
 export function DownloadVideoScreen() {
   const t = useTheme();
+  const { sharedUrl } = useLocalSearchParams<{ sharedUrl?: string }>();
   const {
     url,
     setUrl,
@@ -37,7 +38,7 @@ export function DownloadVideoScreen() {
     start,
     cancel,
     updateEngine,
-  } = useVideoDownload();
+  } = useVideoDownload(sharedUrl);
 
   const [preset, setPreset] = useState<DownloadPreset>('720');
   const [savedUri, setSavedUri] = useState<string | null>(null);

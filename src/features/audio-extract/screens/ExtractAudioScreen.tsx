@@ -1,6 +1,8 @@
-import { Stack } from 'expo-router';
+import { Stack, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 import { View } from 'react-native';
+
+import { parseSharedFiles, toPickedVideo } from '@/core/media';
 
 import {
   Button,
@@ -21,8 +23,13 @@ import { manifest } from '../manifest';
 
 export function ExtractAudioScreen() {
   const t = useTheme();
+  const { shared } = useLocalSearchParams<{ shared?: string }>();
+  const [initialInput] = useState(() => {
+    const first = parseSharedFiles(shared)[0];
+    return first ? toPickedVideo(first) : null;
+  });
   const { state, pickFromGallery, pickFromFiles, start, cancel, resetResult } =
-    useAudioExtraction();
+    useAudioExtraction(initialInput);
   const [format, setFormat] = useState<AudioFormat>('m4a');
   const busy = state.status === 'extracting';
 

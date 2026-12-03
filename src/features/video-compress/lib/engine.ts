@@ -3,7 +3,7 @@
  * Swap the implementation here (e.g. a custom Media3/AVFoundation Expo module)
  * without touching screens or hooks.
  */
-import { Video } from 'react-native-compressor';
+import { getVideoMetaData, Video } from 'react-native-compressor';
 
 import { toFileUri } from '@/core/media';
 
@@ -46,4 +46,20 @@ export function compressVideo(
       if (cancellationId) Video.cancelCompression(cancellationId);
     },
   };
+}
+
+export type VideoInfo = { durationMs: number; width: number; height: number };
+
+/**
+ * Reads duration and dimensions of a local video. Used for files shared into the app,
+ * which arrive without the metadata the gallery picker provides. Returns null on failure.
+ */
+export async function readVideoInfo(uri: string): Promise<VideoInfo | null> {
+  try {
+    const meta = await getVideoMetaData(uri);
+    // The library reports duration in seconds on both platforms.
+    return { durationMs: Math.round(meta.duration * 1000), width: meta.width, height: meta.height };
+  } catch {
+    return null;
+  }
 }

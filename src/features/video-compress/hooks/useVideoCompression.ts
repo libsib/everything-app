@@ -3,7 +3,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 
 import { deleteFile, fileSize, pickVideo, type PickedVideo } from '@/core/media';
 
-import { compressVideo, type CompressJob } from '../lib/engine';
+import { compressVideo, readVideoInfo, type CompressJob } from '../lib/engine';
 import type { Preset } from '../lib/presets';
 
 const KEEP_AWAKE_TAG = 'video-compress';
@@ -19,8 +19,10 @@ export type CompressState =
   | { status: 'no-gain'; input: PickedVideo }
   | { status: 'error'; input: PickedVideo; message: string };
 
-export function useVideoCompression() {
-  const [state, setState] = useState<CompressState>({ status: 'idle' });
+export function useVideoCompression(initialInput?: PickedVideo | null) {
+  const [state, setState] = useState<CompressState>(() =>
+    initialInput ? { status: 'ready', input: initialInput } : { status: 'idle' },
+  );
   const job = useRef<CompressJob | null>(null);
   const outputUri = useRef<string | null>(null);
 
@@ -28,6 +30,23 @@ export function useVideoCompression() {
     if (outputUri.current) deleteFile(outputUri.current);
     outputUri.current = null;
   }, []);
+
+  // Files shared into the app arrive without duration/size; fill them in once.
+  useEffect(() => {
+    if (!initialInput || initialInput.durationMs > 0) return;
+    let active = true;
+    readVideoInfo(initialInput.uri).then((info) => {
+      if (!active || !info) return;
+      setState((s) =>
+        'input' in s && s.input.uri === initialInput.uri
+          ? { ...s, input: { ...s.input, ...info } }
+          : s,
+      );
+    });
+    return () => {
+      active = false;
+    };
+  }, [initialInput]);
 
   // Cancel any running job and clean temp output when leaving the screen.
   useEffect(

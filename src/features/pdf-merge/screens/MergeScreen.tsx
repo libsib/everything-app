@@ -1,7 +1,13 @@
-import { Stack } from 'expo-router';
+import { Stack, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 
-import { pickPdfs, type OutputFile, type PickedFile } from '@/core/media';
+import {
+  parseSharedFiles,
+  pickPdfs,
+  toPickedFiles,
+  type OutputFile,
+  type PickedFile,
+} from '@/core/media';
 import { LARGE_PDF_BYTES, PDF_MIME } from '@/core/pdf';
 import {
   Button,
@@ -21,7 +27,8 @@ import { manifest } from '../manifest';
 
 export function MergeScreen() {
   const t = useTheme();
-  const [files, setFiles] = useState<PickedFile[]>([]);
+  const { shared } = useLocalSearchParams<{ shared?: string }>();
+  const [files, setFiles] = useState<PickedFile[]>(() => toPickedFiles(parseSharedFiles(shared)));
   const [progress, setProgress] = useState(0);
   const task = useTask<OutputFile>();
   const busy = task.state.status === 'running';

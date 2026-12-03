@@ -24,8 +24,10 @@ export type ExtractState =
   | { status: 'done'; input: VideoInput; output: ExtractedAudio }
   | { status: 'error'; input: VideoInput; message: string };
 
-export function useAudioExtraction() {
-  const [state, setState] = useState<ExtractState>({ status: 'idle' });
+export function useAudioExtraction(initialInput?: VideoInput | null) {
+  const [state, setState] = useState<ExtractState>(() =>
+    initialInput ? { status: 'ready', input: initialInput } : { status: 'idle' },
+  );
   const job = useRef<ExtractJob | null>(null);
   const outputUri = useRef<string | null>(null);
 

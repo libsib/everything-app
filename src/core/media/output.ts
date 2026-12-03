@@ -17,12 +17,14 @@ export function outputDirUri(): string {
   return outputDir().uri;
 }
 
+let seq = 0;
+
 /** Builds a unique file handle inside the output cache directory. */
 export function reserveOutputPath(name: string): { uri: string; name: string } {
   const dot = name.lastIndexOf('.');
   const base = dot > 0 ? name.slice(0, dot) : name;
   const ext = dot > 0 ? name.slice(dot) : '';
-  const unique = `${base}-${Date.now().toString(36)}${ext}`;
+  const unique = `${base}-${Date.now().toString(36)}-${(seq++).toString(36)}${ext}`;
   const file = new File(outputDir(), unique);
   return { uri: file.uri, name: unique };
 }
@@ -33,6 +35,15 @@ export async function writeOutput(name: string, bytes: Uint8Array): Promise<Outp
   const file = new File(target.uri);
   await file.write(bytes);
   return { uri: file.uri, name: target.name, size: file.size };
+}
+
+/** Copies an existing local file into the output folder with a unique name. */
+export async function copyToOutput(sourceUri: string, name: string): Promise<OutputFile> {
+  const target = reserveOutputPath(name);
+  const src = new File(sourceUri);
+  const dest = new File(target.uri);
+  await src.copy(dest);
+  return { uri: dest.uri, name: target.name, size: dest.size };
 }
 
 /** "report.pdf" -> "report" */

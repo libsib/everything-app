@@ -1,13 +1,14 @@
-import { Stack } from 'expo-router';
-import { useState } from 'react';
+import { Stack, useLocalSearchParams } from 'expo-router';
+import { useCallback, useState } from 'react';
 import { ActivityIndicator, View } from 'react-native';
 
-import { pickPdfs, type OutputFile, type PickedFile } from '@/core/media';
-import { errorMessage, LARGE_PDF_BYTES, PDF_MIME } from '@/core/pdf';
+import { parseSharedFiles, toPickedFiles, type OutputFile } from '@/core/media';
+import { LARGE_PDF_BYTES, PDF_MIME, usePdfPreview } from '@/core/pdf';
 import {
   Button,
   Card,
   OutputCard,
+  PageGrid,
   ProgressBar,
   Screen,
   Segmented,
@@ -18,9 +19,7 @@ import {
 import { formatBytes } from '@/core/utils/format';
 import { useTask } from '@/core/utils/useTask';
 
-import { PageGrid } from '../components/PageGrid';
-import { pageCount, splitPdf, type SplitMode } from '../lib/split';
-import { renderThumbnails, type Thumb } from '../lib/thumbnails';
+import { splitPdf, type SplitMode } from '../lib/split';
 import { manifest } from '../manifest';
 
 const MODES = [
@@ -29,37 +28,23 @@ const MODES = [
   { value: 'each', label: 'Split all', hint: '1 file per page' },
 ] as const satisfies readonly { value: SplitMode; label: string; hint: string }[];
 
-type Loaded = { file: PickedFile; pages: number; thumbs: Thumb[] };
-
 export function SplitScreen() {
   const t = useTheme();
-  const [doc, setDoc] = useState<Loaded | null>(null);
-  const [loading, setLoading] = useState(false);
-  const [loadError, setLoadError] = useState<string | null>(null);
+  const { shared } = useLocalSearchParams<{ shared?: string }>();
+  const [initialFile] = useState(() => toPickedFiles(parseSharedFiles(shared))[0] ?? null);
   const [mode, setMode] = useState<SplitMode>('keep');
   const [selected, setSelected] = useState<Set<number>>(new Set());
   const [progress, setProgress] = useState(0);
   const task = useTask<OutputFile[]>();
   const busy = task.state.status === 'running';
+  const taskReset = task.reset;
 
-  const choose = async () => {
-    const [file] = await pickPdfs({ multiple: false });
-    if (!file) return;
-    task.reset();
-    setDoc(null);
+  const onLoaded = useCallback(() => {
     setSelected(new Set());
-    setLoadError(null);
-    setLoading(true);
-    try {
-      const pages = await pageCount(file.uri);
-      const thumbs = await renderThumbnails(file.uri);
-      setDoc({ file, pages, thumbs });
-    } catch (e) {
-      setLoadError(errorMessage(e));
-    } finally {
-      setLoading(false);
-    }
-  };
+    taskReset();
+  }, [taskReset]);
+
+  const { doc, loading, loadError, choose } = usePdfPreview(initialFile, onLoaded);
 
   const toggle = (i: number) => {
     task.reset();
@@ -140,13 +125,14 @@ export function SplitScreen() {
                 <Text muted>Tap pages to select</Text>
                 <Text
                   style={{ color: t.accent }}
-                  onPress={() =>
+                  onPress={() => {
+                    taskReset();
                     setSelected(
                       selected.size === doc.pages
                         ? new Set()
                         : new Set(Array.from({ length: doc.pages }, (_, i) => i)),
-                    )
-                  }
+                    );
+                  }}
                 >
                   {selected.size === doc.pages ? 'Clear' : 'Select all'}
                 </Text>
