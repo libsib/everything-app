@@ -1,9 +1,9 @@
-import { Stack } from 'expo-router';
+import { Stack, useLocalSearchParams } from 'expo-router';
 import { VideoView } from 'expo-video';
 import { useState } from 'react';
 import { Alert, Pressable, StyleSheet, View } from 'react-native';
 
-import { saveVideoToGallery, VIDEO_MIME } from '@/core/media';
+import { parseSharedFiles, saveVideoToGallery, toPickedVideo, VIDEO_MIME } from '@/core/media';
 import {
   Button,
   Card,
@@ -25,6 +25,11 @@ import { manifest } from '../manifest';
 
 export function TrimVideoScreen() {
   const t = useTheme();
+  const { shared } = useLocalSearchParams<{ shared?: string }>();
+  const [initialInput] = useState(() => {
+    const first = parseSharedFiles(shared)[0];
+    return first ? toPickedVideo(first) : null;
+  });
   const {
     state,
     durationMs,
@@ -40,7 +45,7 @@ export function TrimVideoScreen() {
     pickFromFiles,
     start,
     cancel,
-  } = useVideoTrim();
+  } = useVideoTrim(initialInput);
 
   const [loopClip, setLoopClip] = useState(true);
   const [savedUri, setSavedUri] = useState<string | null>(null);

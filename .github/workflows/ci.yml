@@ -1,0 +1,22 @@
+name: CI
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: oven-sh/setup-bun@v2
+      - run: bun install --frozen-lockfile
+      - name: Generate Expo Router typed routes
+        run: |
+          mkdir -p .expo/types
+          EXPO_ROUTER_APP_ROOT="$PWD/src/app" node -e "const path = require('path'); process.env.EXPO_ROUTER_APP_ROOT = path.resolve('src/app'); require('@expo/router-server/build/typed-routes').regenerateDeclarations(path.resolve('.expo/types')); setTimeout(() => {}, 1500);"
+      - run: bun run lint
+      - run: bun run typecheck
+      - run: bun run fmt:check

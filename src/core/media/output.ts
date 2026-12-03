@@ -35,6 +35,15 @@ export async function writeOutput(name: string, bytes: Uint8Array): Promise<Outp
   return { uri: file.uri, name: target.name, size: file.size };
 }
 
+/** Copies an existing local file into the output folder with a unique name. */
+export async function copyToOutput(sourceUri: string, name: string): Promise<OutputFile> {
+  const target = reserveOutputPath(name);
+  const src = new File(sourceUri);
+  const dest = new File(target.uri);
+  await src.copy(dest);
+  return { uri: dest.uri, name: target.name, size: dest.size };
+}
+
 /** "report.pdf" -> "report" */
 export function baseName(fileName: string): string {
   const dot = fileName.lastIndexOf('.');

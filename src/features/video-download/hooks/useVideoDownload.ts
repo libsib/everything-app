@@ -28,8 +28,8 @@ export function isValidHttpUrl(raw: string): boolean {
   return /^https?:\/\/\S+/i.test(raw.trim());
 }
 
-export function useVideoDownload() {
-  const [url, setUrlState] = useState('');
+export function useVideoDownload(initialUrl = '') {
+  const [url, setUrlState] = useState(initialUrl);
   const [info, setInfo] = useState<YtVideoInfo | null>(null);
   const [state, setState] = useState<DownloadState>({ status: 'idle' });
   const [updating, setUpdating] = useState(false);

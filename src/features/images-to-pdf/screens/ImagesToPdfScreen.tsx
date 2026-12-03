@@ -1,8 +1,14 @@
-import { Stack } from 'expo-router';
+import { Stack, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 import { Image, StyleSheet, View } from 'react-native';
 
-import { pickImages, type OutputFile, type PickedImage } from '@/core/media';
+import {
+  parseSharedFiles,
+  pickImages,
+  toPickedImages,
+  type OutputFile,
+  type PickedImage,
+} from '@/core/media';
 import { PDF_MIME } from '@/core/pdf';
 import {
   Button,
@@ -34,7 +40,10 @@ const MARGINS = [
 
 export function ImagesToPdfScreen() {
   const t = useTheme();
-  const [images, setImages] = useState<PickedImage[]>([]);
+  const { shared } = useLocalSearchParams<{ shared?: string }>();
+  const [images, setImages] = useState<PickedImage[]>(() =>
+    toPickedImages(parseSharedFiles(shared)),
+  );
   const [pageSize, setPageSize] = useState<PageSize>('a4');
   const [margin, setMargin] = useState<Margin>('small');
   const [progress, setProgress] = useState(0);

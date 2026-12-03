@@ -5,13 +5,18 @@
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "automatic",
+    "splash": {
+      "image": "./assets/splash-icon.png",
+      "resizeMode": "contain",
+      "backgroundColor": "#FAFAFA"
+    },
     "ios": {
       "supportsTablet": true,
       "bundleIdentifier": "com.everythingapp.app"
     },
     "android": {
       "adaptiveIcon": {
-        "backgroundColor": "#E6F4FE",
+        "backgroundColor": "#2563EB",
         "foregroundImage": "./assets/android-icon-foreground.png",
         "backgroundImage": "./assets/android-icon-background.png",
         "monochromeImage": "./assets/android-icon-monochrome.png"
@@ -24,7 +29,22 @@
     },
     "plugins": [
       "expo-router",
-      "expo-sharing",
+      [
+        "expo-sharing",
+        {
+          "android": {
+            "enabled": true,
+            "singleShareMimeTypes": [
+              "text/plain",
+              "application/pdf",
+              "video/*",
+              "image/*",
+              "audio/*"
+            ],
+            "multipleShareMimeTypes": ["application/pdf", "image/*"]
+          }
+        }
+      ],
       "expo-video",
       "react-native-compressor",
       "./plugins/withAndroidReleaseSigning",
@@ -39,7 +59,7 @@
         "expo-media-library",
         {
           "savePhotosPermission": "Everything saves processed files to your library.",
-          "granularPermissions": ["video"]
+          "granularPermissions": ["video", "photo"]
         }
       ]
     ],

@@ -19,8 +19,10 @@ export type CompressState =
   | { status: 'no-gain'; input: PickedVideo }
   | { status: 'error'; input: PickedVideo; message: string };
 
-export function useVideoCompression() {
-  const [state, setState] = useState<CompressState>({ status: 'idle' });
+export function useVideoCompression(initialInput?: PickedVideo | null) {
+  const [state, setState] = useState<CompressState>(() =>
+    initialInput ? { status: 'ready', input: initialInput } : { status: 'idle' },
+  );
   const job = useRef<CompressJob | null>(null);
   const outputUri = useRef<string | null>(null);
 

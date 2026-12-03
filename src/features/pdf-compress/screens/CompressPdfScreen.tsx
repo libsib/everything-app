@@ -1,7 +1,7 @@
-import { Stack } from 'expo-router';
+import { Stack, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 
-import { pickPdfs, type PickedFile } from '@/core/media';
+import { parseSharedFiles, pickPdfs, toPickedFiles, type PickedFile } from '@/core/media';
 import { LARGE_PDF_BYTES, PDF_MIME } from '@/core/pdf';
 import {
   Button,
@@ -22,7 +22,10 @@ import { manifest } from '../manifest';
 
 export function CompressPdfScreen() {
   const t = useTheme();
-  const [file, setFile] = useState<PickedFile | null>(null);
+  const { shared } = useLocalSearchParams<{ shared?: string }>();
+  const [file, setFile] = useState<PickedFile | null>(
+    () => toPickedFiles(parseSharedFiles(shared))[0] ?? null,
+  );
   const [level, setLevel] = useState<CompressLevel>('balanced');
   const [progress, setProgress] = useState(0);
   const task = useTask<CompressResult>();
