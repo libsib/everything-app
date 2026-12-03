@@ -10,6 +10,7 @@ import { manifest as imageConvert } from './image-convert';
 import { manifest as imagesToPdf } from './images-to-pdf';
 import { manifest as pdfCompress } from './pdf-compress';
 import { manifest as pdfMerge } from './pdf-merge';
+import { manifest as pdfOrganize } from './pdf-organize';
 import { manifest as pdfRotate } from './pdf-rotate';
 import { manifest as pdfSplit } from './pdf-split';
 import { manifest as pdfToImages } from './pdf-to-images';
@@ -25,6 +26,7 @@ export const TOOLS: readonly ToolManifest[] = [
   pdfSplit,
   pdfToImages,
   pdfRotate,
+  pdfOrganize,
   imagesToPdf,
   pdfCompress,
   imageConvert,
