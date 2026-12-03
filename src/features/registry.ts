@@ -18,6 +18,7 @@ import { manifest as imagePresets } from './image-presets';
 import { manifest as imageToText } from './image-to-text';
 import { manifest as imagesToPdf } from './images-to-pdf';
 import { manifest as pdfCompress } from './pdf-compress';
+import { manifest as pdfForms } from './pdf-forms';
 import { manifest as pdfMerge } from './pdf-merge';
 import { manifest as pdfOrganize } from './pdf-organize';
 import { manifest as pdfProtect } from './pdf-protect';
@@ -64,6 +65,7 @@ export const TOOLS: readonly ToolManifest[] = [
   pdfCompress,
   pdfStamp,
   pdfSign,
+  pdfForms,
   pdfProtect,
   imageConvert,
   imagePresets,
