@@ -45,16 +45,25 @@ export async function transformImage(
     quality: number;
   },
 ): Promise<TransformImageResult> {
-  const ctx = ImageManipulator.manipulate(uri);
-  if (maxEdge && width && height && Math.max(width, height) > maxEdge) {
-    ctx.resize(
-      width >= height ? { width: maxEdge, height: null } : { width: null, height: maxEdge },
-    );
+  // Decode first so we always know the real size. Callers' width/height can be missing
+  // (files shared into the app arrive as 0×0) or pre-EXIF-rotation; the decoded image is truth.
+  let image = await ImageManipulator.manipulate(uri).renderAsync();
+  try {
+    const w = image.width || width || 0;
+    const h = image.height || height || 0;
+    if (maxEdge && Math.max(w, h) > maxEdge) {
+      const resized = await ImageManipulator.manipulate(image)
+        .resize(w >= h ? { width: maxEdge, height: null } : { width: null, height: maxEdge })
+        .renderAsync();
+      image.release();
+      image = resized;
+    }
+    const result = await image.saveAsync({ format: SAVE_FORMAT[format], compress: quality });
+    const size = new File(result.uri).size;
+    return { uri: result.uri, width: result.width, height: result.height, size, format };
+  } finally {
+    image.release();
   }
-  const image = await ctx.renderAsync();
-  const result = await image.saveAsync({ format: SAVE_FORMAT[format], compress: quality });
-  const size = new File(result.uri).size;
-  return { uri: result.uri, width: result.width, height: result.height, size, format };
 }
 
 /**

@@ -19,7 +19,7 @@ export const RES_OPTIONS = [
 
 export const FORMAT_OPTIONS = [
   { value: 'jpeg', label: 'JPEG', hint: 'Smaller files' },
-  { value: 'png', label: 'PNG', hint: 'Lossless' },
+  { value: 'png', label: 'PNG', hint: 'Max quality' },
 ] as const satisfies readonly { value: PageImageFormat; label: string; hint: string }[];
 
 export async function exportPdfPages(
@@ -39,8 +39,10 @@ export async function exportPdfPages(
   const files: OutputFile[] = [];
 
   for (const [i, pageIdx] of sorted.entries()) {
+    // The renderer only outputs JPEG, so for PNG render at max quality to keep
+    // JPEG artifacts out of the converted file (PNG here is not truly lossless).
     const rendered = await renderPdfPage(file.uri, pageIdx, {
-      quality: res.quality,
+      quality: format === 'png' ? 100 : res.quality,
       maxWidth: res.maxWidth,
     });
     let convertedUri: string | null = null;
