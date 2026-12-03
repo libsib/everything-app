@@ -17,6 +17,7 @@ import { File } from 'expo-file-system';
 import { writeOutput, type OutputFile } from '../media/output';
 
 export { degrees, PDFArray, PDFDict, PDFDocument, PDFName, PDFNumber, PDFRawStream };
+export { rgb, StandardFonts } from '@cantoo/pdf-lib';
 export * from './thumbnails';
 export * from './usePdfPreview';
 
