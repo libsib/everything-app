@@ -7,6 +7,7 @@ import type { ToolManifest } from '@/core/types/tool';
 import { manifest as audioCompress } from './audio-compress';
 import { manifest as audioExtract } from './audio-extract';
 import { manifest as compressHub } from './compress-hub';
+import { manifest as currencyConvert } from './currency-convert';
 import { manifest as docScan } from './doc-scan';
 import { manifest as imageConvert } from './image-convert';
 import { manifest as imageEdit } from './image-edit';
@@ -37,6 +38,7 @@ export const TOOLS: readonly ToolManifest[] = [
   compressHub,
   qrCode,
   unitConvert,
+  currencyConvert,
   zipTools,
   textTools,
   videoCompress,
