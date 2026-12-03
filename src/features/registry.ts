@@ -5,11 +5,15 @@
 import type { ToolManifest } from '@/core/types/tool';
 
 import { manifest as audioCompress } from './audio-compress';
+import { manifest as audioCut } from './audio-cut';
 import { manifest as audioExtract } from './audio-extract';
 import { manifest as compressHub } from './compress-hub';
+import { manifest as currencyConvert } from './currency-convert';
 import { manifest as docScan } from './doc-scan';
+import { manifest as imageCollage } from './image-collage';
 import { manifest as imageConvert } from './image-convert';
 import { manifest as imageEdit } from './image-edit';
+import { manifest as imageMetadata } from './image-metadata';
 import { manifest as imageToText } from './image-to-text';
 import { manifest as imagesToPdf } from './images-to-pdf';
 import { manifest as pdfCompress } from './pdf-compress';
@@ -31,12 +35,14 @@ import { manifest as videoFrame } from './video-frame';
 import { manifest as videoGif } from './video-gif';
 import { manifest as videoMerge } from './video-merge';
 import { manifest as videoTrim } from './video-trim';
+import { manifest as voiceRecorder } from './voice-recorder';
 import { manifest as zipTools } from './zip-tools';
 
 export const TOOLS: readonly ToolManifest[] = [
   compressHub,
   qrCode,
   unitConvert,
+  currencyConvert,
   zipTools,
   textTools,
   videoCompress,
@@ -58,8 +64,12 @@ export const TOOLS: readonly ToolManifest[] = [
   pdfSign,
   pdfProtect,
   imageConvert,
+  imageMetadata,
   imageEdit,
+  imageCollage,
   imageToText,
+  voiceRecorder,
   audioExtract,
   audioCompress,
+  audioCut,
 ];
