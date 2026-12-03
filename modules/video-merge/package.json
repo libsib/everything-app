@@ -1,0 +1,6 @@
+{
+  "name": "video-merge",
+  "version": "1.0.0",
+  "description": "Local Expo module: join several videos into one MP4 with AndroidX Media3 Transformer (Android).",
+  "main": "index.ts"
+}

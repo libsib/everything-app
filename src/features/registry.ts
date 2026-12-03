@@ -33,6 +33,7 @@ import { manifest as videoCompress } from './video-compress';
 import { manifest as videoDownload } from './video-download';
 import { manifest as videoFrame } from './video-frame';
 import { manifest as videoGif } from './video-gif';
+import { manifest as videoMerge } from './video-merge';
 import { manifest as videoTrim } from './video-trim';
 import { manifest as voiceRecorder } from './voice-recorder';
 import { manifest as zipTools } from './zip-tools';
@@ -46,6 +47,7 @@ export const TOOLS: readonly ToolManifest[] = [
   textTools,
   videoCompress,
   videoTrim,
+  videoMerge,
   videoFrame,
   videoGif,
   videoDownload,
