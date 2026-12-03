@@ -24,9 +24,11 @@ import { manifest as videoDownload } from './video-download';
 import { manifest as videoFrame } from './video-frame';
 import { manifest as videoGif } from './video-gif';
 import { manifest as videoTrim } from './video-trim';
+import { manifest as zipTools } from './zip-tools';
 
 export const TOOLS: readonly ToolManifest[] = [
   compressHub,
+  zipTools,
   videoCompress,
   videoTrim,
   videoFrame,
