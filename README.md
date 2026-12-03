@@ -1,6 +1,10 @@
+<p align="center">
+  <img src="assets/icon.png" width="96" alt="Everything app icon" />
+</p>
+
 # Everything
 
-A minimal, privacy-first mobile toolbox: video, PDF, audio, and (soon) image tools that run **entirely on the phone** — no uploads, no accounts.
+A minimal, privacy-first mobile toolbox: video, PDF, image, and audio tools that run **entirely on the phone** — no uploads, no accounts.
 
 Built with Expo (SDK 58) + React Native 0.88 + TypeScript, Expo Router, bun.
 
