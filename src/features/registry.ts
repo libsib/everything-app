@@ -17,6 +17,7 @@ import { manifest as pdfProtect } from './pdf-protect';
 import { manifest as pdfRotate } from './pdf-rotate';
 import { manifest as pdfSplit } from './pdf-split';
 import { manifest as pdfStamp } from './pdf-stamp';
+import { manifest as pdfSign } from './pdf-sign';
 import { manifest as pdfToImages } from './pdf-to-images';
 import { manifest as textToPdf } from './text-to-pdf';
 import { manifest as videoCompress } from './video-compress';
@@ -41,6 +42,7 @@ export const TOOLS: readonly ToolManifest[] = [
   textToPdf,
   pdfCompress,
   pdfStamp,
+  pdfSign,
   pdfProtect,
   imageConvert,
   imageEdit,
