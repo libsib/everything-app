@@ -15,6 +15,7 @@ import { manifest as pdfOrganize } from './pdf-organize';
 import { manifest as pdfProtect } from './pdf-protect';
 import { manifest as pdfRotate } from './pdf-rotate';
 import { manifest as pdfSplit } from './pdf-split';
+import { manifest as pdfStamp } from './pdf-stamp';
 import { manifest as pdfToImages } from './pdf-to-images';
 import { manifest as videoCompress } from './video-compress';
 import { manifest as videoDownload } from './video-download';
@@ -34,6 +35,7 @@ export const TOOLS: readonly ToolManifest[] = [
   pdfOrganize,
   imagesToPdf,
   pdfCompress,
+  pdfStamp,
   pdfProtect,
   imageConvert,
   audioExtract,

@@ -11,13 +11,25 @@ import {
   PDFName,
   PDFNumber,
   PDFRawStream,
+  rgb,
+  StandardFonts,
 } from '@cantoo/pdf-lib';
 import { File } from 'expo-file-system';
 
 import { writeOutput, type OutputFile } from '../media/output';
 import { stripEncryptionLeftovers } from './security';
 
-export { degrees, PDFArray, PDFDict, PDFDocument, PDFName, PDFNumber, PDFRawStream };
+export {
+  degrees,
+  PDFArray,
+  PDFDict,
+  PDFDocument,
+  PDFName,
+  PDFNumber,
+  PDFRawStream,
+  rgb,
+  StandardFonts,
+};
 export * from './security';
 export * from './thumbnails';
 export * from './usePdfPreview';
