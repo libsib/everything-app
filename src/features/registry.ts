@@ -7,6 +7,7 @@ import type { ToolManifest } from '@/core/types/tool';
 import { manifest as audioCompress } from './audio-compress';
 import { manifest as audioExtract } from './audio-extract';
 import { manifest as compressHub } from './compress-hub';
+import { manifest as docScan } from './doc-scan';
 import { manifest as imageConvert } from './image-convert';
 import { manifest as imageEdit } from './image-edit';
 import { manifest as imagesToPdf } from './images-to-pdf';
@@ -40,6 +41,7 @@ export const TOOLS: readonly ToolManifest[] = [
   pdfToImages,
   pdfRotate,
   pdfOrganize,
+  docScan,
   imagesToPdf,
   textToPdf,
   pdfCompress,

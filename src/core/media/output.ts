@@ -64,7 +64,7 @@ export async function saveToFolder(file: OutputFile, mimeType: string): Promise<
   return true;
 }
 
-const TEMP_CACHE_DIRS = ['outputs', 'shared'] as const;
+const TEMP_CACHE_DIRS = ['outputs', 'shared', 'doc-scan'] as const;
 
 /** Total size in bytes of temporary outputs and shared copies cached on device. */
 export function tempCacheBytes(): number {
