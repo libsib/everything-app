@@ -23,6 +23,7 @@ import { manifest as pdfToImages } from './pdf-to-images';
 import { manifest as qrCode } from './qr-code';
 import { manifest as textToPdf } from './text-to-pdf';
 import { manifest as unitConvert } from './unit-convert';
+import { manifest as textTools } from './text-tools';
 import { manifest as videoCompress } from './video-compress';
 import { manifest as videoDownload } from './video-download';
 import { manifest as videoFrame } from './video-frame';
@@ -35,6 +36,7 @@ export const TOOLS: readonly ToolManifest[] = [
   qrCode,
   unitConvert,
   zipTools,
+  textTools,
   videoCompress,
   videoTrim,
   videoFrame,
