@@ -30,13 +30,23 @@ const CATEGORIES: { id: ToolCategory; label: string; icon: IconName }[] = [
   { id: 'audio', label: 'Audio', icon: 'music-note-outline' },
 ];
 
-function ToolLink({ tool, children }: { tool: ToolManifest; children: React.ReactNode }) {
+function ToolLink({
+  tool,
+  fill = false,
+  children,
+}: {
+  tool: ToolManifest;
+  /** Stretch to the parent's height (grid tiles), so tiles in one row match. */
+  fill?: boolean;
+  children: React.ReactNode;
+}) {
   if (!tool.href) return <>{children}</>;
   return (
     <Link href={tool.href} asChild>
       <Pressable
         accessibilityRole="button"
         style={({ pressed }) => ({
+          flex: fill ? 1 : undefined,
           opacity: pressed ? 0.85 : 1,
           transform: [{ scale: pressed ? 0.985 : 1 }],
         })}
@@ -55,7 +65,7 @@ function BentoTile({ tool, fullWidth = false }: { tool: ToolManifest; fullWidth?
 
   return (
     <View style={fullWidth ? styles.bentoFull : styles.bentoCol}>
-      <ToolLink tool={tool}>
+      <ToolLink tool={tool} fill>
         <View
           style={[
             styles.bentoCard,
@@ -282,6 +292,7 @@ export default function Home() {
         {/* Horizontal Category Filter Chips */}
         <ScrollView
           horizontal
+          style={styles.chipsScroll}
           accessibilityRole="tablist"
           showsHorizontalScrollIndicator={false}
           contentContainerStyle={styles.chipsRow}
@@ -471,7 +482,10 @@ const styles = StyleSheet.create({
     minHeight: 46,
   },
   searchInput: { flex: 1, fontSize: 15, paddingVertical: spacing.sm },
-  chipsRow: { gap: spacing.sm, paddingVertical: 2 },
+  // Bleed past the page padding so chips scroll off the real screen edge
+  // (reads as scrollable) instead of being clipped at the content margin.
+  chipsScroll: { marginHorizontal: -spacing.md },
+  chipsRow: { gap: spacing.sm, paddingVertical: 2, paddingHorizontal: spacing.md },
   chip: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -495,11 +509,14 @@ const styles = StyleSheet.create({
     padding: spacing.md - 2,
     gap: spacing.sm + 2,
     minHeight: 140,
-    justifyContent: 'space-between',
+    // Fill the row (both tiles same height) and anchor content to the top,
+    // so titles line up even when one description is shorter.
+    flex: 1,
+    justifyContent: 'flex-start',
   },
   bentoCardFull: { minHeight: 118 },
   bentoTop: { flexDirection: 'row', alignItems: 'flex-start', justifyContent: 'space-between' },
-  bentoBody: { gap: 3 },
+  bentoBody: { gap: 3, marginTop: spacing.sm },
   tileTitle: { fontSize: 16, lineHeight: 21, fontWeight: '700', letterSpacing: -0.2 },
   iconBadge: {
     width: 42,
