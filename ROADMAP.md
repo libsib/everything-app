@@ -30,6 +30,12 @@ Legend: ✅ shipped · 🔀 PR open · 🛠 next up · 💡 idea
 | ✅     | **Unit converter**          | Utilities | Length, weight, temperature, area, volume, speed, data size, time — offline.                                 |
 | ✅     | **Text tools**              | Utilities | Word/char counter, case converter, Base64/URL encode, SHA-256/MD5 of text or any file, password generator.   |
 
+## v0.8.0 (in progress)
+
+| Status | Tool                    | Category | Notes                                                                             |
+| ------ | ----------------------- | -------- | --------------------------------------------------------------------------------- |
+| 🔀     | **Image to text (OCR)** | Image    | On-device ML Kit, English + Hindi (Devanagari), editable result, copy/share/.txt. |
+
 ## Next up 🛠
 
 **PDF**
@@ -52,7 +58,6 @@ Legend: ✅ shipped · 🔀 PR open · 🛠 next up · 💡 idea
 
 **Utilities**
 
-- Image to text (OCR, ML Kit) — copy text from photos and screenshots.
 - Voice recorder with trim.
 - Compress / resize images in bulk (batch).
 
@@ -62,7 +67,7 @@ Legend: ✅ shipped · 🔀 PR open · 🛠 next up · 💡 idea
 - Recent outputs / history screen.
 - Batch mode for image and PDF compress.
 - iOS build (needs Xcode or EAS).
-- On-device OCR (ML Kit) for scanned PDFs.
+- Searchable scanned PDFs (OCR text layer) — builds on Image to text.
 - Final bundle ID before a store release.
 
 ## How features get built

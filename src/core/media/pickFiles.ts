@@ -99,3 +99,40 @@ export async function pickPhotoOrVideo(): Promise<PickedAnyFile | null> {
     mimeType: a.mimeType ?? fallbackMime,
   };
 }
+
+function toPickedImage(a: ImagePicker.ImagePickerAsset, fallbackName: string): PickedImage {
+  return {
+    id: nextId(),
+    uri: a.uri,
+    name: a.fileName ?? fallbackName,
+    size: a.fileSize ?? 0,
+    width: a.width,
+    height: a.height,
+    mimeType: a.mimeType ?? 'image/jpeg',
+  };
+}
+
+/** Pick a single image from the gallery. Returns null if canceled. */
+export async function pickImage(): Promise<PickedImage | null> {
+  const result = await ImagePicker.launchImageLibraryAsync({
+    mediaTypes: ['images'],
+    allowsMultipleSelection: false,
+    quality: 1,
+  });
+  if (result.canceled || result.assets.length === 0) return null;
+  return toPickedImage(result.assets[0], 'image.jpg');
+}
+
+/**
+ * Take a photo with the system camera app. Returns null if canceled.
+ * Throws if camera permission is denied.
+ */
+export async function takePhoto(): Promise<PickedImage | null> {
+  const permission = await ImagePicker.requestCameraPermissionsAsync();
+  if (!permission.granted) {
+    throw new Error('Camera access is off. Allow it in Settings to take a photo.');
+  }
+  const result = await ImagePicker.launchCameraAsync({ mediaTypes: ['images'], quality: 1 });
+  if (result.canceled || result.assets.length === 0) return null;
+  return toPickedImage(result.assets[0], 'photo.jpg');
+}
