@@ -20,6 +20,7 @@ const TOOL_IDS_BY_KIND: Record<ShareKind, readonly string[]> = {
     'video-frame',
     'video-gif',
     'audio-extract',
+    'video-to-mp3',
   ],
   pdf: [
     'pdf-merge',
