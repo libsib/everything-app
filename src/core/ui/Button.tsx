@@ -11,9 +11,19 @@ type Props = {
   icon?: IconName;
   disabled?: boolean;
   loading?: boolean;
+  /** Spoken label; defaults to `label`. Needed for icon-only buttons. */
+  accessibilityLabel?: string;
 };
 
-export function Button({ label, onPress, variant = 'primary', icon, disabled, loading }: Props) {
+export function Button({
+  label,
+  onPress,
+  variant = 'primary',
+  icon,
+  disabled,
+  loading,
+  accessibilityLabel,
+}: Props) {
   const t = useTheme();
   const bg = variant === 'primary' ? t.accent : variant === 'danger' ? t.dangerSoft : t.surface;
   const fg = variant === 'primary' ? t.accentText : variant === 'danger' ? t.danger : t.text;
@@ -22,6 +32,7 @@ export function Button({ label, onPress, variant = 'primary', icon, disabled, lo
   return (
     <Pressable
       accessibilityRole="button"
+      accessibilityLabel={accessibilityLabel ?? (label || undefined)}
       accessibilityState={{ disabled: Boolean(disabled || loading), busy: Boolean(loading) }}
       onPress={onPress}
       disabled={disabled || loading}

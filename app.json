@@ -61,6 +61,20 @@
           "savePhotosPermission": "Everything saves processed files to your library.",
           "granularPermissions": ["video", "photo"]
         }
+      ],
+      [
+        "expo-camera",
+        {
+          "cameraPermission": "Everything uses the camera to scan QR codes and documents.",
+          "microphonePermission": false,
+          "recordAudioAndroid": false
+        }
+      ],
+      [
+        "react-native-document-scanner-plugin",
+        {
+          "cameraPermission": "Everything uses the camera to scan QR codes and documents."
+        }
       ]
     ],
     "scheme": "everythingapp",
