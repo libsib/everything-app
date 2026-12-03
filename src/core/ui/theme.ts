@@ -8,7 +8,7 @@ const light = {
   card: '#FFFFFF',
   surface: '#EAEEF5',
   text: '#0F172A',
-  muted: '#64748B',
+  muted: '#56657A',
   border: '#E2E8F0',
   accent: '#2563EB',
   accentSoft: 'rgba(37, 99, 235, 0.10)',
@@ -52,7 +52,7 @@ export function categoryTone(t: Theme, category: ToolCategory): CategoryTone {
     case 'pdf':
       return t.isDark
         ? { fg: '#FB7185', bg: 'rgba(251, 113, 133, 0.15)' }
-        : { fg: '#E11D48', bg: 'rgba(225, 29, 72, 0.10)' };
+        : { fg: '#BE123C', bg: 'rgba(190, 18, 60, 0.10)' };
     case 'video':
       return t.isDark
         ? { fg: '#818CF8', bg: 'rgba(129, 140, 248, 0.16)' }
@@ -60,11 +60,11 @@ export function categoryTone(t: Theme, category: ToolCategory): CategoryTone {
     case 'image':
       return t.isDark
         ? { fg: '#2DD4BF', bg: 'rgba(45, 212, 191, 0.15)' }
-        : { fg: '#0D9488', bg: 'rgba(13, 148, 136, 0.10)' };
+        : { fg: '#0F766E', bg: 'rgba(15, 118, 110, 0.10)' };
     case 'audio':
       return t.isDark
         ? { fg: '#FBBF24', bg: 'rgba(251, 191, 36, 0.15)' }
-        : { fg: '#D97706', bg: 'rgba(217, 119, 6, 0.11)' };
+        : { fg: '#92400E', bg: 'rgba(217, 119, 6, 0.11)' };
   }
 }
 

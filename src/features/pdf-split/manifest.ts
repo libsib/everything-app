@@ -6,5 +6,6 @@ export const manifest: ToolManifest = {
   description: 'Extract, remove or split pages',
   category: 'pdf',
   icon: 'file-document-multiple-outline',
+  keywords: ['cut', 'slice', 'pages', 'delete', 'extract', 'separate'],
   href: '/tools/pdf-split',
 };

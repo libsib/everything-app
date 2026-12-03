@@ -6,5 +6,6 @@ export const manifest: ToolManifest = {
   description: 'Shrink videos for sharing',
   category: 'video',
   icon: 'video-outline',
+  keywords: ['mp4', 'shrink', 'whatsapp', 'discord', 'bitrate', 'size', '720p', '1080p'],
   href: '/tools/video-compress',
 };

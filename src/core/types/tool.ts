@@ -15,6 +15,8 @@ export type ToolManifest = {
   category: ToolCategory;
   /** MaterialCommunityIcons name. */
   icon: IconName;
+  /** Optional extra search terms (formats, synonyms, actions). */
+  keywords?: readonly string[];
   /** Route that opens the tool. Omit for "coming soon" entries. */
   href?: Href;
 };

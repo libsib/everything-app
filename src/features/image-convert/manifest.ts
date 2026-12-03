@@ -6,5 +6,6 @@ export const manifest: ToolManifest = {
   description: 'Resize, compress or convert images',
   category: 'image',
   icon: 'image-edit-outline',
+  keywords: ['jpg', 'jpeg', 'png', 'webp', 'heic', 'heif', 'photo', 'shrink', 'dimension'],
   href: '/tools/image-convert',
 };

@@ -6,5 +6,6 @@ export const manifest: ToolManifest = {
   description: 'Shrink MP3, M4A or WAV audio files',
   category: 'audio',
   icon: 'tune',
+  keywords: ['shrink', 'size', 'bitrate', 'voice', 'podcast', 'mp3', 'm4a', 'wav'],
   href: '/tools/audio-compress',
 };

@@ -6,5 +6,6 @@ export const manifest: ToolManifest = {
   description: 'Combine PDFs into one',
   category: 'pdf',
   icon: 'file-multiple-outline',
+  keywords: ['join', 'combine', 'concat', 'append', 'binder'],
   href: '/tools/pdf-merge',
 };

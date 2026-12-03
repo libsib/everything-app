@@ -6,5 +6,6 @@ export const manifest: ToolManifest = {
   description: 'Turn photos and scans into a PDF',
   category: 'pdf',
   icon: 'file-image-outline',
+  keywords: ['jpg', 'jpeg', 'png', 'heic', 'photo', 'scan', 'a4', 'document'],
   href: '/tools/images-to-pdf',
 };
