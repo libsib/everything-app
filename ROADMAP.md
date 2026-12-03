@@ -42,33 +42,45 @@ Legend: ✅ shipped · 🔀 PR open · 🛠 next up · 💡 idea
 | ✅     | **Photo info & privacy**          | Image     | See a photo's hidden details (camera, date, location) and remove them before sharing.             |
 | ✅     | **Currency converter**            | Utilities | 30+ currencies from European Central Bank daily rates; last rates cached for offline use.         |
 
-## Next up 🛠
+## v0.9.0 — in progress
 
-**PDF**
+Theme: make the 33 tools feel like one app — jobs that survive leaving the app, a history of
+what you made, batch work — plus a few high-demand tools. Effort: S ≈ a day, M ≈ 2–3 days, L ≈ a week.
 
-- Fill simple PDF forms (AcroForm text fields / checkboxes).
-- Extract text from PDF (text layer) → `.txt` / copy.
+### Platform
+
+Not started.
+
+| Item                           | What                                                                                                                                                      | Approach                                                                                                                                                                   | Effort | Risk                                                                           |
+| ------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------ | ------------------------------------------------------------------------------ |
+| **Background jobs**            | Long jobs (compress video, merge, GIF, audio cut, download) keep running when you switch apps or lock the phone, with a progress notification and cancel. | Android foreground service (`dataSync`/`mediaProcessing` type) in a local module that hosts the existing engines; notification via the service, results posted back to JS. | L      | High — Android 14+ foreground-service rules, process death while JS is paused. |
+| **History**                    | "Recent" screen: everything you created (name, tool, size, date) → open, share, save, delete; auto-clean after N days or N MB.                            | Core `output` writes a small index (JSON in documents dir) on every `writeOutput`/`copyToOutput`; outputs move from cache to a managed folder.                             | M      | Medium — touches the shared output path every tool uses.                       |
+| **Batch compress**             | Compress many images / PDFs in one go, with a single zip or per-file results.                                                                             | Extend Compress image & Compress PDF to multi-select with a queue + per-item status.                                                                                       | M      | Low.                                                                           |
+| **Home: favourites & recents** | Pin tools to the top; "recently used" row.                                                                                                                | Small persisted prefs file; home reads it.                                                                                                                                 | S      | Low.                                                                           |
+| **Settings**                   | Default output folder, theme override (light/dark/system), clear history, about/licences.                                                                 | New settings screen in the drawer.                                                                                                                                         | S      | Low.                                                                           |
+
+### Tools
+
+All planned tools are merged on `main` (not released yet — still `0.8.0`); Searchable PDF parked.
+
+| Tool                                                                                  | Category  | What                                                                                 | Approach                                                                                                   | Effort |
+| ------------------------------------------------------------------------------------- | --------- | ------------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------- | ------ |
+| ~~Searchable PDF~~ — **not required for now**                                         | PDF       | ~~Make scanned PDFs searchable/copyable by adding an invisible OCR text layer.~~     | Parked.                                                                                                    | —      |
+| ✅ **PDF to text** ([#31](https://github.com/libsib/everything-app/pull/31))          | PDF       | Copy or export the text of a PDF (text layer, falls back to OCR for scans).          | Text layer extraction needs a parser (pdf.js is heavy) — evaluate a native PdfRenderer/PDFium route first. | M      |
+| ✅ **Fill & sign forms** ([#28](https://github.com/libsib/everything-app/pull/28))    | PDF       | Fill AcroForm text fields / checkboxes, then flatten.                                | pdf-lib `getForm()`; auto-generated form UI from fields.                                                   | M      |
+| ✅ **Video speed & mute** ([#30](https://github.com/libsib/everything-app/pull/30))   | Video     | 0.25×–4× speed, remove audio, reverse (short clips).                                 | FFmpeg module (`setpts`/`atempo`), already in the app.                                                     | S      |
+| ✅ **Video to MP3** ([#26](https://github.com/libsib/everything-app/pull/26))         | Audio     | One-tap "save the sound" from a video, also from the share sheet.                    | FFmpeg module (`-vn -c:a libmp3lame`).                                                                     | S      |
+| ✅ **Image resize presets** ([#27](https://github.com/libsib/everything-app/pull/27)) | Image     | Passport / visa photo sizes, WhatsApp DP, exact KB target ("under 50 KB" for forms). | expo-image-manipulator + binary search on quality for KB targets.                                          | S      |
+| ✅ **Compress to size** ([#29](https://github.com/libsib/everything-app/pull/29))     | Utilities | "Make this file under X MB" for video / PDF / image — picks settings automatically.  | Wraps existing compressors with a target-size loop.                                                        | M      |
+| ✅ **Barcode / QR history** ([#25](https://github.com/libsib/everything-app/pull/25)) | Utilities | Keep scanned codes, search, re-copy.                                                 | Local JSON store in the QR tool.                                                                           | S      |
+
+### Later 💡
+
+- iOS build (Xcode or EAS) and iOS versions of the Android-only tools (OCR via Apple Vision, FFmpeg tools via AVFoundation).
 - Lazy page thumbnails for 300+ page PDFs (render on scroll).
-
-**Image**
-
-**Video & audio**
-
-- Mute / change speed of a video.
-- Video → MP3 shortcut from the share sheet.
-
-**Utilities**
-
-- Compress / resize images in bulk (batch).
-
-## Platform 💡
-
-- Background processing (Android foreground service) so long jobs survive leaving the app.
-- Recent outputs / history screen.
-- Batch mode for image and PDF compress.
-- iOS build (needs Xcode or EAS).
-- Searchable scanned PDFs (OCR text layer) — builds on Image to text.
-- Final bundle ID before a store release.
+- Share-sheet "quick actions" (e.g. share a PDF → "Compress" without opening a chooser).
+- Final bundle ID before a store release; Play Store listing.
+- Tablet layout.
 
 ## How features get built
 
