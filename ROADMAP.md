@@ -3,21 +3,21 @@
 Everything is a privacy-first toolbox: every tool runs **on the phone**, no uploads, no accounts.
 This file tracks what's coming. [README.md](README.md) tracks what's shipped.
 
-Legend: ✅ shipped · 🔀 PR open · 🛠 next up · 💡 idea
+Legend: ✅ shipped · ✅ PR open · 🛠 next up · 💡 idea
 
 ## v0.6.0 — shipped
 
 | Status | Tool / change                                                                        | Notes                                                                                                              |
 | ------ | ------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------ |
-| 🔀     | **Lock / unlock PDF**                                                                | AES-256 password, remove a known password, strip owner-only restrictions. Other PDF tools prompt for the password. |
-| 🔀     | **Compress anything**                                                                | Pick any file → opens the right compressor (video / PDF / image / audio). New "Quick" section on home.             |
-| 🔀     | **Split → .zip**                                                                     | "Split every page" returns one `.zip` instead of a share button per page.                                          |
-| 🔀     | **Video to GIF** (Android)                                                           | Start / length / size / fps, palette-optimised GIF via the bundled FFmpeg.                                         |
-| 🔀     | **Organize PDF** — [#6](https://github.com/libsib/everything-app/pull/6)             | Reorder, duplicate, delete pages.                                                                                  |
-| 🔀     | **Watermark & page numbers** — [#7](https://github.com/libsib/everything-app/pull/7) | Text watermark (diagonal/center/bottom) or page numbers.                                                           |
-| 🔀     | **Grab video frame** — [#8](https://github.com/libsib/everything-app/pull/8)         | Full-res still from any moment of a video.                                                                         |
-| 🔀     | **Crop & rotate image** — [#9](https://github.com/libsib/everything-app/pull/9)      | Rotate, flip, aspect-ratio crop presets. Strips location data.                                                     |
-| 🔀     | **Text to PDF** — [#10](https://github.com/libsib/everything-app/pull/10)            | Type, paste or import `.txt` → paginated PDF.                                                                      |
+| ✅     | **Lock / unlock PDF**                                                                | AES-256 password, remove a known password, strip owner-only restrictions. Other PDF tools prompt for the password. |
+| ✅     | **Compress anything**                                                                | Pick any file → opens the right compressor (video / PDF / image / audio). New "Quick" section on home.             |
+| ✅     | **Split → .zip**                                                                     | "Split every page" returns one `.zip` instead of a share button per page.                                          |
+| ✅     | **Video to GIF** (Android)                                                           | Start / length / size / fps, palette-optimised GIF via the bundled FFmpeg.                                         |
+| ✅     | **Organize PDF** — [#6](https://github.com/libsib/everything-app/pull/6)             | Reorder, duplicate, delete pages.                                                                                  |
+| ✅     | **Watermark & page numbers** — [#7](https://github.com/libsib/everything-app/pull/7) | Text watermark (diagonal/center/bottom) or page numbers.                                                           |
+| ✅     | **Grab video frame** — [#8](https://github.com/libsib/everything-app/pull/8)         | Full-res still from any moment of a video.                                                                         |
+| ✅     | **Crop & rotate image** — [#9](https://github.com/libsib/everything-app/pull/9)      | Rotate, flip, aspect-ratio crop presets. Strips location data.                                                     |
+| ✅     | **Text to PDF** — [#10](https://github.com/libsib/everything-app/pull/10)            | Type, paste or import `.txt` → paginated PDF.                                                                      |
 
 ## Next up 🛠
 
