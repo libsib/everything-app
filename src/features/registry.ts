@@ -8,6 +8,7 @@ import { manifest as audioCompress } from './audio-compress';
 import { manifest as audioCut } from './audio-cut';
 import { manifest as audioExtract } from './audio-extract';
 import { manifest as compressHub } from './compress-hub';
+import { manifest as compressTarget } from './compress-target';
 import { manifest as currencyConvert } from './currency-convert';
 import { manifest as docScan } from './doc-scan';
 import { manifest as imageCollage } from './image-collage';
@@ -44,6 +45,7 @@ import { manifest as zipTools } from './zip-tools';
 
 export const TOOLS: readonly ToolManifest[] = [
   compressHub,
+  compressTarget,
   qrCode,
   unitConvert,
   currencyConvert,
