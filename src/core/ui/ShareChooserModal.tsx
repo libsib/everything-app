@@ -11,6 +11,7 @@ export type ShareChooserOption = {
   title: string;
   description: string;
   icon: IconName;
+  tone?: { fg: string; bg: string };
 };
 
 type Props = {
@@ -59,40 +60,49 @@ export function ShareChooserModal({
             },
           ]}
         >
+          <View style={[styles.handle, { backgroundColor: t.border }]} />
           <Text variant="heading">{title}</Text>
           {subtitle ? (
-            <Text variant="caption" muted numberOfLines={2}>
-              {subtitle}
-            </Text>
+            <View style={[styles.subtitlePill, { backgroundColor: t.surface }]}>
+              <Text variant="caption" muted numberOfLines={2}>
+                {subtitle}
+              </Text>
+            </View>
           ) : null}
 
           <ScrollView style={styles.list} contentContainerStyle={styles.listContent}>
-            {options.map((opt) => (
-              <Pressable
-                key={opt.id}
-                accessibilityRole="button"
-                accessibilityState={{ disabled: busy }}
-                disabled={busy}
-                onPress={() => onSelect(opt.id)}
-                style={({ pressed }) => [
-                  styles.option,
-                  {
-                    backgroundColor: t.bg,
-                    borderColor: t.border,
-                    opacity: busy ? 0.5 : pressed ? 0.7 : 1,
-                  },
-                ]}
-              >
-                <Icon name={opt.icon} color={t.accent} />
-                <View style={styles.optionText}>
-                  <Text style={{ fontWeight: '600' }}>{opt.title}</Text>
-                  <Text variant="caption" muted>
-                    {opt.description}
-                  </Text>
-                </View>
-                <Icon name="chevron-right" color={t.muted} />
-              </Pressable>
-            ))}
+            {options.map((opt) => {
+              const fg = opt.tone?.fg ?? t.accent;
+              const bg = opt.tone?.bg ?? t.accentSoft;
+              return (
+                <Pressable
+                  key={opt.id}
+                  accessibilityRole="button"
+                  accessibilityState={{ disabled: busy }}
+                  disabled={busy}
+                  onPress={() => onSelect(opt.id)}
+                  style={({ pressed }) => [
+                    styles.option,
+                    {
+                      backgroundColor: t.bg,
+                      borderColor: t.border,
+                      opacity: busy ? 0.5 : pressed ? 0.78 : 1,
+                    },
+                  ]}
+                >
+                  <View style={[styles.optionIcon, { backgroundColor: bg }]}>
+                    <Icon name={opt.icon} color={fg} />
+                  </View>
+                  <View style={styles.optionText}>
+                    <Text style={{ fontWeight: '600' }}>{opt.title}</Text>
+                    <Text variant="caption" muted>
+                      {opt.description}
+                    </Text>
+                  </View>
+                  <Icon name="chevron-right" color={t.muted} />
+                </Pressable>
+              );
+            })}
           </ScrollView>
 
           <Button label="Cancel" variant="secondary" loading={busy} onPress={dismiss} />
@@ -104,24 +114,44 @@ export function ShareChooserModal({
 
 const styles = StyleSheet.create({
   root: { flex: 1, justifyContent: 'flex-end' },
-  backdrop: { backgroundColor: 'rgba(0,0,0,0.45)' },
+  backdrop: { backgroundColor: 'rgba(0,0,0,0.48)' },
   sheet: {
-    borderTopLeftRadius: radius.lg,
-    borderTopRightRadius: radius.lg,
+    borderTopLeftRadius: radius.xl,
+    borderTopRightRadius: radius.xl,
     borderTopWidth: 1,
-    padding: spacing.md,
+    paddingHorizontal: spacing.md,
+    paddingTop: spacing.sm + 2,
     gap: spacing.sm,
-    maxHeight: '75%',
+    maxHeight: '78%',
+  },
+  handle: {
+    width: 38,
+    height: 4,
+    borderRadius: radius.full,
+    alignSelf: 'center',
+    marginBottom: spacing.xs,
+  },
+  subtitlePill: {
+    borderRadius: radius.md,
+    paddingHorizontal: spacing.sm + 2,
+    paddingVertical: spacing.xs + 2,
   },
   list: { marginVertical: spacing.xs },
   listContent: { gap: spacing.sm },
   option: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: spacing.md,
+    gap: spacing.sm + 4,
     borderWidth: 1,
+    borderRadius: radius.lg,
+    padding: spacing.sm + 4,
+  },
+  optionIcon: {
+    width: 40,
+    height: 40,
     borderRadius: radius.md,
-    padding: spacing.md,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   optionText: { flex: 1, gap: 2 },
 });

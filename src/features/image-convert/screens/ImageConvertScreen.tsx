@@ -12,6 +12,7 @@ import {
 import {
   Button,
   Card,
+  cardShadow,
   IconButton,
   OutputCard,
   ProgressBar,
@@ -147,7 +148,7 @@ export function ImageConvertScreen() {
           />
 
           <Text variant="heading">Max dimension</Text>
-          <View style={styles.chips}>
+          <View style={[styles.chips, { backgroundColor: t.surface, borderColor: t.border }]}>
             {MAX_EDGE_OPTIONS.map((opt) => {
               const selected = opt.value === maxEdge;
               return (
@@ -162,14 +163,16 @@ export function ImageConvertScreen() {
                   }}
                   style={[
                     styles.chip,
-                    {
-                      borderColor: selected ? t.accent : t.border,
-                      backgroundColor: t.card,
-                      opacity: busy ? 0.5 : 1,
-                    },
+                    selected ? [{ backgroundColor: t.card }, cardShadow(t)] : null,
+                    { opacity: busy ? 0.45 : 1 },
                   ]}
                 >
-                  <Text style={{ fontWeight: '600', color: selected ? t.accent : t.text }}>
+                  <Text
+                    style={{
+                      fontWeight: selected ? '700' : '500',
+                      color: selected ? t.accent : t.text,
+                    }}
+                  >
                     {opt.label}
                   </Text>
                 </Pressable>
@@ -253,12 +256,18 @@ const styles = StyleSheet.create({
   },
   thumb: { width: 44, height: 44, borderRadius: radius.sm, borderWidth: 1 },
   meta: { flex: 1, gap: 2 },
-  chips: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },
+  chips: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: spacing.xs,
+    borderWidth: 1,
+    borderRadius: radius.lg,
+    padding: spacing.xs,
+  },
   chip: {
     flexGrow: 1,
     minWidth: '22%',
     alignItems: 'center',
-    borderWidth: 2,
     borderRadius: radius.md,
     paddingVertical: spacing.sm,
     paddingHorizontal: spacing.sm,

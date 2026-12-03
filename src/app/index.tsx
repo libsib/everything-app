@@ -1,14 +1,16 @@
 import Constants from 'expo-constants';
-import { Link, Stack } from 'expo-router';
+import { Link } from 'expo-router';
 import { useState } from 'react';
-import { Platform, Pressable, StyleSheet, View } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, TextInput, View } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
 
 import type { ToolCategory, ToolManifest } from '@/core/types/tool';
 import {
+  cardShadow,
+  categoryTone,
   Icon,
   type IconName,
   radius,
-  Screen,
   Sidebar,
   type SidebarItem,
   spacing,
@@ -26,155 +28,522 @@ const CATEGORIES: { id: ToolCategory; label: string; icon: IconName }[] = [
   { id: 'audio', label: 'Audio', icon: 'music-note-outline' },
 ];
 
-function ToolRow({ tool }: { tool: ToolManifest }) {
-  const t = useTheme();
-  const enabled = Boolean(tool.href);
-
-  const body = (
-    <View
-      style={[
-        styles.row,
-        { backgroundColor: t.card, borderColor: t.border, opacity: enabled ? 1 : 0.5 },
-      ]}
-    >
-      <View style={[styles.iconWrap, { backgroundColor: t.bg }]}>
-        <Icon name={tool.icon} color={t.accent} />
-      </View>
-      <View style={styles.text}>
-        <Text variant="heading">{tool.title}</Text>
-        <Text variant="caption" muted>
-          {tool.description}
-        </Text>
-      </View>
-      {enabled ? (
-        <Icon name="chevron-right" color={t.muted} />
-      ) : (
-        <Text variant="caption" muted>
-          Soon
-        </Text>
-      )}
-    </View>
-  );
-
-  if (!tool.href) return body;
+function ToolLink({ tool, children }: { tool: ToolManifest; children: React.ReactNode }) {
+  if (!tool.href) return <>{children}</>;
   return (
     <Link href={tool.href} asChild>
       <Pressable
         accessibilityRole="button"
-        style={({ pressed }) => ({ opacity: pressed ? 0.7 : 1 })}
+        style={({ pressed }) => ({
+          opacity: pressed ? 0.85 : 1,
+          transform: [{ scale: pressed ? 0.985 : 1 }],
+        })}
       >
-        {body}
+        {children}
       </Pressable>
     </Link>
   );
 }
 
+/** Compact 2-column Bento tile used in the All Tools overview. */
+function BentoTile({ tool }: { tool: ToolManifest }) {
+  const t = useTheme();
+  const tone = categoryTone(t, tool.category);
+  const enabled = Boolean(tool.href);
+
+  return (
+    <View style={styles.bentoCol}>
+      <ToolLink tool={tool}>
+        <View
+          style={[
+            styles.bentoCard,
+            { backgroundColor: t.card, borderColor: t.border, opacity: enabled ? 1 : 0.55 },
+            cardShadow(t),
+          ]}
+        >
+          <View style={styles.bentoTop}>
+            <View style={[styles.iconBadge, { backgroundColor: tone.bg }]}>
+              <Icon name={tool.icon} size={22} color={tone.fg} />
+            </View>
+            {enabled ? (
+              <Icon name="arrow-top-right" size={16} color={t.muted} />
+            ) : (
+              <Text variant="caption" muted>
+                Soon
+              </Text>
+            )}
+          </View>
+          <View style={styles.bentoBody}>
+            <Text style={styles.tileTitle} numberOfLines={1}>
+              {tool.title}
+            </Text>
+            <Text variant="caption" muted numberOfLines={2}>
+              {tool.description}
+            </Text>
+          </View>
+        </View>
+      </ToolLink>
+    </View>
+  );
+}
+
+/** Full-width horizontal card used in single-category view, search results, or odd trailing rows. */
+function ToolRow({ tool }: { tool: ToolManifest }) {
+  const t = useTheme();
+  const tone = categoryTone(t, tool.category);
+  const enabled = Boolean(tool.href);
+
+  return (
+    <ToolLink tool={tool}>
+      <View
+        style={[
+          styles.row,
+          { backgroundColor: t.card, borderColor: t.border, opacity: enabled ? 1 : 0.55 },
+          cardShadow(t),
+        ]}
+      >
+        <View style={[styles.rowIconBadge, { backgroundColor: tone.bg }]}>
+          <Icon name={tool.icon} size={22} color={tone.fg} />
+        </View>
+        <View style={styles.rowText}>
+          <Text variant="heading">{tool.title}</Text>
+          <Text variant="caption" muted numberOfLines={2}>
+            {tool.description}
+          </Text>
+        </View>
+        {enabled ? (
+          <View style={[styles.chevronPill, { backgroundColor: t.surface }]}>
+            <Icon name="chevron-right" size={18} color={t.muted} />
+          </View>
+        ) : (
+          <Text variant="caption" muted>
+            Soon
+          </Text>
+        )}
+      </View>
+    </ToolLink>
+  );
+}
+
 export default function Home() {
   const t = useTheme();
-  const [section, setSection] = useState<SectionId>('pdf');
+  const [section, setSection] = useState<SectionId>('all');
+  const [query, setQuery] = useState('');
   const [menuOpen, setMenuOpen] = useState(false);
 
+  const normalizedQuery = query.trim().toLowerCase();
   const groups = CATEGORIES.map((c) => ({
     ...c,
+    tone: categoryTone(t, c.id),
     tools: TOOLS.filter((tool) => tool.category === c.id),
   })).filter((g) => g.tools.length > 0);
 
   const sidebarItems: SidebarItem<SectionId>[] = [
-    ...groups.map((g) => ({ id: g.id, label: g.label, icon: g.icon, count: g.tools.length })),
     {
       id: 'all',
       label: 'All tools',
       icon: 'view-grid-outline',
       count: TOOLS.length,
-      dividerBefore: true,
     },
+    ...groups.map((g, idx) => ({
+      id: g.id,
+      label: g.label,
+      icon: g.icon,
+      count: g.tools.length,
+      tone: g.tone,
+      dividerBefore: idx === 0,
+    })),
   ];
 
-  const activeGroup = groups.find((g) => g.id === section);
-  const title = section === 'all' ? 'All tools' : (activeGroup?.label ?? 'Everything');
   const version = Constants.expoConfig?.version;
-  const activeReady = activeGroup ? activeGroup.tools.filter((tool) => tool.href).length : 0;
+  const activeGroup = groups.find((g) => g.id === section);
+  const searchedTools = normalizedQuery
+    ? TOOLS.filter((tool) => {
+        const matchesSection = section === 'all' || tool.category === section;
+        if (!matchesSection) return false;
+        return (
+          tool.title.toLowerCase().includes(normalizedQuery) ||
+          tool.description.toLowerCase().includes(normalizedQuery) ||
+          tool.category.includes(normalizedQuery)
+        );
+      })
+    : null;
 
   return (
-    <>
-      <Stack.Screen
-        options={{
-          title,
-          headerLeft: () => (
+    <SafeAreaView style={[styles.root, { backgroundColor: t.bg }]} edges={['top', 'bottom']}>
+      <ScrollView
+        contentContainerStyle={styles.scrollContent}
+        keyboardShouldPersistTaps="handled"
+        showsVerticalScrollIndicator={false}
+      >
+        {/* Top Header */}
+        <View style={styles.topBar}>
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel="Open sections menu"
+            hitSlop={8}
+            onPress={() => setMenuOpen(true)}
+            style={({ pressed }) => [
+              styles.menuBtn,
+              { backgroundColor: t.card, borderColor: t.border, opacity: pressed ? 0.7 : 1 },
+              cardShadow(t),
+            ]}
+          >
+            <Icon name="menu" size={22} color={t.text} />
+          </Pressable>
+
+          <View style={styles.brandWrap}>
+            <Text style={[styles.brandTitle, { color: t.text }]}>Everything</Text>
+            <Text variant="caption" muted>
+              {TOOLS.length} tools · Offline toolbox
+            </Text>
+          </View>
+
+          <View
+            style={[
+              styles.offlinePill,
+              { backgroundColor: t.card, borderColor: t.border },
+              cardShadow(t),
+            ]}
+          >
+            <Icon name="shield-check-outline" size={14} color={t.success} />
+            <Text variant="caption" style={{ color: t.text, fontWeight: '600' }}>
+              On-device
+            </Text>
+          </View>
+        </View>
+
+        {/* Search Input */}
+        <View
+          style={[
+            styles.searchBox,
+            { backgroundColor: t.card, borderColor: t.border },
+            cardShadow(t),
+          ]}
+        >
+          <Icon name="magnify" size={20} color={t.muted} />
+          <TextInput
+            value={query}
+            onChangeText={setQuery}
+            placeholder="Search tools (merge, trim, mp3, resize…)"
+            placeholderTextColor={t.muted}
+            returnKeyType="search"
+            autoCorrect={false}
+            style={[styles.searchInput, { color: t.text }]}
+          />
+          {query.length > 0 ? (
             <Pressable
               accessibilityRole="button"
-              accessibilityLabel="Open sections menu"
-              hitSlop={10}
-              onPress={() => setMenuOpen(true)}
-              style={({ pressed }) => [styles.menuButton, { opacity: pressed ? 0.6 : 1 }]}
+              accessibilityLabel="Clear search"
+              hitSlop={8}
+              onPress={() => setQuery('')}
             >
-              <Icon name="menu" size={24} color={t.text} />
+              <Icon name="close-circle" size={18} color={t.muted} />
             </Pressable>
-          ),
-        }}
-      />
+          ) : null}
+        </View>
 
-      <Screen>
-        {section === 'all' ? (
-          groups.map(({ id, label, tools }) => (
-            <View key={id} style={styles.section}>
-              <Text variant="caption" muted style={styles.sectionLabel}>
-                {label.toUpperCase()}
+        {/* Horizontal Category Filter Chips */}
+        <ScrollView
+          horizontal
+          showsHorizontalScrollIndicator={false}
+          contentContainerStyle={styles.chipsRow}
+        >
+          <Pressable
+            accessibilityRole="tab"
+            accessibilityState={{ selected: section === 'all' }}
+            onPress={() => setSection('all')}
+            style={({ pressed }) => [
+              styles.chip,
+              {
+                backgroundColor: section === 'all' ? t.accent : t.card,
+                borderColor: section === 'all' ? t.accent : t.border,
+                opacity: pressed ? 0.8 : 1,
+              },
+            ]}
+          >
+            <Icon
+              name="view-grid-outline"
+              size={16}
+              color={section === 'all' ? t.accentText : t.muted}
+            />
+            <Text
+              variant="caption"
+              style={{
+                color: section === 'all' ? t.accentText : t.text,
+                fontWeight: '600',
+              }}
+            >
+              All ({TOOLS.length})
+            </Text>
+          </Pressable>
+
+          {groups.map((g) => {
+            const selected = section === g.id;
+            return (
+              <Pressable
+                key={g.id}
+                accessibilityRole="tab"
+                accessibilityState={{ selected }}
+                onPress={() => setSection(g.id)}
+                style={({ pressed }) => [
+                  styles.chip,
+                  {
+                    backgroundColor: selected ? g.tone.bg : t.card,
+                    borderColor: selected ? g.tone.fg : t.border,
+                    opacity: pressed ? 0.8 : 1,
+                  },
+                ]}
+              >
+                <Icon name={g.icon} size={16} color={selected ? g.tone.fg : t.muted} />
+                <Text
+                  variant="caption"
+                  style={{ color: selected ? g.tone.fg : t.text, fontWeight: '600' }}
+                >
+                  {g.label} ({g.tools.length})
+                </Text>
+              </Pressable>
+            );
+          })}
+        </ScrollView>
+
+        {/* Tool List / Bento Grid */}
+        {searchedTools ? (
+          searchedTools.length > 0 ? (
+            <View style={styles.section}>
+              <Text variant="label" muted>
+                MATCHES ({searchedTools.length})
               </Text>
-              {tools.map((tool) => (
+              {searchedTools.map((tool) => (
                 <ToolRow key={tool.id} tool={tool} />
               ))}
             </View>
-          ))
+          ) : (
+            <View style={[styles.emptyCard, { backgroundColor: t.card, borderColor: t.border }]}>
+              <Icon name="magnify-close" size={28} color={t.muted} />
+              <Text variant="heading">No matching tools</Text>
+              <Text variant="caption" muted style={{ textAlign: 'center' }}>
+                Try another keyword or clear your search to view all tools.
+              </Text>
+              <Pressable
+                accessibilityRole="button"
+                onPress={() => {
+                  setQuery('');
+                  setSection('all');
+                }}
+                style={[styles.emptyReset, { backgroundColor: t.accentSoft }]}
+              >
+                <Text variant="caption" style={{ color: t.accent, fontWeight: '700' }}>
+                  Show all tools
+                </Text>
+              </Pressable>
+            </View>
+          )
+        ) : section === 'all' ? (
+          <>
+            {groups.map((g) => {
+              const pairCount = Math.floor(g.tools.length / 2) * 2;
+              const paired = g.tools.slice(0, pairCount);
+              const trailing = g.tools.length % 2 === 1 ? g.tools[g.tools.length - 1] : null;
+              return (
+                <View key={g.id} style={styles.section}>
+                  <View style={styles.sectionHeader}>
+                    <View style={[styles.sectionDot, { backgroundColor: g.tone.fg }]} />
+                    <Text variant="label" muted style={styles.sectionTitle}>
+                      {g.label.toUpperCase()}
+                    </Text>
+                    <View style={[styles.sectionCount, { backgroundColor: t.surface }]}>
+                      <Text variant="caption" muted style={{ fontWeight: '600' }}>
+                        {g.tools.length}
+                      </Text>
+                    </View>
+                  </View>
+
+                  {paired.length > 0 ? (
+                    <View style={styles.bentoGrid}>
+                      {paired.map((tool) => (
+                        <BentoTile key={tool.id} tool={tool} />
+                      ))}
+                    </View>
+                  ) : null}
+
+                  {trailing ? <ToolRow tool={trailing} /> : null}
+                </View>
+              );
+            })}
+
+            <View
+              style={[
+                styles.tipCard,
+                { backgroundColor: t.card, borderColor: t.border },
+                cardShadow(t),
+              ]}
+            >
+              <View style={[styles.tipIcon, { backgroundColor: t.accentSoft }]}>
+                <Icon name="share-variant-outline" size={20} color={t.accent} />
+              </View>
+              <View style={styles.tipText}>
+                <Text style={{ fontWeight: '600' }}>Share straight into Everything</Text>
+                <Text variant="caption" muted>
+                  Send PDFs, videos, photos, audio, or video links from other apps to jump directly
+                  to a matching tool.
+                </Text>
+              </View>
+            </View>
+          </>
         ) : activeGroup ? (
           <View style={styles.section}>
-            <Text variant="caption" muted>
-              {activeReady === 0
-                ? 'Coming soon'
-                : `${activeGroup.tools.length} tool${activeGroup.tools.length === 1 ? '' : 's'} · Runs on device`}
-            </Text>
+            <View style={styles.sectionHeader}>
+              <View style={[styles.sectionDot, { backgroundColor: activeGroup.tone.fg }]} />
+              <Text variant="label" muted style={styles.sectionTitle}>
+                {activeGroup.label.toUpperCase()} TOOLS
+              </Text>
+              <View style={[styles.sectionCount, { backgroundColor: t.surface }]}>
+                <Text variant="caption" muted style={{ fontWeight: '600' }}>
+                  {activeGroup.tools.length}
+                </Text>
+              </View>
+            </View>
             {activeGroup.tools.map((tool) => (
               <ToolRow key={tool.id} tool={tool} />
             ))}
           </View>
         ) : null}
-      </Screen>
+      </ScrollView>
 
       <Sidebar
         open={menuOpen}
         onClose={() => setMenuOpen(false)}
         title="Everything"
         subtitle="On-device toolbox"
-        footer={version ? `v${version} · Offline` : 'Offline · No uploads'}
+        footer={version ? `100% On-device · v${version}` : '100% On-device · Offline'}
         items={sidebarItems}
         selectedId={section}
         onSelect={setSection}
       />
-    </>
+    </SafeAreaView>
   );
 }
 
 const styles = StyleSheet.create({
-  menuButton: {
-    padding: spacing.xs,
-    marginRight: Platform.OS === 'android' ? spacing.sm : 0,
+  root: { flex: 1 },
+  scrollContent: { padding: spacing.md, paddingBottom: spacing.xl, gap: spacing.md },
+  topBar: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm + 4 },
+  menuBtn: {
+    width: 42,
+    height: 42,
+    borderRadius: radius.md,
+    borderWidth: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
-  section: { gap: spacing.sm },
-  sectionLabel: { letterSpacing: 1, marginTop: spacing.sm },
-  row: {
+  brandWrap: { flex: 1 },
+  brandTitle: { fontSize: 22, lineHeight: 26, fontWeight: '800', letterSpacing: -0.5 },
+  offlinePill: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: spacing.md,
+    gap: 5,
+    borderWidth: 1,
+    borderRadius: radius.full,
+    paddingHorizontal: spacing.sm + 2,
+    paddingVertical: 6,
+  },
+  searchBox: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.sm,
     borderWidth: 1,
     borderRadius: radius.lg,
-    padding: spacing.md,
+    paddingHorizontal: spacing.md - 2,
+    minHeight: 46,
   },
-  iconWrap: {
-    width: 44,
-    height: 44,
+  searchInput: { flex: 1, fontSize: 15, paddingVertical: spacing.sm },
+  chipsRow: { gap: spacing.sm, paddingVertical: 2 },
+  chip: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+    borderWidth: 1,
+    borderRadius: radius.full,
+    paddingHorizontal: spacing.sm + 4,
+    paddingVertical: 8,
+  },
+  section: { gap: spacing.sm },
+  sectionHeader: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, marginTop: 2 },
+  sectionDot: { width: 8, height: 8, borderRadius: radius.full },
+  sectionTitle: { flex: 1 },
+  sectionCount: { borderRadius: radius.full, paddingHorizontal: 8, paddingVertical: 1 },
+  bentoGrid: { flexDirection: 'row', flexWrap: 'wrap', marginHorizontal: -spacing.xs },
+  bentoCol: { width: '50%', padding: spacing.xs },
+  bentoCard: {
+    borderWidth: 1,
+    borderRadius: radius.lg,
+    padding: spacing.md - 2,
+    gap: spacing.sm + 2,
+    minHeight: 132,
+    justifyContent: 'space-between',
+  },
+  bentoTop: { flexDirection: 'row', alignItems: 'flex-start', justifyContent: 'space-between' },
+  bentoBody: { gap: 3 },
+  tileTitle: { fontSize: 16, lineHeight: 21, fontWeight: '700', letterSpacing: -0.2 },
+  iconBadge: {
+    width: 42,
+    height: 42,
     borderRadius: radius.md,
     alignItems: 'center',
     justifyContent: 'center',
   },
-  text: { flex: 1, gap: 2 },
+  row: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.md - 2,
+    borderWidth: 1,
+    borderRadius: radius.lg,
+    padding: spacing.md - 2,
+  },
+  rowIconBadge: {
+    width: 46,
+    height: 46,
+    borderRadius: radius.md,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  rowText: { flex: 1, gap: 2 },
+  chevronPill: {
+    width: 28,
+    height: 28,
+    borderRadius: radius.full,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  emptyCard: {
+    borderWidth: 1,
+    borderRadius: radius.lg,
+    padding: spacing.lg,
+    alignItems: 'center',
+    gap: spacing.sm,
+  },
+  emptyReset: {
+    borderRadius: radius.full,
+    paddingHorizontal: spacing.md,
+    paddingVertical: spacing.sm,
+    marginTop: spacing.xs,
+  },
+  tipCard: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.md - 2,
+    borderWidth: 1,
+    borderRadius: radius.lg,
+    padding: spacing.md,
+    marginTop: spacing.xs,
+  },
+  tipIcon: {
+    width: 40,
+    height: 40,
+    borderRadius: radius.full,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  tipText: { flex: 1, gap: 2 },
 });

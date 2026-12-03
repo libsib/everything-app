@@ -6,7 +6,7 @@ import { Alert } from 'react-native';
 
 import { persistSharedFile } from '@/core/media';
 import type { ToolManifest } from '@/core/types/tool';
-import { ShareChooserModal, useTheme } from '@/core/ui';
+import { categoryTone, ShareChooserModal, useTheme } from '@/core/ui';
 import { TOOLS } from '@/features/registry';
 
 type ShareKind = 'url' | 'video' | 'pdf' | 'image' | 'audio';
@@ -126,11 +126,12 @@ export default function RootLayout() {
         screenOptions={{
           headerStyle: { backgroundColor: t.bg },
           headerTintColor: t.text,
+          headerTitleStyle: { fontWeight: '700' },
           headerShadowVisible: false,
           contentStyle: { backgroundColor: t.bg },
         }}
       >
-        <Stack.Screen name="index" options={{ title: 'PDF' }} />
+        <Stack.Screen name="index" options={{ headerShown: false }} />
       </Stack>
 
       <ShareChooserModal
@@ -142,6 +143,7 @@ export default function RootLayout() {
           title: o.title,
           description: o.description,
           icon: o.icon,
+          tone: categoryTone(t, o.category),
         }))}
         busy={picking}
         onSelect={onSelectTool}

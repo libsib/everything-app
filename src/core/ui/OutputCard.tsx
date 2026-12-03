@@ -1,12 +1,13 @@
 import { useState } from 'react';
-import { Alert, Platform, View } from 'react-native';
+import { Alert, Platform, StyleSheet, View } from 'react-native';
 
 import { saveToFolder, shareFile, type OutputFile } from '../media';
 import { formatBytes } from '../utils/format';
 import { Button } from './Button';
 import { Card } from './Card';
+import { Icon } from './Icon';
 import { Text } from './Text';
-import { spacing, useTheme } from './theme';
+import { radius, spacing, useTheme } from './theme';
 
 type Props = {
   title: string;
@@ -35,26 +36,42 @@ export function OutputCard({ title, files, mimeType, subtitle }: Props) {
 
   return (
     <Card>
-      <Text variant="heading" style={{ color: t.success }}>
-        {title}
-      </Text>
-      {subtitle ? <Text muted>{subtitle}</Text> : null}
-      {files.map((file) => (
-        <View key={file.uri} style={{ gap: spacing.sm, marginTop: spacing.sm }}>
-          <Text numberOfLines={1}>
-            {file.name} · {formatBytes(file.size)}
+      <View style={styles.header}>
+        <View style={[styles.badge, { backgroundColor: t.successSoft }]}>
+          <Icon name="check-circle-outline" size={20} color={t.success} />
+        </View>
+        <View style={styles.headerText}>
+          <Text variant="heading" style={{ color: t.success }}>
+            {title}
           </Text>
-          <View style={{ flexDirection: 'row', gap: spacing.sm }}>
+          {subtitle ? <Text muted>{subtitle}</Text> : null}
+        </View>
+      </View>
+
+      {files.map((file) => (
+        <View key={file.uri} style={[styles.fileRow, { backgroundColor: t.surface }]}>
+          <View style={styles.fileMeta}>
+            <Icon name="file-check-outline" size={18} color={t.accent} />
+            <Text numberOfLines={1} style={styles.fileName}>
+              {file.name}
+            </Text>
+            <Text variant="caption" muted>
+              {formatBytes(file.size)}
+            </Text>
+          </View>
+          <View style={styles.actions}>
             <View style={{ flex: 1 }}>
               <Button
                 label="Share"
+                icon="share-variant-outline"
                 onPress={() => shareFile(file.uri, mimeType).catch(fail('share'))}
               />
             </View>
             {Platform.OS === 'android' ? (
               <View style={{ flex: 1 }}>
                 <Button
-                  label={saved[file.uri] ? 'Saved' : 'Save to folder'}
+                  label={saved[file.uri] ? 'Saved' : 'Save'}
+                  icon={saved[file.uri] ? 'check' : 'folder-download-outline'}
                   variant="secondary"
                   disabled={saved[file.uri]}
                   onPress={() => onSave(file)}
@@ -67,3 +84,19 @@ export function OutputCard({ title, files, mimeType, subtitle }: Props) {
     </Card>
   );
 }
+
+const styles = StyleSheet.create({
+  header: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm + 2 },
+  badge: {
+    width: 36,
+    height: 36,
+    borderRadius: radius.full,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  headerText: { flex: 1, gap: 1 },
+  fileRow: { borderRadius: radius.md, padding: spacing.sm + 2, gap: spacing.sm },
+  fileMeta: { flexDirection: 'row', alignItems: 'center', gap: spacing.xs + 2 },
+  fileName: { flex: 1, fontWeight: '500' },
+  actions: { flexDirection: 'row', gap: spacing.sm },
+});

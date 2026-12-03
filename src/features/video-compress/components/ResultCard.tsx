@@ -1,9 +1,19 @@
 import { useState } from 'react';
-import { Alert, View } from 'react-native';
+import { Alert, StyleSheet, View } from 'react-native';
 
 import { saveVideoToGallery, shareFile } from '@/core/media';
 
-import { Button, Card, formatBytes, percentSaved, spacing, Text, useTheme } from '../ui';
+import {
+  Button,
+  Card,
+  formatBytes,
+  Icon,
+  percentSaved,
+  radius,
+  spacing,
+  Text,
+  useTheme,
+} from '../ui';
 
 type Props = { inputSize: number; outputUri: string; outputSize: number };
 
@@ -32,21 +42,51 @@ export function ResultCard({ inputSize, outputUri, outputSize }: Props) {
 
   return (
     <Card>
-      <Text variant="heading" style={{ color: t.success }}>
-        {percentSaved(inputSize, outputSize)}% smaller
-      </Text>
-      <Text muted>
-        {formatBytes(inputSize)} → {formatBytes(outputSize)}
-      </Text>
-      <View style={{ gap: spacing.sm, marginTop: spacing.sm }}>
-        <Button
-          label={saved ? 'Saved to gallery' : 'Save to gallery'}
-          onPress={onSave}
-          loading={saving}
-          disabled={saved}
-        />
-        <Button label="Share" variant="secondary" onPress={onShare} />
+      <View style={styles.header}>
+        <View style={[styles.badge, { backgroundColor: t.successSoft }]}>
+          <Icon name="check-circle-outline" size={20} color={t.success} />
+        </View>
+        <View style={styles.headerText}>
+          <Text variant="heading" style={{ color: t.success }}>
+            {percentSaved(inputSize, outputSize)}% smaller
+          </Text>
+          <Text muted>
+            {formatBytes(inputSize)} → {formatBytes(outputSize)}
+          </Text>
+        </View>
+      </View>
+      <View style={styles.actions}>
+        <View style={{ flex: 1 }}>
+          <Button
+            label={saved ? 'Saved' : 'Save to gallery'}
+            icon={saved ? 'check' : 'download-outline'}
+            onPress={onSave}
+            loading={saving}
+            disabled={saved}
+          />
+        </View>
+        <View style={{ flex: 1 }}>
+          <Button
+            label="Share"
+            icon="share-variant-outline"
+            variant="secondary"
+            onPress={onShare}
+          />
+        </View>
       </View>
     </Card>
   );
 }
+
+const styles = StyleSheet.create({
+  header: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm + 2 },
+  badge: {
+    width: 36,
+    height: 36,
+    borderRadius: radius.full,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  headerText: { flex: 1, gap: 1 },
+  actions: { flexDirection: 'row', gap: spacing.sm, marginTop: spacing.xs },
+});

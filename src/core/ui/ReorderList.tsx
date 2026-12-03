@@ -2,7 +2,8 @@ import type { ReactNode } from 'react';
 import { StyleSheet, View } from 'react-native';
 
 import { IconButton } from './IconButton';
-import { radius, spacing, useTheme } from './theme';
+import { Text } from './Text';
+import { cardShadow, radius, spacing, useTheme } from './theme';
 
 type Props<T> = {
   items: readonly T[];
@@ -28,27 +29,34 @@ export function ReorderList<T>({ items, keyOf, renderItem, onChange, disabled }:
       {items.map((item, i) => (
         <View
           key={keyOf(item)}
-          style={[styles.row, { backgroundColor: t.card, borderColor: t.border }]}
+          style={[styles.row, { backgroundColor: t.card, borderColor: t.border }, cardShadow(t)]}
         >
+          <View style={[styles.indexPill, { backgroundColor: t.accentSoft }]}>
+            <Text variant="caption" style={{ color: t.accent, fontWeight: '700' }}>
+              {i + 1}
+            </Text>
+          </View>
           <View style={styles.content}>{renderItem(item, i)}</View>
-          <IconButton
-            icon="chevron-up"
-            label="Move up"
-            disabled={disabled || i === 0}
-            onPress={() => move(i, i - 1)}
-          />
-          <IconButton
-            icon="chevron-down"
-            label="Move down"
-            disabled={disabled || i === items.length - 1}
-            onPress={() => move(i, i + 1)}
-          />
-          <IconButton
-            icon="close"
-            label="Remove"
-            disabled={disabled}
-            onPress={() => onChange(items.filter((_, j) => j !== i))}
-          />
+          <View style={[styles.controls, { backgroundColor: t.surface }]}>
+            <IconButton
+              icon="chevron-up"
+              label="Move up"
+              disabled={disabled || i === 0}
+              onPress={() => move(i, i - 1)}
+            />
+            <IconButton
+              icon="chevron-down"
+              label="Move down"
+              disabled={disabled || i === items.length - 1}
+              onPress={() => move(i, i + 1)}
+            />
+            <IconButton
+              icon="close"
+              label="Remove"
+              disabled={disabled}
+              onPress={() => onChange(items.filter((_, j) => j !== i))}
+            />
+          </View>
         </View>
       ))}
     </View>
@@ -59,10 +67,23 @@ const styles = StyleSheet.create({
   row: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: spacing.xs,
+    gap: spacing.sm,
     borderWidth: 1,
-    borderRadius: radius.md,
-    padding: spacing.sm,
+    borderRadius: radius.lg,
+    padding: spacing.sm + 2,
+  },
+  indexPill: {
+    width: 26,
+    height: 26,
+    borderRadius: radius.full,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   content: { flex: 1, gap: 2 },
+  controls: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    borderRadius: radius.md,
+    paddingHorizontal: 2,
+  },
 });

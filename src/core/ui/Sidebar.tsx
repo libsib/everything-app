@@ -20,6 +20,7 @@ export type SidebarItem<T extends string = string> = {
   label: string;
   icon: IconName;
   count?: number;
+  tone?: { fg: string; bg: string };
   dividerBefore?: boolean;
 };
 
@@ -79,7 +80,6 @@ export function Sidebar<T extends string>({
 
   const backdropOpacity = anim.interpolate({ inputRange: [0, 1], outputRange: [0, 0.45] });
   const translateX = anim.interpolate({ inputRange: [0, 1], outputRange: [-drawerWidth, 0] });
-  const activeBg = t.bg === '#FAFAFA' ? 'rgba(37, 99, 235, 0.10)' : 'rgba(59, 130, 246, 0.16)';
 
   return (
     <Modal
@@ -115,6 +115,9 @@ export function Sidebar<T extends string>({
           ]}
         >
           <View style={[styles.header, { borderBottomColor: t.border }]}>
+            <View style={[styles.brandBadge, { backgroundColor: t.accent }]}>
+              <Icon name="apps" size={20} color={t.accentText} />
+            </View>
             <View style={styles.headerText}>
               <Text variant="heading">{title}</Text>
               {subtitle ? (
@@ -127,11 +130,13 @@ export function Sidebar<T extends string>({
           </View>
 
           <ScrollView contentContainerStyle={styles.list}>
-            <Text variant="caption" muted style={styles.sectionHeading}>
-              SECTIONS
+            <Text variant="label" muted style={styles.sectionHeading}>
+              CATEGORIES
             </Text>
             {items.map((item) => {
               const selected = item.id === selectedId;
+              const badgeFg = item.tone?.fg ?? t.accent;
+              const badgeBg = item.tone?.bg ?? t.accentSoft;
               return (
                 <View key={item.id}>
                   {item.dividerBefore ? (
@@ -147,30 +152,41 @@ export function Sidebar<T extends string>({
                     style={({ pressed }) => [
                       styles.item,
                       {
-                        backgroundColor: selected ? activeBg : 'transparent',
-                        opacity: pressed ? 0.7 : 1,
+                        backgroundColor: selected ? t.accentSoft : 'transparent',
+                        opacity: pressed ? 0.72 : 1,
                       },
                     ]}
                   >
-                    <Icon name={item.icon} size={20} color={selected ? t.accent : t.muted} />
+                    <View
+                      style={[styles.itemIcon, { backgroundColor: selected ? badgeBg : t.surface }]}
+                    >
+                      <Icon name={item.icon} size={18} color={selected ? badgeFg : t.muted} />
+                    </View>
                     <Text
                       style={[
                         styles.itemLabel,
                         {
-                          color: selected ? t.accent : t.text,
-                          fontWeight: selected ? '600' : '400',
+                          color: selected ? t.text : t.text,
+                          fontWeight: selected ? '700' : '500',
                         },
                       ]}
                     >
                       {item.label}
                     </Text>
                     {item.count !== undefined ? (
-                      <Text
-                        variant="caption"
-                        style={{ color: selected ? t.accent : t.muted, fontWeight: '600' }}
+                      <View
+                        style={[
+                          styles.countPill,
+                          { backgroundColor: selected ? t.card : t.surface },
+                        ]}
                       >
-                        {item.count}
-                      </Text>
+                        <Text
+                          variant="caption"
+                          style={{ color: selected ? t.accent : t.muted, fontWeight: '700' }}
+                        >
+                          {item.count}
+                        </Text>
+                      </View>
                     ) : null}
                   </Pressable>
                 </View>
@@ -180,6 +196,7 @@ export function Sidebar<T extends string>({
 
           {footer ? (
             <View style={[styles.footer, { borderTopColor: t.border }]}>
+              <View style={[styles.statusDot, { backgroundColor: t.success }]} />
               <Text variant="caption" muted>
                 {footer}
               </Text>
@@ -204,27 +221,52 @@ const styles = StyleSheet.create({
   header: {
     flexDirection: 'row',
     alignItems: 'center',
-    justifyContent: 'space-between',
+    gap: spacing.sm + 2,
     paddingHorizontal: spacing.md,
     paddingBottom: spacing.md,
     borderBottomWidth: StyleSheet.hairlineWidth,
   },
-  headerText: { flex: 1, gap: 2 },
+  brandBadge: {
+    width: 38,
+    height: 38,
+    borderRadius: radius.md,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  headerText: { flex: 1, gap: 1 },
   list: { padding: spacing.md, gap: spacing.xs },
-  sectionHeading: { letterSpacing: 1, marginBottom: spacing.xs, paddingHorizontal: spacing.sm },
+  sectionHeading: { marginBottom: spacing.xs, paddingHorizontal: spacing.sm },
   divider: { height: StyleSheet.hairlineWidth, marginVertical: spacing.sm },
   item: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: spacing.md,
+    gap: spacing.sm + 2,
     paddingHorizontal: spacing.sm,
-    paddingVertical: spacing.sm + 2,
+    paddingVertical: spacing.sm,
     borderRadius: radius.md,
   },
+  itemIcon: {
+    width: 32,
+    height: 32,
+    borderRadius: radius.sm,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
   itemLabel: { flex: 1 },
+  countPill: {
+    minWidth: 26,
+    borderRadius: radius.full,
+    paddingHorizontal: spacing.sm,
+    paddingVertical: 2,
+    alignItems: 'center',
+  },
   footer: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.sm,
     paddingHorizontal: spacing.md,
     paddingTop: spacing.md,
     borderTopWidth: StyleSheet.hairlineWidth,
   },
+  statusDot: { width: 8, height: 8, borderRadius: radius.full },
 });

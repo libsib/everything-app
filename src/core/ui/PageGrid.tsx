@@ -2,7 +2,7 @@ import { Image, Pressable, StyleSheet, View } from 'react-native';
 
 import { Icon } from './Icon';
 import { Text } from './Text';
-import { radius, spacing, useTheme } from './theme';
+import { cardShadow, radius, spacing, useTheme } from './theme';
 
 export type PageGridThumb = { uri: string; width: number; height: number };
 
@@ -45,31 +45,42 @@ export function PageGrid({
             accessibilityLabel={`Page ${i + 1}`}
             disabled={disabled || !onToggle}
             onPress={() => onToggle?.(i)}
-            style={[
+            style={({ pressed }) => [
               styles.cell,
-              { borderColor: highlighted ? t.accent : t.border, backgroundColor: t.card },
+              {
+                borderColor: highlighted ? t.accent : t.border,
+                backgroundColor: t.card,
+                opacity: disabled ? 0.5 : pressed ? 0.8 : 1,
+              },
+              cardShadow(t),
             ]}
           >
-            {thumb ? (
-              <Image
-                source={{ uri: thumb.uri }}
-                style={[
-                  styles.thumb,
-                  rotation ? { transform: [{ rotate: `${rotation}deg` }] } : undefined,
-                ]}
-                resizeMode="contain"
-              />
-            ) : (
-              <View style={[styles.thumb, styles.placeholder]}>
-                <Icon name="file-outline" color={t.muted} />
-              </View>
-            )}
+            <View style={[styles.thumbWell, { backgroundColor: t.surface }]}>
+              {thumb ? (
+                <Image
+                  source={{ uri: thumb.uri }}
+                  style={[
+                    styles.thumb,
+                    rotation ? { transform: [{ rotate: `${rotation}deg` }] } : undefined,
+                  ]}
+                  resizeMode="contain"
+                />
+              ) : (
+                <View style={[styles.thumb, styles.placeholder]}>
+                  <Icon name="file-outline" color={t.muted} />
+                </View>
+              )}
+            </View>
             <View style={styles.footer}>
-              <Text variant="caption">{i + 1}</Text>
+              <Text variant="caption" style={{ fontWeight: highlighted ? '600' : '500' }}>
+                {i + 1}
+              </Text>
               {badge ? (
-                <Text variant="caption" style={{ color: t.accent, fontWeight: '600' }}>
-                  {badge}
-                </Text>
+                <View style={[styles.pillBadge, { backgroundColor: t.accentSoft }]}>
+                  <Text variant="caption" style={{ color: t.accent, fontWeight: '700' }}>
+                    {badge}
+                  </Text>
+                </View>
               ) : isSelected ? (
                 <Icon name="check-circle" size={16} color={t.accent} />
               ) : null}
@@ -83,8 +94,10 @@ export function PageGrid({
 
 const styles = StyleSheet.create({
   grid: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },
-  cell: { width: '31%', borderWidth: 2, borderRadius: radius.sm, padding: 4, gap: 4 },
+  cell: { width: '31.5%', borderWidth: 1.5, borderRadius: radius.md, padding: 5, gap: 5 },
+  thumbWell: { borderRadius: radius.sm - 2, overflow: 'hidden' },
   thumb: { width: '100%', aspectRatio: 0.71 },
   placeholder: { alignItems: 'center', justifyContent: 'center' },
   footer: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
+  pillBadge: { borderRadius: radius.sm, paddingHorizontal: 5, paddingVertical: 1 },
 });
