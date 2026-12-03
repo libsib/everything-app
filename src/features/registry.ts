@@ -19,6 +19,7 @@ import { manifest as pdfSplit } from './pdf-split';
 import { manifest as pdfStamp } from './pdf-stamp';
 import { manifest as pdfToImages } from './pdf-to-images';
 import { manifest as textToPdf } from './text-to-pdf';
+import { manifest as textTools } from './text-tools';
 import { manifest as videoCompress } from './video-compress';
 import { manifest as videoDownload } from './video-download';
 import { manifest as videoFrame } from './video-frame';
@@ -27,6 +28,7 @@ import { manifest as videoTrim } from './video-trim';
 
 export const TOOLS: readonly ToolManifest[] = [
   compressHub,
+  textTools,
   videoCompress,
   videoTrim,
   videoFrame,
