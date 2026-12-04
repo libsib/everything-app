@@ -1,6 +1,6 @@
 # Everything — web
 
-The website for Everything: a client-side SPA with the landing page, the full tool list and the privacy page. No backend, no CMS. Tools don't run in the browser yet.
+The website for Everything: a client-side SPA with the landing page, the full tool list and the privacy page. No backend, no CMS. Some tools also run right in the browser (see [How to add a web tool](#how-to-add-a-web-tool)); files never leave the device.
 
 ## Stack
 
@@ -8,7 +8,7 @@ The website for Everything: a client-side SPA with the landing page, the full to
 - [TanStack Router](https://tanstack.com/router) with file-based routing (`@tanstack/router-plugin/vite`). Routes live in `src/routes`; the plugin generates `src/routeTree.gen.ts`.
 - Tailwind CSS v4 (`@tailwindcss/vite`). Light and dark follow `prefers-color-scheme`.
 - Icons: `@mdi/js` via `<Icon name="…">`, which takes the catalog's MaterialCommunityIcons names.
-- Data: `@everything/catalog` (tools, categories, platforms).
+- Data: `@everything/catalog` (tools, categories, platforms). Tools reuse the shared packages (`@everything/crypto`, `@everything/calc`, …).
 
 ## Run and build
 
@@ -22,17 +22,17 @@ bun run --cwd apps/web preview   # serve the build
 
 `bun run lint`, `bun run typecheck` and `bun run test` at the root include this app.
 
-`dist/` is an SPA: the host must serve `index.html` for unknown paths (e.g. `/tools/pdf-merge`).
+`dist/` is an SPA: the host must serve `index.html` for unknown paths (e.g. `/tools/pdf-merge`). On Vercel, `apps/web/vercel.json` does that (it assumes the Vercel project's root directory is `apps/web`; move the file to the repo root if it isn't). `/assets/*` is not rewritten, so a missing chunk is a real 404.
 
 ## Pages
 
-| Route            | What                                                                                      |
-| ---------------- | ----------------------------------------------------------------------------------------- |
-| `/`              | Hero, "Download for Android" (latest GitHub release), categories, popular tools, privacy. |
-| `/tools`         | Every tool with search (`?q=`) and a category filter (`?category=`), both in the URL.     |
-| `/tools/$toolId` | One tool: icon, description, category, platforms and a "Get the app" CTA.                 |
-| `/privacy`       | What runs on-device and the few features that use the network.                            |
-| anything else    | 404.                                                                                      |
+| Route            | What                                                                                                                                           |
+| ---------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- |
+| `/`              | Hero, "Download for Android" (latest GitHub release), "Try in your browser", categories, popular tools, privacy.                               |
+| `/tools`         | Every tool with search (`?q=`), a category filter (`?category=`) and a "Works in browser" filter (`?web=true`), all in the URL.                |
+| `/tools/$toolId` | Web tools run here (lazy-loaded, in `<Suspense>` + an error boundary). Others: icon, description, category, platforms and a "Get the app" CTA. |
+| `/privacy`       | What runs on-device and the few features that use the network.                                                                                 |
+| anything else    | 404.                                                                                                                                           |
 
 ## Generated files (both committed)
 
@@ -42,4 +42,59 @@ bun run --cwd apps/web preview   # serve the build
 ## Rules
 
 - No `react-native` or `expo*` imports (enforced by `eslint.config.js`). Shared logic comes from `packages/`.
-- Components in `src/components`, routes in `src/routes`, small helpers in `src/lib`.
+- Components in `src/components` (shared tool UI in `src/components/ui`), routes in `src/routes`, small helpers in `src/lib`, in-browser tools in `src/tools`.
+
+## How to add a web tool
+
+A web tool is a React component that runs a catalog tool entirely in the browser, reusing the shared package the mobile app uses. `file-encrypt` (worker, streaming, files) and `calculators` (pure UI over `@everything/calc`) are the two reference tools.
+
+1. **Logic lives in `packages/`.** If the maths/format code isn't in a package yet, move it there first (pure TypeScript, see `packages/README.md`). Never copy logic from `apps/mobile` into the web app.
+2. **Tool folder:** `src/tools/<id>/index.tsx` default-exports the tool component (no props). `<id>` is the catalog id. Tool-only components and helpers stay in that folder (`lib/` for non-UI code).
+3. **Registry:** add `'<id>': lazy(() => import('./<id>'))` to `src/tools/registry.ts`. Each tool becomes its own chunk; the tool page wraps it in `<Suspense>` and an error boundary (`src/tools/ToolHost.tsx`) and adds the title, description and the "Runs in your browser" note, so the tool renders only its controls.
+4. **Catalog:** add `'web'` to the tool's `platforms` in `packages/catalog/src/tools.ts`. That drives the "Works in browser" badge, the `/tools?web=true` filter and the landing page section. `bun run test` (`test/registry.check.ts`) fails if the registry and the catalog's `web` platforms differ.
+5. **Icons:** if you use a new icon, add it to `EXTRA_ICONS` in `scripts/gen-icons.ts` and run `bun run --cwd apps/web gen:icons`.
+6. **Tests:** put pure logic behind functions you can run in bun and add `test/<id>.check.ts` (plain script, exits non-zero on failure), then append it to the `test` script in `package.json`.
+
+### Shared UI (`src/components/ui`)
+
+Import from `../../components/ui`:
+
+| Component / helper                         | Use                                                                                                                                                                                                     |
+| ------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `Button`                                   | `variant` primary/secondary/danger/ghost, `icon`, `size`, `block`. Defaults to `type="button"`.                                                                                                         |
+| `Card`, `Note`, `ErrorNote`                | Panels; info/warning notes; an error with `role="alert"`.                                                                                                                                               |
+| `TextInput`, `TextArea`, `Field`           | Labelled inputs with `hint`/`error` wired to `aria-describedby`. `onChange` gets the string.                                                                                                            |
+| `PasswordInput`                            | Password with a show/hide button.                                                                                                                                                                       |
+| `Segmented`, `Chips`, `Toggle`             | One-of-few (radio group, arrow keys), one-of-many (pills), on/off switch.                                                                                                                               |
+| `FileDrop`                                 | Drag and drop + click to pick. Controlled `files`/`onChange`, `accept` (also checked on drop), `multiple`, `reorderable` (up/down buttons), per-file `describe`. Shows names, sizes and remove buttons. |
+| `FileList`                                 | The same list on its own (`onRemove`, `onMove`).                                                                                                                                                        |
+| `ProgressBar`                              | `value` 0..1 or `null` (indeterminate).                                                                                                                                                                 |
+| `CopyButton`                               | Copies text with `navigator.clipboard`.                                                                                                                                                                 |
+| `downloadBlob(blob, name)`                 | Saves a result via an object URL and `<a download>`, then revokes it.                                                                                                                                   |
+| `formatBytes`, `matchesAccept`, `moveItem` | From `@everything/shared` / `src/lib/files.ts`.                                                                                                                                                         |
+
+### Heavy work: Web Workers (`src/lib/workerJob.ts`)
+
+Anything slow (key derivation, chunk loops, PDF/zip/media processing) runs in a worker so the page never freezes:
+
+```ts
+// src/tools/<id>/worker.ts
+serveWorkerJob<Job, Result, Progress>((job, progress) => runJob(job, progress));
+
+// src/tools/<id>/index.tsx — the `new URL(...)` must be literal so Vite bundles the worker
+const result = await runWorkerJob<Job, Result, Progress>(
+  () => new Worker(new URL('./worker.ts', import.meta.url), { type: 'module' }),
+  job,
+  { onProgress, signal: controller.signal },
+);
+```
+
+One worker per job; `controller.abort()` terminates it immediately (rejects with `JobCancelledError`). Errors come back as `JobError` with the original message. Files/Blobs and typed arrays can be posted directly. Keep `runJob` free of DOM APIs so the bun test can call it without a worker.
+
+For big files, read with `Blob.slice` in chunks and collect output as Blob parts (see `src/tools/file-encrypt/lib/stream.ts`) instead of one giant array.
+
+### Privacy rule
+
+- No uploads: files and text are processed in the page or a worker and handed back with `downloadBlob`/copy.
+- No network unless the tool inherently needs it (e.g. currency rates), and then list it on the privacy page.
+- No analytics, no third-party scripts, no storing user data.

@@ -11,4 +11,7 @@ export default defineConfig({
     react(),
     tailwindcss(),
   ],
+  // Tool workers (`new Worker(new URL('./worker.ts', import.meta.url), { type: 'module' })`)
+  // are built as ES modules, so they can share chunks with the page.
+  worker: { format: 'es' },
 });

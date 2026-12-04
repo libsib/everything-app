@@ -7,7 +7,8 @@ import type { ToolCategory, ToolInfo } from './types';
  *
  * `platforms` says where the tool works today: tools backed by an Android-only
  * native module (FFmpeg, OCR, yt-dlp, …) are `['android']`; tools that are pure JS
- * on mobile are `['android', 'ios']`. Nothing claims `web` yet.
+ * on mobile are `['android', 'ios']`. `web` means the website runs the tool in the browser:
+ * it must match apps/web/src/tools/registry.ts exactly (apps/web's test checks this).
  */
 const TOOL_LIST = [
   {
@@ -137,7 +138,7 @@ const TOOL_LIST = [
       'bill',
       'tip',
     ],
-    platforms: ['android', 'ios'],
+    platforms: ['android', 'ios', 'web'],
   },
   {
     id: 'zip-tools',
@@ -169,7 +170,7 @@ const TOOL_LIST = [
       'private',
     ],
     // The Android file-crypto module is only a speed-up; @everything/crypto runs everywhere.
-    platforms: ['android', 'ios'],
+    platforms: ['android', 'ios', 'web'],
   },
   {
     id: 'text-tools',

@@ -10,10 +10,13 @@
     "typecheck": "tsc -b",
     "lint": "eslint .",
     "gen:icons": "bun scripts/gen-icons.ts",
-    "test": "bun scripts/gen-icons.ts --check"
+    "test": "bun scripts/gen-icons.ts --check && bun test/registry.check.ts && bun test/file-encrypt.check.ts"
   },
   "dependencies": {
+    "@everything/calc": "workspace:*",
     "@everything/catalog": "workspace:*",
+    "@everything/crypto": "workspace:*",
+    "@everything/shared": "workspace:*",
     "@tanstack/react-router": "^1.170.46",
     "react": "19.3.0",
     "react-dom": "19.3.0"

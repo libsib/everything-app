@@ -1,8 +1,9 @@
 import type { ToolInfo } from '@everything/catalog';
 import { Link } from '@tanstack/react-router';
 
+import { worksInBrowser } from '../lib/site';
 import { Icon } from './Icon';
-import { PlatformBadge } from './PlatformBadge';
+import { PlatformBadge, WebBadge } from './PlatformBadge';
 
 export function ToolCard({ tool }: { tool: ToolInfo }) {
   return (
@@ -19,7 +20,8 @@ export function ToolCard({ tool }: { tool: ToolInfo }) {
           {tool.title}
         </span>
         <span className="text-sm text-zinc-600 dark:text-zinc-400">{tool.description}</span>
-        <span className="mt-1">
+        <span className="mt-1 flex flex-wrap gap-1.5">
+          {worksInBrowser(tool) ? <WebBadge /> : null}
           <PlatformBadge platforms={tool.platforms} />
         </span>
       </span>
