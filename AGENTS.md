@@ -6,7 +6,7 @@ The repo is a set of bun workspaces:
 apps/
   mobile/     Expo / React Native app (Android first). Rules: apps/mobile/AGENTS.md
   web/        Website. Placeholder, no code yet.
-packages/     Shared pure-TypeScript packages for mobile + web (@everything/shared, @everything/crypto). Rules: packages/README.md
+packages/     Shared pure-TypeScript packages for mobile + web: shared, catalog, crypto, calc, pdf, media, qr, zip. Rules + table: packages/README.md
 ```
 
 - Run `bun install` once at the root. It uses the hoisted linker (`bunfig.toml`), which Expo and Metro need.
