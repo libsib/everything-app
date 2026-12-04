@@ -1,5 +1,6 @@
+import { utf8Decode, utf8Encode } from '@/core/utils/utf8';
+
 import { graphemes } from './graphemes';
-import { utf8Decode, utf8Encode } from './utf8';
 
 export type TransformId =
   | 'base64-encode'

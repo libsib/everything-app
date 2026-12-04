@@ -9,7 +9,7 @@ import type { ToolManifest } from '@/core/types/tool';
 import { categoryTone, ShareChooserModal, useTheme } from '@/core/ui';
 import { TOOLS } from '@/features/registry';
 
-type ShareKind = 'url' | 'video' | 'pdf' | 'image' | 'audio' | 'zip';
+type ShareKind = 'url' | 'video' | 'pdf' | 'image' | 'audio' | 'zip' | 'file';
 
 const TOOL_IDS_BY_KIND: Record<ShareKind, readonly string[]> = {
   url: ['video-download'],
@@ -23,6 +23,7 @@ const TOOL_IDS_BY_KIND: Record<ShareKind, readonly string[]> = {
     'video-gif',
     'audio-extract',
     'video-to-mp3',
+    'file-encrypt',
   ],
   pdf: [
     'pdf-merge',
@@ -37,6 +38,7 @@ const TOOL_IDS_BY_KIND: Record<ShareKind, readonly string[]> = {
     'pdf-sign',
     'pdf-forms',
     'pdf-protect',
+    'file-encrypt',
   ],
   image: [
     'image-to-text',
@@ -47,9 +49,12 @@ const TOOL_IDS_BY_KIND: Record<ShareKind, readonly string[]> = {
     'image-metadata',
     'images-to-pdf',
     'image-collage',
+    'file-encrypt',
   ],
-  audio: ['audio-compress', 'audio-cut'],
-  zip: ['zip-tools'],
+  audio: ['audio-compress', 'audio-cut', 'file-encrypt'],
+  zip: ['zip-tools', 'file-encrypt'],
+  // Anything else (e.g. an encrypted .enc file) can still be encrypted or decrypted.
+  file: ['file-encrypt'],
 };
 
 function extractUrl(text: string): string | null {
@@ -91,14 +96,13 @@ export default function RootLayout() {
       mime === 'application/x-zip-compressed' ||
       name.endsWith('.zip');
 
-    let kind: ShareKind | null = null;
+    let kind: ShareKind;
     if (isZip) kind = 'zip';
     else if (mime === 'application/pdf' || name.endsWith('.pdf')) kind = 'pdf';
     else if (cType === 'video' || mime.startsWith('video/')) kind = 'video';
     else if (cType === 'image' || mime.startsWith('image/')) kind = 'image';
     else if (cType === 'audio' || mime.startsWith('audio/')) kind = 'audio';
-
-    if (!kind) return null;
+    else kind = 'file';
 
     const subtitle =
       filePayloads.length === 1

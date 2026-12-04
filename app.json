@@ -39,7 +39,8 @@
               "application/pdf",
               "video/*",
               "image/*",
-              "audio/*"
+              "audio/*",
+              "application/octet-stream"
             ],
             "multipleShareMimeTypes": ["application/pdf", "image/*"]
           }

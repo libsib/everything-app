@@ -1,7 +1,12 @@
 import { useEffect, useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 
-import type { OutputFile, PickedAnyFile, SharedFileItem } from '@/core/media';
+import {
+  mimeForName,
+  type OutputFile,
+  type PickedAnyFile,
+  type SharedFileItem,
+} from '@/core/media';
 import {
   Button,
   Card,
@@ -17,7 +22,6 @@ import { formatBytes } from '@/core/utils/format';
 import { useTask } from '@/core/utils/useTask';
 
 import { extractAll, extractOne, openZip } from '../lib/engine';
-import { mimeForName } from '../lib/names';
 import { pickZip } from '../lib/pick';
 import type { ZipIndex, ZipItem } from '../lib/read';
 

@@ -1,6 +1,7 @@
 export * from './export';
 export * from './files';
 export * from './image';
+export * from './mime';
 export * from './output';
 export * from './pick';
 export * from './pickFiles';
