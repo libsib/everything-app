@@ -1,6 +1,16 @@
 /** ECB reference rates: units of each currency per 1 EUR (EUR itself is 1). */
 export type Rates = { date: string; rates: Readonly<Record<string, number>> };
 
+/**
+ * Where the app and website fetch rates: Frankfurter serves the ECB reference rates
+ * with no key. v2 is current; v1 is deprecated but kept as a fallback. Try them in
+ * order and validate each response with `parseRates`. Nothing about the user is sent.
+ */
+export const RATES_SOURCES: readonly string[] = [
+  'https://api.frankfurter.dev/v2/rates?base=EUR&providers=ECB',
+  'https://api.frankfurter.dev/v1/latest?base=EUR',
+];
+
 /** Fewer than this many currencies means a truncated or wrong response. */
 const MIN_CURRENCIES = 10;
 const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;

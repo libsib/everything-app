@@ -15,7 +15,12 @@ export type WebTool = LazyExoticComponent<ComponentType>;
 
 export const webTools = {
   calculators: lazy(() => import('./calculators')),
+  'currency-convert': lazy(() => import('./currency-convert')),
   'file-encrypt': lazy(() => import('./file-encrypt')),
+  'qr-code': lazy(() => import('./qr-code')),
+  'text-tools': lazy(() => import('./text-tools')),
+  'unit-convert': lazy(() => import('./unit-convert')),
+  'zip-tools': lazy(() => import('./zip-tools')),
 } satisfies Partial<Record<ToolId, WebTool>>;
 
 export type WebToolId = keyof typeof webTools;
