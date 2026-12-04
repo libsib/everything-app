@@ -91,3 +91,19 @@ A small UTF-8 JSON file, `*.everything-key`:
 
 `alg` records the cipher selected when the key was made; it is informational. The cipher actually
 used for a file is always the one in that file's header.
+
+## Implementations
+
+There are two implementations of this format, and they must stay byte-for-byte identical:
+
+- **JS** (`lib/`): the reference. It is used for text, on iOS, and as the fallback.
+- **Native** (`modules/file-crypto`, Android): scrypt plus the chunk loop in
+  `EvryCrypto.java`, using the platform's AES-GCM and ChaCha20-Poly1305. HChaCha20 is
+  done in Java. Headers and HKDF stay in JS.
+
+`modules/file-crypto/jvm-check/run.sh` checks the native core on a desktop JDK with
+these tests:
+
+- the RFC 7914 scrypt vectors and the HChaCha20 vector
+- JS-made files for every cipher: it opens them, and must re-seal them to identical bytes
+- wrong-key, tamper, truncation and reorder cases

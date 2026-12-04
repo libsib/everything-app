@@ -15,6 +15,23 @@ import { cipherInfo, isCipherId, KEY_LENGTH, type CipherId, type Header } from '
 /** What the user supplies: a password, or the 32 raw bytes from a key file. */
 export type Secret = { kind: 'password'; password: string } | { kind: 'keyfile'; key: Uint8Array };
 
+/** scrypt implementation: noble (pure JS) by default, the native module on Android. */
+export type ScryptFn = (
+  password: Uint8Array,
+  salt: Uint8Array,
+  opts: {
+    N: number;
+    r: number;
+    p: number;
+    dkLen: number;
+    onProgress?: (fraction: number) => void;
+    isCancelled?: () => boolean;
+  },
+) => Promise<Uint8Array>;
+
+const jsScrypt: ScryptFn = (password, salt, { N, r, p, dkLen, onProgress }) =>
+  scryptAsync(password, salt, { N, r, p, dkLen, onProgress });
+
 /** Limits for scrypt settings read from a header, so a hostile file can't exhaust memory. */
 const SCRYPT_LIMITS = { minLogN: 10, maxLogN: 20, maxR: 32, maxP: 16, maxMem: 512 * 1024 * 1024 };
 
@@ -40,6 +57,8 @@ export async function deriveFileKey(
   secret: Secret,
   header: Header,
   onProgress?: (fraction: number) => void,
+  scrypt: ScryptFn = jsScrypt,
+  isCancelled?: () => boolean,
 ): Promise<Uint8Array> {
   if (header.keySource === 'password') {
     if (secret.kind !== 'password') {
@@ -47,12 +66,13 @@ export async function deriveFileKey(
     }
     if (!secret.password) throw new EncryptError('Enter the password.');
     checkScryptParams(header.kdf);
-    return scryptAsync(utf8Encode(secret.password), header.salt, {
+    return scrypt(utf8Encode(secret.password), header.salt, {
       N: 2 ** header.kdf.logN,
       r: header.kdf.r,
       p: header.kdf.p,
       dkLen: KEY_LENGTH,
       onProgress,
+      isCancelled,
     });
   }
   if (secret.kind !== 'keyfile') {

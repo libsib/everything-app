@@ -50,6 +50,7 @@
       "react-native-compressor",
       "./plugins/withAndroidReleaseSigning",
       "./plugins/withYoutubeDl",
+      "./plugins/withLargeHeap",
       [
         "expo-image-picker",
         {

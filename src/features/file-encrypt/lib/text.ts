@@ -7,7 +7,7 @@ import { utf8Decode, utf8Encode } from '@/core/utils/utf8';
 import { fromBase64, toBase64 } from './bytes';
 import { EncryptError } from './errors';
 import { parseHeader, type CipherId, type ParsedHeader, type ScryptParams } from './format';
-import type { Secret } from './keys';
+import type { ScryptFn, Secret } from './keys';
 import { decryptBytes, encryptBytes } from './stream';
 
 export const ARMOR_PREFIX = 'EVRYENC1:';
@@ -18,6 +18,8 @@ export type TextEncryptOptions = {
   random: (length: number) => Uint8Array;
   scrypt?: ScryptParams;
   onKdfProgress?: (fraction: number) => void;
+  kdf?: ScryptFn;
+  isCancelled?: () => boolean;
 };
 
 export async function encryptText(text: string, opts: TextEncryptOptions): Promise<string> {
@@ -52,8 +54,9 @@ export async function decryptText(
   input: string,
   secret: Secret,
   onKdfProgress?: (fraction: number) => void,
+  kdf?: ScryptFn,
 ): Promise<string> {
-  const { plain } = await decryptBytes(unarmor(input), secret, onKdfProgress);
+  const { plain } = await decryptBytes(unarmor(input), secret, onKdfProgress, kdf);
   try {
     return utf8Decode(plain);
   } catch {
