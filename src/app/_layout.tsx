@@ -30,6 +30,7 @@ const TOOL_IDS_BY_KIND: Record<ShareKind, readonly string[]> = {
     'pdf-merge',
     'pdf-split',
     'pdf-to-images',
+    'pdf-images',
     'pdf-to-text',
     'pdf-rotate',
     'pdf-organize',

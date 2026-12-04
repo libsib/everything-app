@@ -23,6 +23,7 @@ import { manifest as imageToText } from './image-to-text';
 import { manifest as imagesToPdf } from './images-to-pdf';
 import { manifest as pdfCompress } from './pdf-compress';
 import { manifest as pdfForms } from './pdf-forms';
+import { manifest as pdfImages } from './pdf-images';
 import { manifest as pdfMerge } from './pdf-merge';
 import { manifest as pdfOrganize } from './pdf-organize';
 import { manifest as pdfProtect } from './pdf-protect';
@@ -69,6 +70,7 @@ export const TOOLS: readonly ToolManifest[] = [
   pdfMerge,
   pdfSplit,
   pdfToImages,
+  pdfImages,
   pdfToText,
   pdfRotate,
   pdfOrganize,

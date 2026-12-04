@@ -13,13 +13,20 @@
 import { File, Paths } from 'expo-file-system';
 
 import { baseName, deleteFile, toJpeg, type OutputFile, type PickedFile } from '@/core/media';
-import { loadPdf, PDFArray, PDFDict, PDFName, PDFNumber, PDFRawStream, savePdf } from '@/core/pdf';
+import {
+  imageFilters,
+  isCmykImage,
+  isImageStream,
+  loadPdf,
+  PDFName,
+  PDFNumber,
+  PDFRawStream,
+  savePdf,
+} from '@/core/pdf';
 
 import type { Level } from './presets';
 
 const N = {
-  Subtype: PDFName.of('Subtype'),
-  Image: PDFName.of('Image'),
   Filter: PDFName.of('Filter'),
   DCTDecode: PDFName.of('DCTDecode'),
   Width: PDFName.of('Width'),
@@ -30,9 +37,6 @@ const N = {
   Decode: PDFName.of('Decode'),
   ImageMask: PDFName.of('ImageMask'),
   DeviceRGB: PDFName.of('DeviceRGB'),
-  DeviceCMYK: PDFName.of('DeviceCMYK'),
-  ICCBased: PDFName.of('ICCBased'),
-  N: PDFName.of('N'),
 };
 
 export type CompressStats = { images: number; recompressed: number };
@@ -41,27 +45,13 @@ export type CompressResult = { output: OutputFile | null; stats: CompressStats }
 /** True if this stream is a plain JPEG image we can safely re-encode. */
 function isSafeJpegImage(stream: PDFRawStream): boolean {
   const d = stream.dict;
-  if (d.lookup(N.Subtype) !== N.Image) return false;
+  if (!isImageStream(stream)) return false;
   if (d.has(N.ImageMask) || d.has(N.Decode)) return false;
 
-  const filter = d.lookup(N.Filter);
-  const isDct =
-    filter === N.DCTDecode ||
-    (filter instanceof PDFArray && filter.size() === 1 && filter.lookup(0) === N.DCTDecode);
-  if (!isDct) return false;
+  const filters = imageFilters(d);
+  if (filters.length !== 1 || filters[0] !== N.DCTDecode) return false;
 
-  return !isCmyk(d);
-}
-
-function isCmyk(d: PDFDict): boolean {
-  const cs = d.lookup(N.ColorSpace);
-  if (cs === N.DeviceCMYK) return true;
-  if (cs instanceof PDFArray && cs.lookup(0) === N.ICCBased) {
-    const icc = cs.lookup(1);
-    const n = icc && 'dict' in icc ? (icc as PDFRawStream).dict.lookup(N.N) : undefined;
-    return n instanceof PDFNumber && n.asNumber() === 4;
-  }
-  return false;
+  return !isCmykImage(d);
 }
 
 export async function compressPdf(
