@@ -13,6 +13,8 @@ import {
   mergePdfs,
   organizePages,
   PdfError,
+  pdfBaseName,
+  pdfOutputName,
   PdfPasswordError,
   PDFDocument,
   pdfLockStateOfBytes,
@@ -236,6 +238,15 @@ await check('lock state: plain, owner-password only, damaged', async () => {
     (e) => e instanceof PdfError && !(e instanceof PdfPasswordError),
     'damaged',
   );
+});
+
+await check('output names', () => {
+  eq(pdfBaseName('report.pdf'), 'report', 'strips .pdf');
+  eq(pdfBaseName('my.scan.final.PDF'), 'my.scan.final', 'only the last extension');
+  eq(pdfBaseName('.pdf'), '.pdf', 'dotfile kept');
+  eq(pdfBaseName('  '), 'document', 'empty fallback');
+  eq(pdfOutputName('report.pdf', 'rotated'), 'report-rotated.pdf', 'suffix');
+  eq(pdfOutputName('report.pdf', 'pages', 'zip'), 'report-pages.zip', 'extension');
 });
 
 console.log(`\n${passed} checks passed`);

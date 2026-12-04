@@ -1,17 +1,8 @@
 import { PdfError } from './core/errors';
 import { PDFDocument } from './core/pdfLib';
+import { assertKeepsPages } from './order';
 
-/** True when `order` differs from the untouched 0..pageCount-1 sequence. */
-export function isReordered(order: readonly number[], pageCount: number): boolean {
-  return order.length !== pageCount || order.some((src, i) => src !== i);
-}
-
-/** Throws if `order` would produce an empty PDF. */
-export function assertKeepsPages(order: readonly number[]): void {
-  if (order.length === 0) {
-    throw new PdfError('Keep at least one page.');
-  }
-}
+export { assertKeepsPages, isReordered } from './order';
 
 /**
  * Builds a new PDF whose pages are the source pages listed in `order` (0-based).

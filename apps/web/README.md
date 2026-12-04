@@ -107,6 +107,17 @@ One worker per job; `controller.abort()` terminates it immediately (rejects with
 
 For big files, read with `Blob.slice` in chunks and collect output as Blob parts (see `src/tools/file-encrypt/lib/stream.ts`) instead of one giant array.
 
+`useWorkerJob(createWorker)` (`src/lib/useWorkerJob.ts`) wraps `runWorkerJob` as React state (`idle` / `running` with progress / `done` / `error`, plus `run`, `cancel`, `reset`).
+
+### PDF tools (`src/components/pdf`, `src/lib/pdf.ts`)
+
+The `pdf-*` tools share these pieces. Use them for new PDF tools:
+
+- **Jobs:** each tool's `lib/jobs.ts` runs `@everything/pdf` in its own worker. `src/lib/pdf.ts` has `readPdf` (a picked file + optional password), `savePdfOutput` and `orNeedsPassword`. That last one turns a `PdfPasswordError` into a `{ kind: 'needs-password' }` result, so the page can show `PasswordPrompt` and run the job again with the password.
+- **Keep pdf-lib out of the page:** only import types, `core/constants` values (`LARGE_PDF_BYTES`, `PDF_MIME`), `isReordered` and the `/stamp` options from `@everything/pdf` in page code. Everything else belongs in the worker, which already bundles pdf-lib.
+- **Previews:** `usePdfPreview(file)` opens the file with `pdfjs-dist`, which loads lazily and parses in its own worker (set up with Vite's `?url` import). It asks for a password if needed. `<PageGrid doc count … />` shows the pages as buttons. Each thumbnail is rendered only when it scrolls into view (IntersectionObserver plus a small render queue) and is cached as a JPEG, so 100+ page PDFs stay smooth. pdf.js gets no cMap/font/wasm URLs, so it fetches nothing.
+- **UI:** `PreviewStatus` (loading / password / error), `LargePdfNote` (above `LARGE_PDF_BYTES`), `JobProgress` (progress + Cancel) and `PdfResult` (download buttons, plus "Download all as zip" for several files).
+
 ### Privacy rule
 
 - No uploads: files and text are processed in the page or a worker and handed back with `downloadBlob`/copy.
