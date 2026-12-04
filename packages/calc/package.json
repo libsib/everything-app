@@ -16,6 +16,7 @@
     "test": "bun test/calc.check.ts && bun test/units.check.ts && bun test/currency.check.ts && bun test/text.check.ts"
   },
   "dependencies": {
-    "@everything/shared": "workspace:*"
+    "@everything/shared": "workspace:*",
+    "@noble/hashes": "^2.4.0"
   }
 }

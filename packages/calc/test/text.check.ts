@@ -8,19 +8,24 @@ import {
   base64Encode,
   convertCase,
   countWords,
+  createDigest,
+  digestHex,
   formatSpan,
   generatePassphrase,
   generatePassword,
   graphemes,
+  HASH_ALGORITHMS,
   makeRandomInt,
   MAX_LENGTH,
   MIN_LENGTH,
   MIN_WORDS,
   passwordEntropy,
+  sameDigest,
   type PasswordOptions,
   type RandomFill,
   strength,
   textStats,
+  toHex,
   WORDS,
 } from '../src/text';
 
@@ -137,5 +142,27 @@ check(
   'entropy and strength',
   strength(passwordEntropy(opts)) === 'Very strong' && strength(10) === 'Weak',
 );
+
+// Hashes (known-answer vectors for "abc" and the empty string)
+const abc = new TextEncoder().encode('abc');
+const ABC: Record<string, string> = {
+  MD5: '900150983cd24fb0d6963f7d28e17f72',
+  'SHA-1': 'a9993e364706816aba3e25717850c26c9cd0d89d',
+  'SHA-256': 'ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad',
+  'SHA-512':
+    'ddaf35a193617abacc417349ae20413112e6fa4e89a97ea20a9eeee64b55d39a2192992a274fc1a836ba3c23a3feebbd454d4423643ce80e2a9ac94fa54ca49f',
+};
+for (const algo of HASH_ALGORITHMS) {
+  check(`digestHex ${algo}`, digestHex(algo, abc) === ABC[algo]);
+  const d = createDigest(algo);
+  d.update(abc.subarray(0, 1));
+  d.update(new Uint8Array(0));
+  d.update(abc.subarray(1));
+  check(`createDigest ${algo} in chunks`, d.hex() === ABC[algo]);
+}
+check('MD5 of empty', digestHex('MD5', new Uint8Array(0)) === 'd41d8cd98f00b204e9800998ecf8427e');
+check('toHex', toHex(new Uint8Array([0, 15, 255])) === '000fff');
+check('sameDigest ignores case and spaces', sameDigest('AB cd\n', 'abcd'));
+check('sameDigest mismatch', !sameDigest('abcd', 'abce'));
 
 console.log(`text: ${passed} checks passed`);

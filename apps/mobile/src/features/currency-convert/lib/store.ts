@@ -1,15 +1,7 @@
 import { File, Paths } from 'expo-file-system';
 
-import { parseRates, type Rates } from '@everything/calc/currency';
+import { parseRates, RATES_SOURCES, type Rates } from '@everything/calc/currency';
 
-/**
- * Frankfurter serves the ECB reference rates with no key. v2 is current; v1 is
- * deprecated but kept as a fallback. Nothing about the user is sent.
- */
-const SOURCES = [
-  'https://api.frankfurter.dev/v2/rates?base=EUR&providers=ECB',
-  'https://api.frankfurter.dev/v1/latest?base=EUR',
-];
 const TIMEOUT_MS = 10_000;
 
 function cacheFile(): File {
@@ -52,7 +44,7 @@ async function fetchFrom(url: string): Promise<Rates> {
 /** Fetches the latest rates (trying each source in turn) and caches them. */
 export async function fetchLatestRates(): Promise<Rates> {
   let lastError: unknown;
-  for (const url of SOURCES) {
+  for (const url of RATES_SOURCES) {
     try {
       const rates = await fetchFrom(url);
       await saveRates(rates);
