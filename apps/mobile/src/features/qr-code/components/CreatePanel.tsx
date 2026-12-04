@@ -14,15 +14,17 @@ import {
   useTheme,
 } from '@/core/ui';
 
-import { exportQrPng, type QrViewRef } from '../lib/engine';
 import {
   buildContact,
+  buildQrMatrix,
   buildWifi,
   normalizeLink,
   type ContactFormat,
+  type QrMatrix,
   type WifiSecurity,
-} from '../lib/payload';
-import { buildQrMatrix, type QrMatrix } from '../lib/qr';
+} from '@everything/qr';
+
+import { exportQrPng, type QrViewRef } from '../lib/engine';
 import { QrPreview } from './QrPreview';
 
 type Kind = 'text' | 'link' | 'wifi' | 'contact';

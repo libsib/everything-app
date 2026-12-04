@@ -5,6 +5,7 @@ import type { View } from 'react-native';
 import { captureRef } from 'react-native-view-shot';
 
 import { copyToOutput, deleteFile, toFileUri, type OutputFile } from '@/core/media';
+import type { ScanHit } from '@everything/qr';
 
 export const BARCODE_TYPES: BarcodeType[] = [
   'qr',
@@ -19,7 +20,7 @@ export const BARCODE_TYPES: BarcodeType[] = [
   'datamatrix',
 ];
 
-export type ScanHit = { type: string; data: string };
+export type { ScanHit } from '@everything/qr';
 
 export type QrViewRef = ComponentRef<typeof View>;
 
