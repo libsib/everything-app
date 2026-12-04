@@ -42,6 +42,12 @@ Legend: ✅ shipped · 🔀 PR open · 🛠 next up · 💡 idea
 | ✅     | **Photo info & privacy**          | Image     | See a photo's hidden details (camera, date, location) and remove them before sharing.             |
 | ✅     | **Currency converter**            | Utilities | 30+ currencies from European Central Bank daily rates; last rates cached for offline use.         |
 
+## v0.10.0 — encryption (shipped)
+
+| Status | Tool                                                                                                                                     | Category  | What                                                                                                                                                     |
+| ------ | ---------------------------------------------------------------------------------------------------------------------------------------- | --------- | -------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| ✅     | **Encrypt / decrypt** ([#32](https://github.com/libsib/everything-app/pull/32), [#33](https://github.com/libsib/everything-app/pull/33)) | Utilities | Any file or text, password (scrypt) or downloadable key file; AES-256-GCM / ChaCha20 / XChaCha20; chunked, tamper-proof format; native speed on Android. |
+
 ## v0.9.0 — tools shipped, platform work pending
 
 Theme: make the 33 tools feel like one app — jobs that survive leaving the app, a history of

@@ -8,7 +8,7 @@ A minimal, privacy-first mobile toolbox: video, PDF, image, and audio tools that
 
 Built with Expo (SDK 58) + React Native 0.88 + TypeScript, Expo Router, bun.
 
-Current version: **0.9.0** · **[Download Android APK (Releases)](https://github.com/libsib/everything-app/releases/latest)**
+Current version: **0.10.0** · **[Download Android APK (Releases)](https://github.com/libsib/everything-app/releases/latest)**
 
 ---
 
@@ -34,6 +34,7 @@ Current version: **0.9.0** · **[Download Android APK (Releases)](https://github
 | Utility | **Currency converter**       | 30 currencies from European Central Bank daily rates, cached for offline use. The only network call: fetching the rate table.                                                                            | Frankfurter API (ECB)                                                           |
 | Utility | **Unit converter**           | 12 categories incl. data size and cooking units — offline.                                                                                                                                               | pure TS                                                                         |
 | Utility | **Text tools**               | Word/char counter, case converter, Base64/URL encode, SHA/MD5 of text or files, password & passphrase generator.                                                                                         | `expo-crypto`                                                                   |
+| Utility | **Encrypt / decrypt**        | Lock any file or text with a password or a reusable key file. Pick AES-256-GCM, ChaCha20-Poly1305 or XChaCha20-Poly1305; decrypt restores the original file name. Tamper-proof, fully on-device.         | `@noble/ciphers` + local Expo module (native scrypt & AEAD on Android)          |
 | Any     | **Compress anything**        | Pick any file (or a gallery photo/video) → opens the matching compressor with the file loaded.                                                                                                           | Routes to the tools below                                                       |
 | Any     | **Compress to size**         | Shrink a video, PDF or image to fit under a target MB/KB — picks the settings for you.                                                                                                                   | Wraps the compress tools                                                        |
 | Video   | **Compress video**           | Pick a video → Small 480p / Balanced 720p / High 1080p → progress + cancel → save to gallery / share. Shows size estimate and % saved; strips GPS metadata.                                              | `react-native-compressor` (hardware encoders)                                   |
