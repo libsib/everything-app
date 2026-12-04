@@ -6,9 +6,8 @@ import { hkdf } from '@noble/hashes/hkdf.js';
 import { scryptAsync } from '@noble/hashes/scrypt.js';
 import { sha256 } from '@noble/hashes/sha2.js';
 
-import { utf8Encode } from '@/core/utils/utf8';
+import { fromBase64, toBase64, utf8Encode } from '@everything/shared';
 
-import { fromBase64, toBase64 } from './bytes';
 import { EncryptError } from './errors';
 import { cipherInfo, isCipherId, KEY_LENGTH, type CipherId, type Header } from './format';
 

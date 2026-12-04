@@ -53,7 +53,7 @@ src/
   core/                   # shared, feature-agnostic building blocks
     ui/                   # Button, Card, Screen, Text, ProgressBar, theme
     media/                # pick / save / share / file helpers
-    utils/                # formatting etc.
+    utils/                # React-side helpers (useTask); pure helpers are in packages/shared
     types/tool.ts         # ToolManifest
   features/
     registry.ts           # the ONLY file that imports every feature (manifests)

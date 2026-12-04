@@ -23,7 +23,7 @@ import {
   Text,
   useTheme,
 } from '@/core/ui';
-import { formatBytes, formatTimestamp } from '@/core/utils/format';
+import { formatBytes, formatTimestamp } from '@everything/shared';
 
 import { GIF_SUPPORTED, makeGif } from '../lib/engine';
 import {

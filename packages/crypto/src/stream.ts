@@ -6,7 +6,7 @@
 import { gcm } from '@noble/ciphers/aes.js';
 import { chacha20poly1305, xchacha20poly1305 } from '@noble/ciphers/chacha.js';
 
-import { concatBytes, wipe } from './bytes';
+import { concatBytes, wipe } from '@everything/shared';
 import { DAMAGED, EncryptError, WRONG_SECRET } from './errors';
 import {
   chunkNonce,

@@ -5,33 +5,33 @@
 import { File, FileMode, type FileHandle } from 'expo-file-system';
 
 import { deleteFile, reserveOutputPath, writeOutput, type OutputFile } from '@/core/media';
-import { utf8Decode, utf8Encode } from '@/core/utils/utf8';
 
-import { wipe } from './bytes';
-import { CancelledError, EncryptError } from './errors';
-import {
-  cipherChunkCount,
-  hasMagic,
-  MAX_HEADER_LENGTH,
-  parseHeader,
-  plainChunkCount,
-  safeFileName,
-  TAG_LENGTH,
-  type CipherId,
-  type ParsedHeader,
-} from './format';
 import {
   buildKeyFile,
+  CancelledError,
+  cipherChunkCount,
+  type CipherId,
   deriveFileKey,
+  EncryptError,
+  hasMagic,
   KEY_FILE_EXTENSION,
-  MAX_KEY_FILE_BYTES,
-  parseKeyFile,
   type KeyFile,
+  MAX_HEADER_LENGTH,
+  MAX_KEY_FILE_BYTES,
+  type ParsedHeader,
+  parseHeader,
+  parseKeyFile,
+  plainChunkCount,
+  prepareEncrypt,
+  safeFileName,
   type Secret,
-} from './keys';
+  startDecrypt,
+  startEncrypt,
+  TAG_LENGTH,
+} from '@everything/crypto';
+import { utf8Decode, utf8Encode, wipe } from '@everything/shared';
 import { nativeScrypt, nativeSupports, streamFileNative } from './native';
 import { randomBytes } from './random';
-import { prepareEncrypt, startDecrypt, startEncrypt } from './stream';
 
 export type Progress = { phase: 'kdf' | 'chunks'; fraction: number };
 

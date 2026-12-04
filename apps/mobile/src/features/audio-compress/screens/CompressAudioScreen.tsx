@@ -4,7 +4,7 @@ import { ActivityIndicator, View } from 'react-native';
 
 import { parseSharedFiles, pickAudioFile, toPickedFiles, type PickedFile } from '@/core/media';
 import { Button, Card, OutputCard, Screen, Segmented, spacing, Text, useTheme } from '@/core/ui';
-import { formatBytes, percentSaved } from '@/core/utils/format';
+import { formatBytes, percentSaved } from '@everything/shared';
 import { useTask } from '@/core/utils/useTask';
 
 import { compressAudio, type AudioCompressResult } from '../lib/engine';

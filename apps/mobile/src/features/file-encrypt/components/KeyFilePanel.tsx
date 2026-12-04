@@ -4,7 +4,7 @@ import { StyleSheet, View } from 'react-native';
 import { pickAnyFile, type OutputFile } from '@/core/media';
 import { Button, Card, Icon, OutputCard, spacing, Text, useTheme } from '@/core/ui';
 
-import { cipherInfo, KEY_LENGTH, type CipherId } from '../lib/format';
+import { type CipherId, cipherInfo, KEY_LENGTH } from '@everything/crypto';
 import { readKeyFile, writeKeyFile } from '../lib/fileio';
 import { randomBytes } from '../lib/random';
 

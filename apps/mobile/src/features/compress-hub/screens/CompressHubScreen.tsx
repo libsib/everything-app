@@ -9,7 +9,7 @@ import {
   type SharedFileItem,
 } from '@/core/media';
 import { Button, Card, Icon, type IconName, Screen, spacing, Text, useTheme } from '@/core/ui';
-import { formatBytes } from '@/core/utils/format';
+import { formatBytes } from '@everything/shared';
 
 import { COMPRESS_ROUTE, detectKind, KIND_LABEL, type CompressKind } from '../lib/route';
 import { manifest } from '../manifest';

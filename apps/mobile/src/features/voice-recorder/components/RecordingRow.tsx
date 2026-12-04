@@ -12,7 +12,7 @@ import {
   TextField,
   useTheme,
 } from '@/core/ui';
-import { formatBytes, formatDuration } from '@/core/utils/format';
+import { formatBytes, formatDuration } from '@everything/shared';
 
 import type { Recording } from '../lib/catalog';
 import { stripExtension } from '../lib/naming';

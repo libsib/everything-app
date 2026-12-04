@@ -1,0 +1,15 @@
+{
+  "name": "@everything/shared",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Pure TypeScript helpers shared by the mobile app and website: bytes, base64, UTF-8, formatting.",
+  "main": "src/index.ts",
+  "types": "src/index.ts",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit -p .",
+    "test": "bun test/shared.check.ts"
+  }
+}

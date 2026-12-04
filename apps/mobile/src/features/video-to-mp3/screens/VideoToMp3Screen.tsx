@@ -22,7 +22,7 @@ import {
   Text,
   useTheme,
 } from '@/core/ui';
-import { formatBytes, formatDuration } from '@/core/utils/format';
+import { formatBytes, formatDuration } from '@everything/shared';
 
 import {
   convertVideoToMp3,

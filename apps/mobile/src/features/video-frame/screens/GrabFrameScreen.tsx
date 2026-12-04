@@ -16,7 +16,7 @@ import {
   Text,
   useTheme,
 } from '@/core/ui';
-import { formatBytes, formatDuration, formatTimestamp } from '@/core/utils/format';
+import { formatBytes, formatDuration, formatTimestamp } from '@everything/shared';
 
 import { SeekBar } from '../components/SeekBar';
 import { useFramePlayer } from '../hooks/useFramePlayer';

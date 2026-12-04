@@ -1,7 +1,7 @@
 import { Pressable, StyleSheet, View } from 'react-native';
 
 import { Icon, radius, spacing, Text, useTheme } from '@/core/ui';
-import { formatTimestamp } from '@/core/utils/format';
+import { formatTimestamp } from '@everything/shared';
 
 const NUDGES = [
   { label: '−1s', ms: -1000 },

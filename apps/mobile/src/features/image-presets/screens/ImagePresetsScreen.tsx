@@ -24,7 +24,7 @@ import {
   TextField,
   useTheme,
 } from '@/core/ui';
-import { formatBytes, percentSaved } from '@/core/utils/format';
+import { formatBytes, percentSaved } from '@everything/shared';
 import { useTask } from '@/core/utils/useTask';
 
 import {

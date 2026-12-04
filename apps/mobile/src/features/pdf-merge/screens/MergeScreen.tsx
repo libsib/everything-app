@@ -19,7 +19,7 @@ import {
   Text,
   useTheme,
 } from '@/core/ui';
-import { formatBytes } from '@/core/utils/format';
+import { formatBytes } from '@everything/shared';
 import { useTask } from '@/core/utils/useTask';
 
 import { mergePdfs } from '../lib/merge';

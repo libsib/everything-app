@@ -16,7 +16,7 @@ import {
   Text,
   useTheme,
 } from '@/core/ui';
-import { formatDuration } from '@/core/utils/format';
+import { formatDuration } from '@everything/shared';
 
 import { isValidHttpUrl, useVideoDownload } from '../hooks/useVideoDownload';
 import { isDownloaderSupported } from '../lib/engine';

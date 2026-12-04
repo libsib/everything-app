@@ -16,7 +16,7 @@ import {
   Text,
   useTheme,
 } from '@/core/ui';
-import { formatBytes, formatDuration } from '@/core/utils/format';
+import { formatBytes, formatDuration } from '@everything/shared';
 
 import { TimelineTrimmer } from '../components/TimelineTrimmer';
 import { useClipPlayer } from '../hooks/useClipPlayer';
