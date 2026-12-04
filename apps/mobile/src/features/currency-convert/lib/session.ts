@@ -1,4 +1,4 @@
-import { DEFAULT_FROM, DEFAULT_TO } from './currencies';
+import { DEFAULT_FROM, DEFAULT_TO } from '@everything/calc/currency';
 
 /** In-memory picks for this app session (not persisted). */
 export type Pair = { from: string; to: string };

@@ -1,6 +1,5 @@
 /**
- * Self-checks for the pure calculator lib (the repo has no test runner).
- * Run: bun src/features/calculators/lib/__tests__/calc.check.ts
+ * Self-checks for the @everything/calc calculators. Run: bun run --cwd packages/calc test
  * Exits non-zero on the first failure.
  */
 import {
@@ -11,12 +10,12 @@ import {
   parseDateFields,
   toDayNumber,
   weekday,
-} from '../age';
-import { calculateEmi, monthlyEmi } from '../emi';
-import { calculateGst } from '../gst';
-import { formatINR, formatNumber, groupIndian, parseError, parseNumber } from '../number';
-import { calculatePercent, percentChange, whatPercent } from '../percent';
-import { calculateSplit } from '../split';
+} from '../src/age';
+import { calculateEmi, monthlyEmi } from '../src/emi';
+import { calculateGst } from '../src/gst';
+import { formatINR, formatNumber, groupIndian, parseError, parseNumber } from '../src/number';
+import { calculatePercent, percentChange, whatPercent } from '../src/percent';
+import { calculateSplit } from '../src/split';
 
 let passed = 0;
 function check(name: string, fn: () => void) {

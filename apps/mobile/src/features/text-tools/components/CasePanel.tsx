@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react';
 
-import { convertCase, type CaseStyle } from '../lib/caseConvert';
+import { convertCase, type CaseStyle } from '@everything/calc/text';
+
 import { Chips } from './Chips';
 import { ResultBox } from './ResultBox';
 

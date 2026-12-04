@@ -1,9 +1,17 @@
 import { useState } from 'react';
 
 import { Card, Segmented, Text } from '@/core/ui';
+import {
+  calculateGst,
+  formatINR,
+  formatNumber,
+  GST_RATES,
+  MAX_GST_RATE,
+  parseError,
+  parseNumber,
+  type GstMode,
+} from '@everything/calc';
 
-import { calculateGst, GST_RATES, MAX_GST_RATE, type GstMode } from '../lib/gst';
-import { formatINR, formatNumber, parseError, parseNumber } from '../lib/number';
 import { Chips } from './Chips';
 import { NumberField } from './NumberField';
 import { ResultCard } from './ResultCard';

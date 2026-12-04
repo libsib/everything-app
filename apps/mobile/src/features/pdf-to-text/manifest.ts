@@ -1,11 +1,5 @@
+import { getTool } from '@everything/catalog';
+
 import type { ToolManifest } from '@/core/types/tool';
 
-export const manifest: ToolManifest = {
-  id: 'pdf-to-text',
-  title: 'PDF to text',
-  description: 'Copy or export text from PDFs or scans',
-  category: 'pdf',
-  icon: 'file-document-edit-outline',
-  keywords: ['text', 'extract', 'copy', 'txt', 'ocr', 'read', 'searchable', 'scan'],
-  href: '/tools/pdf-to-text',
-};
+export const manifest: ToolManifest = { ...getTool('pdf-to-text'), href: '/tools/pdf-to-text' };

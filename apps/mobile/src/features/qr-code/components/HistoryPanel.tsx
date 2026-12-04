@@ -14,15 +14,10 @@ import {
   useTheme,
 } from '@/core/ui';
 
+import { barcodeLabel, filterHistory, parseScan, type HistoryEntry } from '@everything/qr';
+
 import { openScanAction, shareScanData } from '../lib/actions';
-import {
-  clearHistory,
-  deleteHistoryEntry,
-  filterHistory,
-  loadHistory,
-  type HistoryEntry,
-} from '../lib/history';
-import { barcodeLabel, parseScan } from '../lib/parse';
+import { clearHistory, deleteHistoryEntry, loadHistory } from '../lib/history';
 
 function formatScannedAt(ts: number): string {
   return new Date(ts).toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' });

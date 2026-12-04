@@ -1,6 +1,7 @@
 /**
  * The one place that knows about every feature.
- * Adding a feature = create src/features/<name>/ + a route file + one line here.
+ * Adding a feature = a catalog entry in packages/catalog + src/features/<name>/ + a route
+ * file + one line here (keep the catalog's order).
  */
 import type { ToolManifest } from '@/core/types/tool';
 

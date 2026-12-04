@@ -1,22 +1,5 @@
+import { getTool } from '@everything/catalog';
+
 import type { ToolManifest } from '@/core/types/tool';
 
-export const manifest: ToolManifest = {
-  id: 'qr-code',
-  title: 'QR code',
-  description: 'Scan QR codes and barcodes, or create your own',
-  category: 'general',
-  icon: 'qrcode-scan',
-  keywords: [
-    'qr',
-    'barcode',
-    'scan',
-    'scanner',
-    'wifi',
-    'generate',
-    'create',
-    'history',
-    'saved',
-    'past',
-  ],
-  href: '/tools/qr-code',
-};
+export const manifest: ToolManifest = { ...getTool('qr-code'), href: '/tools/qr-code' };
