@@ -6,7 +6,11 @@ function setCurrentTime(player: VideoPlayer, sec: number) {
   player.currentTime = sec;
 }
 
-/** Muted preview player that reports its position and duration in ms. */
+/**
+ * Muted preview player that reports its position and duration in ms.
+ * `size` is the track's coded size: on Android it ignores rotation metadata, so a portrait
+ * phone video can report 1920×1080. Don't use it for output math.
+ */
 export function usePreviewPlayer(sourceUri: string | null) {
   const [currentTimeMs, setCurrentTimeMs] = useState(0);
   const [durationMs, setDurationMs] = useState(0);
