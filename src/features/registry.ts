@@ -5,8 +5,10 @@
 import type { ToolManifest } from '@/core/types/tool';
 
 import { manifest as audioCompress } from './audio-compress';
+import { manifest as audioConvert } from './audio-convert';
 import { manifest as audioCut } from './audio-cut';
 import { manifest as audioExtract } from './audio-extract';
+import { manifest as calculators } from './calculators';
 import { manifest as compressHub } from './compress-hub';
 import { manifest as compressTarget } from './compress-target';
 import { manifest as currencyConvert } from './currency-convert';
@@ -36,6 +38,7 @@ import { manifest as textToPdf } from './text-to-pdf';
 import { manifest as unitConvert } from './unit-convert';
 import { manifest as textTools } from './text-tools';
 import { manifest as videoCompress } from './video-compress';
+import { manifest as videoCrop } from './video-crop';
 import { manifest as videoDownload } from './video-download';
 import { manifest as videoFrame } from './video-frame';
 import { manifest as videoGif } from './video-gif';
@@ -52,6 +55,7 @@ export const TOOLS: readonly ToolManifest[] = [
   qrCode,
   unitConvert,
   currencyConvert,
+  calculators,
   zipTools,
   fileEncrypt,
   textTools,
@@ -59,6 +63,7 @@ export const TOOLS: readonly ToolManifest[] = [
   videoTrim,
   videoMerge,
   videoSpeed,
+  videoCrop,
   videoFrame,
   videoGif,
   videoDownload,
@@ -88,4 +93,5 @@ export const TOOLS: readonly ToolManifest[] = [
   videoToMp3,
   audioCompress,
   audioCut,
+  audioConvert,
 ];

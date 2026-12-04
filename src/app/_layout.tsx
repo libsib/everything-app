@@ -19,6 +19,7 @@ const TOOL_IDS_BY_KIND: Record<ShareKind, readonly string[]> = {
     'video-trim',
     'video-merge',
     'video-speed',
+    'video-crop',
     'video-frame',
     'video-gif',
     'audio-extract',
@@ -52,7 +53,7 @@ const TOOL_IDS_BY_KIND: Record<ShareKind, readonly string[]> = {
     'image-collage',
     'file-encrypt',
   ],
-  audio: ['audio-compress', 'audio-cut', 'file-encrypt'],
+  audio: ['audio-compress', 'audio-cut', 'audio-convert', 'file-encrypt'],
   zip: ['zip-tools', 'file-encrypt'],
   // Anything else (e.g. an encrypted .enc file) can still be encrypted or decrypted.
   file: ['file-encrypt'],
