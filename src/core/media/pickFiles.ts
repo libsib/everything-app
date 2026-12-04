@@ -44,6 +44,17 @@ export async function pickAudioFile(): Promise<PickedFile | null> {
   return { id: nextId(), uri: a.uri, name: a.name, size: a.size ?? 0 };
 }
 
+/** Pick one or more audio files from the system file browser. Returns [] if canceled. */
+export async function pickAudioFiles(): Promise<PickedFile[]> {
+  const result = await DocumentPicker.getDocumentAsync({
+    type: 'audio/*',
+    multiple: true,
+    copyToCacheDirectory: true,
+  });
+  if (result.canceled) return [];
+  return result.assets.map((a) => ({ id: nextId(), uri: a.uri, name: a.name, size: a.size ?? 0 }));
+}
+
 /** Pick images from the gallery, in the order the user selected them. */
 export async function pickImages(): Promise<PickedImage[]> {
   const result = await ImagePicker.launchImageLibraryAsync({
