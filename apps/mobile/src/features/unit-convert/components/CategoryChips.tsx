@@ -1,8 +1,7 @@
 import { Pressable, ScrollView, StyleSheet } from 'react-native';
 
 import { Icon, type IconName, radius, spacing, Text, useTheme } from '@/core/ui';
-
-import { CATEGORIES, type UnitCategoryId } from '../lib/units';
+import { CATEGORIES, type UnitCategoryId } from '@everything/calc/units';
 
 const ICONS: Record<UnitCategoryId, IconName> = {
   length: 'ruler',

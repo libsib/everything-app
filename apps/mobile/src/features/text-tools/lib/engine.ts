@@ -6,8 +6,9 @@ import {
 } from 'expo-crypto';
 import { File } from 'expo-file-system';
 
+import type { RandomFill } from '@everything/calc/text';
+
 import type { HashAlgorithm } from './digest';
-import type { RandomFill } from './password';
 
 const CRYPTO_ALGO: Record<HashAlgorithm, CryptoDigestAlgorithm> = {
   MD5: CryptoDigestAlgorithm.MD5,

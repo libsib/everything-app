@@ -1,8 +1,7 @@
 import { Pressable, StyleSheet, View } from 'react-native';
 
 import { Icon, radius, spacing, Text, useTheme } from '@/core/ui';
-
-import type { Unit } from '../lib/units';
+import type { Unit } from '@everything/calc/units';
 
 type Props = { label: string; unit: Unit; onPress: () => void };
 

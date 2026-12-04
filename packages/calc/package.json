@@ -1,0 +1,21 @@
+{
+  "name": "@everything/calc",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Pure TypeScript calculators, unit and currency maths, and text tools shared by the mobile app and website.",
+  "main": "src/index.ts",
+  "types": "src/index.ts",
+  "exports": {
+    ".": "./src/index.ts",
+    "./units": "./src/units/index.ts",
+    "./currency": "./src/currency/index.ts",
+    "./text": "./src/text/index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit -p .",
+    "test": "bun test/calc.check.ts && bun test/units.check.ts && bun test/currency.check.ts && bun test/text.check.ts"
+  },
+  "dependencies": {
+    "@everything/shared": "workspace:*"
+  }
+}

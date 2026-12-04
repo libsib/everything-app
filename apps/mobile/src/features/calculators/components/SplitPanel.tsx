@@ -2,9 +2,17 @@ import { useState } from 'react';
 import { Pressable, StyleSheet, Switch, View } from 'react-native';
 
 import { Card, spacing, Text, useTheme } from '@/core/ui';
+import {
+  calculateSplit,
+  formatINR,
+  formatNumber,
+  MAX_PEOPLE,
+  MAX_TIP,
+  parseError,
+  parseNumber,
+  TIP_RATES,
+} from '@everything/calc';
 
-import { formatINR, formatNumber, parseError, parseNumber } from '../lib/number';
-import { calculateSplit, MAX_PEOPLE, MAX_TIP, TIP_RATES } from '../lib/split';
 import { Chips } from './Chips';
 import { NumberField } from './NumberField';
 import { ResultCard } from './ResultCard';

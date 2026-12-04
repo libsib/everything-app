@@ -3,8 +3,7 @@ import { Modal, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Icon, radius, spacing, Text, TextField, useTheme } from '@/core/ui';
-
-import type { Unit } from '../lib/units';
+import type { Unit } from '@everything/calc/units';
 
 type Props = {
   title: string;
