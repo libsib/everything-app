@@ -2,8 +2,7 @@ import { useMemo } from 'react';
 import { StyleSheet, View } from 'react-native';
 
 import { Card, spacing, Text } from '@/core/ui';
-
-import { formatSpan, textStats } from '../lib/count';
+import { formatSpan, textStats } from '@everything/calc/text';
 
 export function CountPanel({ text }: { text: string }) {
   const s = useMemo(() => textStats(text), [text]);

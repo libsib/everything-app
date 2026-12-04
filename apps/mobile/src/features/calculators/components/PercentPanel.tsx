@@ -1,9 +1,14 @@
 import { useState } from 'react';
 
 import { Card, Segmented } from '@/core/ui';
+import {
+  calculatePercent,
+  formatNumber,
+  parseError,
+  parseNumber,
+  type PercentMode,
+} from '@everything/calc';
 
-import { formatNumber, parseError, parseNumber } from '../lib/number';
-import { calculatePercent, type PercentMode } from '../lib/percent';
 import { NumberField } from './NumberField';
 import { ResultCard } from './ResultCard';
 

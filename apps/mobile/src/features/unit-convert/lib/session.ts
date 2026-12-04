@@ -1,4 +1,4 @@
-import { CATEGORIES, type UnitCategoryId } from './units';
+import { CATEGORIES, type UnitCategoryId } from '@everything/calc/units';
 
 /** In-memory picks for this app session (not persisted). */
 type Pair = { from: string; to: string };

@@ -4,13 +4,21 @@ import { useRef, useState } from 'react';
 import { Pressable, StyleSheet, TextInput, View } from 'react-native';
 
 import { Card, Icon, radius, Screen, spacing, Text, useTheme } from '@/core/ui';
+import {
+  convert,
+  formatNumber,
+  getCategory,
+  getUnit,
+  parseInput,
+  type ParseResult,
+  type UnitCategory,
+  type UnitCategoryId,
+} from '@everything/calc/units';
 
 import { CategoryChips } from '../components/CategoryChips';
 import { UnitPickerSheet } from '../components/UnitPickerSheet';
 import { UnitSelect } from '../components/UnitSelect';
-import { convert, formatNumber, parseInput, type ParseResult } from '../lib/convert';
 import { getLastCategory, getPair, setLastCategory, setPair } from '../lib/session';
-import { getCategory, getUnit, type UnitCategory, type UnitCategoryId } from '../lib/units';
 import { manifest } from '../manifest';
 
 type PickerTarget = 'from' | 'to';

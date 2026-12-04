@@ -1,8 +1,8 @@
 import { useMemo, useState } from 'react';
 
 import { Card, Text, useTheme } from '@/core/ui';
+import { applyTransform, type TransformId } from '@everything/calc/text';
 
-import { applyTransform, type TransformId } from '../lib/transform';
 import { Chips } from './Chips';
 import { ResultBox } from './ResultBox';
 

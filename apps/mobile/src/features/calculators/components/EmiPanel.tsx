@@ -2,9 +2,17 @@ import { useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 
 import { Card, Icon, Segmented, spacing, Text, useTheme } from '@/core/ui';
+import {
+  calculateEmi,
+  formatINR,
+  formatNumber,
+  MAX_RATE,
+  MAX_TENURE_MONTHS,
+  parseError,
+  parseNumber,
+  type AmortizationYear,
+} from '@everything/calc';
 
-import { calculateEmi, MAX_RATE, MAX_TENURE_MONTHS, type AmortizationYear } from '../lib/emi';
-import { formatINR, formatNumber, parseError, parseNumber } from '../lib/number';
 import { NumberField } from './NumberField';
 import { ResultCard } from './ResultCard';
 

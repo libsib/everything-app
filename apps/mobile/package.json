@@ -18,6 +18,7 @@
   },
   "dependencies": {
     "@cantoo/pdf-lib": "^2.11.1",
+    "@everything/calc": "workspace:*",
     "@everything/catalog": "workspace:*",
     "@everything/crypto": "workspace:*",
     "@everything/qr": "workspace:*",

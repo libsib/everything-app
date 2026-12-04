@@ -3,8 +3,7 @@ import { Modal, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Icon, radius, spacing, Text, TextField, useTheme } from '@/core/ui';
-
-import { currencyFlag, currencyName } from '../lib/currencies';
+import { currencyFlag, currencyName } from '@everything/calc/currency';
 
 type Props = {
   title: string;
