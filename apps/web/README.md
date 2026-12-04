@@ -69,6 +69,8 @@ Import from `../../components/ui`:
 | `FileDrop`                                 | Drag and drop + click to pick. Controlled `files`/`onChange`, `accept` (also checked on drop), `multiple`, `reorderable` (up/down buttons), per-file `describe`. Shows names, sizes and remove buttons. |
 | `FileList`                                 | The same list on its own (`onRemove`, `onMove`).                                                                                                                                                        |
 | `ProgressBar`                              | `value` 0..1 or `null` (indeterminate).                                                                                                                                                                 |
+| `Select`                                   | Labelled native `<select>` for long lists (units, currencies).                                                                                                                                          |
+| `CopyList`                                 | Rows of label + value; clicking a row copies the value.                                                                                                                                                 |
 | `CopyButton`                               | Copies text with `navigator.clipboard`.                                                                                                                                                                 |
 | `downloadBlob(blob, name)`                 | Saves a result via an object URL and `<a download>`, then revokes it.                                                                                                                                   |
 | `formatBytes`, `matchesAccept`, `moveItem` | From `@everything/shared` / `src/lib/files.ts`.                                                                                                                                                         |
@@ -109,4 +111,4 @@ For big files, read with `Blob.slice` in chunks and collect output as Blob parts
 
 - No uploads: files and text are processed in the page or a worker and handed back with `downloadBlob`/copy.
 - No network unless the tool inherently needs it (e.g. currency rates), and then list it on the privacy page.
-- No analytics, no third-party scripts, no storing user data.
+- No analytics, no third-party scripts. Nothing is stored except on the device, in `localStorage` via `src/lib/storage.ts` (saved currency rates, QR scan history), with a way to clear it; list it on the privacy page.

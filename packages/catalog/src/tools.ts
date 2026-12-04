@@ -68,7 +68,7 @@ const TOOL_LIST = [
       'saved',
       'past',
     ],
-    platforms: ['android', 'ios'],
+    platforms: ['android', 'ios', 'web'],
   },
   {
     id: 'unit-convert',
@@ -92,7 +92,7 @@ const TOOL_LIST = [
       'liters',
       'cups',
     ],
-    platforms: ['android', 'ios'],
+    platforms: ['android', 'ios', 'web'],
   },
   {
     id: 'currency-convert',
@@ -111,7 +111,7 @@ const TOOL_LIST = [
       'usd',
       'money',
     ],
-    platforms: ['android', 'ios'],
+    platforms: ['android', 'ios', 'web'],
   },
   {
     id: 'calculators',
@@ -147,7 +147,7 @@ const TOOL_LIST = [
     category: 'general',
     icon: 'folder-zip-outline',
     keywords: ['zip', 'unzip', 'archive', 'extract', 'compress files', 'rar'],
-    platforms: ['android', 'ios'],
+    platforms: ['android', 'ios', 'web'],
   },
   {
     id: 'file-encrypt',
@@ -193,7 +193,7 @@ const TOOL_LIST = [
       'generator',
       'passphrase',
     ],
-    platforms: ['android', 'ios'],
+    platforms: ['android', 'ios', 'web'],
   },
   {
     id: 'video-compress',

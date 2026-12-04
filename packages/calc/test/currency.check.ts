@@ -14,6 +14,7 @@ import {
   formatRatesDate,
   parseAmount,
   parseRates,
+  RATES_SOURCES,
 } from '../src/currency';
 
 let passed = 0;
@@ -102,6 +103,14 @@ check('currencyName', currencyName('INR') === 'Indian Rupee' && currencyName('ZZ
 check(
   'currencyFlag',
   currencyFlag('USD') === '🇺🇸' && currencyFlag('EUR') === '🇪🇺' && currencyFlag('XAU') === '',
+);
+
+check(
+  'RATES_SOURCES are HTTPS Frankfurter URLs with base EUR',
+  RATES_SOURCES.length >= 1 &&
+    RATES_SOURCES.every(
+      (u) => u.startsWith('https://api.frankfurter.dev/') && u.includes('base=EUR'),
+    ),
 );
 
 console.log(`currency: ${passed} checks passed`);
