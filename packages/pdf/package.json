@@ -12,7 +12,11 @@
     "./text-to-pdf": "./src/text-to-pdf/index.ts",
     "./images-to-pdf": "./src/images-to-pdf.ts",
     "./images": "./src/images/index.ts",
-    "./text": "./src/text/index.ts"
+    "./text": "./src/text/index.ts",
+    "./compress/presets": "./src/compress/presets.ts",
+    "./images/naming": "./src/images/naming.ts",
+    "./sign/placement": "./src/sign/placement.ts",
+    "./sign/signature": "./src/sign/signature.ts"
   },
   "scripts": {
     "typecheck": "tsc --noEmit -p .",

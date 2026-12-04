@@ -21,6 +21,12 @@ import {
   findPageImages,
   type ExtractedImage,
 } from '../src/images/extract';
+import {
+  extractedImageName,
+  FORMAT_INFO,
+  isSmallImage,
+  SMALL_IMAGE_PX,
+} from '../src/images/naming';
 import { expandPalette, unpackSamples, unpredict } from '../src/images/pixels';
 import { crc32, encodePng } from '../src/images/png';
 
@@ -444,6 +450,20 @@ async function main() {
     assert(j && p, `exported ${out.length}`);
     sameBytes(j.bytes, jpeg, 'decrypted jpeg');
     sameBytes(decodePng(p.bytes).pixels, pngPixels, 'decrypted png');
+  });
+
+  await check('naming: file names, small images, format info', () => {
+    assert(
+      extractedImageName('report', { pages: [3, 5], format: 'jpeg' }, 2) === 'report-p3-2.jpg',
+      'jpeg name',
+    );
+    assert(
+      extractedImageName('a', { pages: [], format: 'jp2' }, 1) === 'a-p1-1.jp2',
+      'no pages falls back to p1',
+    );
+    assert(FORMAT_INFO.png.mime === 'image/png', 'png mime');
+    assert(isSmallImage({ width: SMALL_IMAGE_PX - 1, height: 500 }), 'thin is small');
+    assert(!isSmallImage({ width: SMALL_IMAGE_PX, height: SMALL_IMAGE_PX }), 'edge not small');
   });
 
   console.log(`\n${passed} checks passed`);

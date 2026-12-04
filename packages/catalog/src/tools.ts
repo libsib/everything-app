@@ -332,7 +332,7 @@ const TOOL_LIST = [
     category: 'pdf',
     icon: 'image-multiple-outline',
     keywords: ['extract', 'photos', 'pictures', 'jpg', 'png', 'embedded', 'original', 'rip'],
-    platforms: ['android', 'ios'],
+    platforms: ['android', 'ios', 'web'],
   },
   {
     id: 'pdf-to-text',
@@ -342,7 +342,7 @@ const TOOL_LIST = [
     icon: 'file-document-edit-outline',
     keywords: ['text', 'extract', 'copy', 'txt', 'ocr', 'read', 'searchable', 'scan'],
     // Text-layer extraction is pure JS; only OCR of scanned pages is Android-only.
-    platforms: ['android', 'ios'],
+    platforms: ['android', 'ios', 'web'],
   },
   {
     id: 'pdf-rotate',
@@ -387,7 +387,7 @@ const TOOL_LIST = [
     category: 'pdf',
     icon: 'file-image-outline',
     keywords: ['jpg', 'jpeg', 'png', 'heic', 'photo', 'scan', 'a4', 'document'],
-    platforms: ['android', 'ios'],
+    platforms: ['android', 'ios', 'web'],
   },
   {
     id: 'text-to-pdf',
@@ -396,7 +396,7 @@ const TOOL_LIST = [
     category: 'pdf',
     icon: 'file-document-edit-outline',
     keywords: ['txt', 'notes', 'text', 'document', 'write', 'convert', 'type', 'paste', 'letter'],
-    platforms: ['android', 'ios'],
+    platforms: ['android', 'ios', 'web'],
   },
   {
     id: 'pdf-compress',
@@ -405,7 +405,7 @@ const TOOL_LIST = [
     category: 'pdf',
     icon: 'file-download-outline',
     keywords: ['shrink', 'size', 'reduce', 'email', 'scan', 'smaller'],
-    platforms: ['android', 'ios'],
+    platforms: ['android', 'ios', 'web'],
   },
   {
     id: 'pdf-stamp',
@@ -433,7 +433,7 @@ const TOOL_LIST = [
     category: 'pdf',
     icon: 'draw-pen',
     keywords: ['sign', 'signature', 'e-sign', 'esign', 'autograph', 'fill', 'contract'],
-    platforms: ['android', 'ios'],
+    platforms: ['android', 'ios', 'web'],
   },
   {
     id: 'pdf-forms',
@@ -442,7 +442,7 @@ const TOOL_LIST = [
     category: 'pdf',
     icon: 'form-textbox',
     keywords: ['form', 'acroform', 'fill', 'checkbox', 'dropdown', 'field', 'flatten', 'tax'],
-    platforms: ['android', 'ios'],
+    platforms: ['android', 'ios', 'web'],
   },
   {
     id: 'pdf-protect',

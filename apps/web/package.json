@@ -10,17 +10,19 @@
     "typecheck": "tsc -b",
     "lint": "eslint .",
     "gen:icons": "bun scripts/gen-icons.ts",
-    "test": "bun scripts/gen-icons.ts --check && bun test/registry.check.ts && bun test/file-encrypt.check.ts && bun test/utilities.check.ts"
+    "test": "bun scripts/gen-icons.ts --check && bun test/registry.check.ts && bun test/file-encrypt.check.ts && bun test/pdf-tools.check.ts && bun test/utilities.check.ts"
   },
   "dependencies": {
     "@everything/calc": "workspace:*",
     "@everything/catalog": "workspace:*",
     "@everything/crypto": "workspace:*",
+    "@everything/pdf": "workspace:*",
     "@everything/qr": "workspace:*",
     "@everything/shared": "workspace:*",
     "@everything/zip": "workspace:*",
     "@tanstack/react-router": "^1.170.46",
     "jsqr": "^1.4.0",
+    "pdfjs-dist": "^6.5.438",
     "react": "19.3.0",
     "react-dom": "19.3.0"
   },
