@@ -9,6 +9,7 @@ import {
   pickVideoFile,
   saveImageToGallery,
   type OutputFile,
+  usePreviewPlayer,
 } from '@/core/media';
 import {
   Button,
@@ -24,7 +25,6 @@ import {
 } from '@/core/ui';
 import { formatBytes, formatTimestamp } from '@/core/utils/format';
 
-import { usePreviewPlayer } from '../hooks/usePreviewPlayer';
 import { GIF_SUPPORTED, makeGif } from '../lib/engine';
 import {
   estimateGifBytes,
