@@ -5,8 +5,10 @@
 import type { ToolManifest } from '@/core/types/tool';
 
 import { manifest as audioCompress } from './audio-compress';
+import { manifest as audioConvert } from './audio-convert';
 import { manifest as audioCut } from './audio-cut';
 import { manifest as audioExtract } from './audio-extract';
+import { manifest as calculators } from './calculators';
 import { manifest as compressHub } from './compress-hub';
 import { manifest as compressTarget } from './compress-target';
 import { manifest as currencyConvert } from './currency-convert';
@@ -52,6 +54,7 @@ export const TOOLS: readonly ToolManifest[] = [
   qrCode,
   unitConvert,
   currencyConvert,
+  calculators,
   zipTools,
   fileEncrypt,
   textTools,
@@ -88,4 +91,5 @@ export const TOOLS: readonly ToolManifest[] = [
   videoToMp3,
   audioCompress,
   audioCut,
+  audioConvert,
 ];
