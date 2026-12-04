@@ -1,0 +1,39 @@
+{
+  "name": "@everything/web",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc -b && vite build",
+    "preview": "vite preview",
+    "typecheck": "tsc -b",
+    "lint": "eslint .",
+    "gen:icons": "bun scripts/gen-icons.ts",
+    "test": "bun scripts/gen-icons.ts --check"
+  },
+  "dependencies": {
+    "@everything/catalog": "workspace:*",
+    "@tanstack/react-router": "^1.170.46",
+    "react": "19.3.0",
+    "react-dom": "19.3.0"
+  },
+  "devDependencies": {
+    "@eslint/js": "^9.39.5",
+    "@mdi/js": "^7.4.47",
+    "@tailwindcss/vite": "^4.3.5",
+    "@tanstack/router-plugin": "^1.170.0",
+    "@types/react": "~19.3.0",
+    "@types/react-dom": "~19.3.0",
+    "@vitejs/plugin-react": "^6.3.1",
+    "eslint": "^9",
+    "eslint-plugin-react-hooks": "^7.1.1",
+    "eslint-plugin-react-refresh": "^0.5.8",
+    "globals": "^17.15.0",
+    "prettier": "^3.10.1",
+    "tailwindcss": "^4.3.5",
+    "typescript": "~6.0.3",
+    "typescript-eslint": "^8.74.0",
+    "vite": "^8.4.1"
+  }
+}

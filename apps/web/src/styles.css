@@ -1,0 +1,10 @@
+@import 'tailwindcss';
+
+/* Light and dark follow the OS setting (Tailwind's `dark:` uses prefers-color-scheme). */
+:root {
+  color-scheme: light dark;
+}
+
+body {
+  @apply bg-white text-zinc-900 antialiased dark:bg-zinc-950 dark:text-zinc-100;
+}
