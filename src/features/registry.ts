@@ -5,6 +5,7 @@
 import type { ToolManifest } from '@/core/types/tool';
 
 import { manifest as audioCompress } from './audio-compress';
+import { manifest as audioConvert } from './audio-convert';
 import { manifest as audioCut } from './audio-cut';
 import { manifest as audioExtract } from './audio-extract';
 import { manifest as calculators } from './calculators';
@@ -88,4 +89,5 @@ export const TOOLS: readonly ToolManifest[] = [
   videoToMp3,
   audioCompress,
   audioCut,
+  audioConvert,
 ];
