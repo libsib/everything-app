@@ -64,6 +64,11 @@ function PrivacyPage() {
           for the latest release, so your browser contacts GitHub when you open a page with that
           button.
         </p>
+        <p>
+          Tools marked “Works in browser” run inside this page with your browser’s own engine. The
+          files and text you give them are read on your device and the results are saved straight to
+          it. Nothing is uploaded.
+        </p>
       </Section>
 
       <Section title="Check it yourself">

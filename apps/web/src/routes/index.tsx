@@ -5,6 +5,7 @@ import { CategoryCard } from '../components/CategoryCard';
 import { DownloadButton } from '../components/DownloadButton';
 import { Icon } from '../components/Icon';
 import { ToolCard } from '../components/ToolCard';
+import { worksInBrowser } from '../lib/site';
 
 export const Route = createFileRoute('/')({
   component: Home,
@@ -18,6 +19,8 @@ const HIGHLIGHTS = [
   getTool('image-metadata'),
   getTool('file-encrypt'),
 ];
+
+const BROWSER_TOOLS = tools.filter(worksInBrowser);
 
 const PRIVACY_POINTS = [
   {
@@ -63,6 +66,33 @@ function Home() {
           </Link>
         </div>
       </section>
+
+      {BROWSER_TOOLS.length > 0 ? (
+        <section className="mx-auto max-w-5xl px-4 py-10">
+          <div className="rounded-3xl border border-emerald-200 bg-emerald-50/50 p-6 sm:p-8 dark:border-emerald-500/20 dark:bg-emerald-500/5">
+            <div className="mb-5 flex flex-wrap items-baseline justify-between gap-x-4 gap-y-2">
+              <div>
+                <h2 className="text-2xl font-bold tracking-tight">Try in your browser</h2>
+                <p className="mt-1 text-zinc-600 dark:text-zinc-400">
+                  No install. These run right on this page — files never leave your device.
+                </p>
+              </div>
+              <Link
+                to="/tools"
+                search={{ web: true }}
+                className="text-sm font-medium text-emerald-700 hover:underline dark:text-emerald-400"
+              >
+                All browser tools →
+              </Link>
+            </div>
+            <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+              {BROWSER_TOOLS.map((tool) => (
+                <ToolCard key={tool.id} tool={tool} />
+              ))}
+            </div>
+          </div>
+        </section>
+      ) : null}
 
       <section className="mx-auto max-w-5xl px-4 py-10">
         <h2 className="mb-5 text-2xl font-bold tracking-tight">Categories</h2>
