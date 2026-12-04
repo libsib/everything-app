@@ -11,6 +11,7 @@
  *   '@everything/pdf/images'         embedded image extraction (PNG encoder, pixel decoding)
  *   '@everything/pdf/text'           text-layer parser
  */
+export * from './core/constants';
 export * from './core/errors';
 export * from './core/images';
 export * from './core/load';
@@ -20,6 +21,7 @@ export * from './core/security';
 export * from './compress';
 export * from './forms';
 export * from './merge';
+export * from './names';
 export * from './organize';
 export * from './rotate';
 export * from './split';

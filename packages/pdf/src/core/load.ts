@@ -6,11 +6,6 @@ import { PdfError, PdfPasswordError } from './errors';
 import { EncryptedPDFError, PDFDocument } from './pdfLib';
 import { stripEncryptionLeftovers } from './security';
 
-/** pdf-lib keeps the whole file in JS memory; above this we warn the user. */
-export const LARGE_PDF_BYTES = 150 * 1024 * 1024;
-
-export const PDF_MIME = 'application/pdf';
-
 /** True if pdf-lib failed because the file is encrypted or the password was wrong. */
 export const isPasswordFailure = (e: unknown) =>
   e instanceof EncryptedPDFError || (e instanceof Error && /password/i.test(e.message));

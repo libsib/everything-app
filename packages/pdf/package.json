@@ -5,6 +5,7 @@
   "description": "Platform-independent PDF tools on top of pdf-lib (load/encrypt, page ops, stamp, sign, forms, compress planning, image/text extraction, text/images to PDF). Pure TypeScript (runs in RN, browsers, bun).",
   "main": "src/index.ts",
   "types": "src/index.ts",
+  "sideEffects": false,
   "exports": {
     ".": "./src/index.ts",
     "./stamp": "./src/stamp/index.ts",
