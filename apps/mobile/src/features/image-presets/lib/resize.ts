@@ -9,21 +9,24 @@ import {
   type OutputFile,
   type PickedImage,
 } from '@/core/media';
-
+import {
+  BINARY_SEARCH_STEPS,
+  DIMENSION_JPEG_QUALITY,
+  kbToBytes,
+  longEdgeResize,
+  MAX_EDGE_STEPS,
+  MAX_JPEG_QUALITY,
+  midQuality,
+  MIN_JPEG_QUALITY,
+  nextEdge,
+  QUALITY_EPSILON,
+} from '@everything/media/image/kb-target';
 import {
   centeredCropRect,
   DIMENSION_PRESETS,
   type DimensionPreset,
   type DimensionPresetId,
-} from './presets';
-
-const MIN_JPEG_QUALITY = 0.08;
-const MAX_JPEG_QUALITY = 0.95;
-const DIMENSION_JPEG_QUALITY = 0.92;
-const MIN_EDGE_PX = 48;
-const EDGE_STEP_FACTOR = 0.72;
-const BINARY_SEARCH_STEPS = 7;
-const MAX_EDGE_STEPS = 14;
+} from '@everything/media/image/presets';
 
 export type ResizeOptions =
   { mode: 'dimension'; presetId: DimensionPresetId } | { mode: 'kb'; targetKb: number };
@@ -96,11 +99,7 @@ async function resizeToDimensionPreset(
       targetRef = transformed;
     } else if (preset.maxEdge && Math.max(decoded.width, decoded.height) > preset.maxEdge) {
       transformed = await ImageManipulator.manipulate(decoded)
-        .resize(
-          decoded.width >= decoded.height
-            ? { width: preset.maxEdge, height: null }
-            : { width: null, height: preset.maxEdge },
-        )
+        .resize(longEdgeResize(decoded.width, decoded.height, preset.maxEdge))
         .renderAsync();
       targetRef = transformed;
     }
@@ -128,7 +127,7 @@ async function resizeToTargetKb(
   onImageProgress: (fraction: number) => void,
 ): Promise<ResizedItem> {
   const originalSize = safeOriginalSize(img);
-  const targetBytes = Math.round(targetKb * 1024);
+  const targetBytes = kbToBytes(targetKb);
   const decoded = await ImageManipulator.manipulate(img.uri).renderAsync();
 
   let best: TempCandidate | null = null;
@@ -142,11 +141,7 @@ async function resizeToTargetKb(
       const needsResize = edge < Math.max(decoded.width, decoded.height);
       const working = needsResize
         ? await ImageManipulator.manipulate(decoded)
-            .resize(
-              decoded.width >= decoded.height
-                ? { width: edge, height: null }
-                : { width: null, height: edge },
-            )
+            .resize(longEdgeResize(decoded.width, decoded.height, edge))
             .renderAsync()
         : decoded;
 
@@ -164,10 +159,9 @@ async function resizeToTargetKb(
         const minCand = await saveJpegTemp(working, MIN_JPEG_QUALITY);
         if (minCand.size > targetBytes) {
           smallest = replaceIfSmaller(smallest, minCand);
-          if (edge <= MIN_EDGE_PX) break;
-          const nextEdge = Math.max(MIN_EDGE_PX, Math.floor(edge * EDGE_STEP_FACTOR));
-          if (nextEdge >= edge) break;
-          edge = nextEdge;
+          const next = nextEdge(edge);
+          if (next === null) break;
+          edge = next;
           onImageProgress(Math.min(0.6, (step + 1) * 0.08));
           continue;
         }
@@ -188,8 +182,8 @@ async function resizeToTargetKb(
         let hi = MAX_JPEG_QUALITY;
 
         for (let iter = 0; iter < BINARY_SEARCH_STEPS; iter++) {
-          if (hi - lo < 0.015) break;
-          const mid = Number(((lo + hi) / 2).toFixed(3));
+          if (hi - lo < QUALITY_EPSILON) break;
+          const mid = midQuality(lo, hi);
           const midCand = await saveJpegTemp(working, mid);
           if (midCand.size <= targetBytes) {
             deleteFile(best.uri);

@@ -5,8 +5,6 @@ import { File } from 'expo-file-system';
 import { Platform } from 'react-native';
 
 import { reserveOutputPath, writeZip, type OutputFile } from '@/core/media';
-
-import FFmpeg from '../../../../modules/ffmpeg';
 import {
   buildConvertArgs,
   buildEncoderProbeArgs,
@@ -21,7 +19,9 @@ import {
   toLocalPath,
   type EncodeOptions,
   type OggCodec,
-} from './args';
+} from '@everything/media/ffmpeg/audio-convert';
+
+import FFmpeg from '../../../../modules/ffmpeg';
 
 export const AUDIO_CONVERT_SUPPORTED = Platform.OS === 'android';
 

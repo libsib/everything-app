@@ -1,10 +1,11 @@
 import { Alert, Image, Linking, StyleSheet, View } from 'react-native';
 
 import { Button, Card, Icon, IconButton, radius, spacing, Text, useTheme } from '@/core/ui';
+import { sensitiveFields, type GpsInfo } from '@everything/media/image/exif';
+import { formatCoords, toSections, type Section } from '@everything/media/image/exif-format';
 import { formatBytes } from '@everything/shared';
 
-import { sensitiveFields, type GpsInfo } from '../lib/exif';
-import { formatCoords, mapsUrl, toSections, type Section } from '../lib/format';
+import { mapsUrl } from '../lib/maps';
 import type { MetaPhoto, PhotoInfo } from '../lib/photos';
 
 const KIND_LABEL: Record<PhotoInfo['kind'], string> = {

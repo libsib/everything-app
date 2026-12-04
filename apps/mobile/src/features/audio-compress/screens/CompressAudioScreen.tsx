@@ -4,11 +4,11 @@ import { ActivityIndicator, View } from 'react-native';
 
 import { parseSharedFiles, pickAudioFile, toPickedFiles, type PickedFile } from '@/core/media';
 import { Button, Card, OutputCard, Screen, Segmented, spacing, Text, useTheme } from '@/core/ui';
-import { formatBytes, percentSaved } from '@everything/shared';
 import { useTask } from '@/core/utils/useTask';
+import { AUDIO_PRESETS, type AudioPresetId } from '@everything/media/audio/compress';
+import { formatBytes, percentSaved } from '@everything/shared';
 
 import { compressAudio, type AudioCompressResult } from '../lib/engine';
-import { AUDIO_PRESETS, type AudioPresetId } from '../lib/presets';
 import { manifest } from '../manifest';
 
 export function CompressAudioScreen() {

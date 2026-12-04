@@ -2,8 +2,7 @@ import { useRef, useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 
 import { radius, useTheme } from '@/core/ui';
-
-import { msToFraction, xToMs } from '../lib/selection';
+import { msToFraction, xToMs } from '@everything/media/audio/cut-selection';
 
 type Props = {
   durationMs: number;

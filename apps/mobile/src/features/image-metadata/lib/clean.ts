@@ -7,8 +7,8 @@ import {
   type ImageOutputFormat,
   type OutputFile,
 } from '@/core/media';
+import { parseJpegExif, sensitiveFields, type ImageKind } from '@everything/media/image/exif';
 
-import { parseJpegExif, sensitiveFields, type ImageKind } from './exif';
 import { readHead, type MetaPhoto } from './photos';
 
 export type CleanedFile = OutputFile & {

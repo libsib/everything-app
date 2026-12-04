@@ -16,8 +16,7 @@ import {
   type TransformImageResult,
 } from '@/core/media';
 import { loadPdf, PDF_MIME, PDFArray, PDFDict, PDFName, PDFNumber, PDFRawStream } from '@/core/pdf';
-
-import type { TargetKind } from './target';
+import type { TargetKind } from '@everything/media/compress-target';
 
 export type TargetCompressInput = {
   uri: string;

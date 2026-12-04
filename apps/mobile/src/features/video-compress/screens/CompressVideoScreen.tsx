@@ -2,12 +2,12 @@ import { Stack, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 
 import { parseSharedFiles, toPickedVideo } from '@/core/media';
+import { DEFAULT_PRESET, PRESETS, type PresetId } from '@everything/media/video/compress';
 
 import { PresetPicker } from '../components/PresetPicker';
 import { ResultCard } from '../components/ResultCard';
 import { VideoSummary } from '../components/VideoSummary';
 import { useVideoCompression } from '../hooks/useVideoCompression';
-import { DEFAULT_PRESET, PRESETS, type PresetId } from '../lib/presets';
 import { manifest } from '../manifest';
 import { Button, Card, ProgressBar, Screen, Text, useTheme } from '../ui';
 
