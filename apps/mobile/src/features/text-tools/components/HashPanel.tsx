@@ -3,7 +3,7 @@ import { Alert, StyleSheet, View } from 'react-native';
 
 import { pickAnyFile, type PickedAnyFile } from '@/core/media';
 import { Button, Card, Icon, Segmented, spacing, Text, TextField, useTheme } from '@/core/ui';
-import { formatBytes } from '@/core/utils/format';
+import { formatBytes } from '@everything/shared';
 
 import { HASH_ALGORITHMS, LARGE_FILE_BYTES, sameDigest, type HashAlgorithm } from '../lib/digest';
 import { hashFile, hashText } from '../lib/engine';

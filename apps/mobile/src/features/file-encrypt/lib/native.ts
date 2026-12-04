@@ -5,10 +5,16 @@
  */
 import FileCrypto from '../../../../modules/file-crypto';
 
-import { fromBase64, toBase64 } from './bytes';
-import { CancelledError, DAMAGED, EncryptError, WRONG_SECRET } from './errors';
-import { cipherInfo, type CipherId } from './format';
-import type { ScryptFn } from './keys';
+import {
+  CancelledError,
+  type CipherId,
+  cipherInfo,
+  DAMAGED,
+  EncryptError,
+  type ScryptFn,
+  WRONG_SECRET,
+} from '@everything/crypto';
+import { fromBase64, toBase64 } from '@everything/shared';
 import { randomBytes } from './random';
 
 const supported = new Set<number>(FileCrypto?.supportedCiphers() ?? []);

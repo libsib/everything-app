@@ -24,24 +24,26 @@ import {
   TextField,
   useTheme,
 } from '@/core/ui';
-import { formatBytes } from '@/core/utils/format';
+import { formatBytes } from '@everything/shared';
 import { useTask } from '@/core/utils/useTask';
 
 import { KeyFilePanel, type LoadedKey } from '../components/KeyFilePanel';
 import { TextResult } from '../components/TextResult';
 import { decryptFile, encryptFile, peekFile, type Peek, type Progress } from '../lib/fileio';
 import {
-  cipherInfo,
-  DEFAULT_CIPHER,
   type CipherId,
+  cipherInfo,
+  decryptText,
+  DEFAULT_CIPHER,
+  encryptText,
   type Header,
   type KeySource,
-} from '../lib/format';
-import type { Secret } from '../lib/keys';
+  passwordStrength,
+  peekArmored,
+  type Secret,
+} from '@everything/crypto';
 import { randomBytes } from '../lib/random';
-import { passwordStrength } from '../lib/strength';
 import { nativeScrypt } from '../lib/native';
-import { decryptText, encryptText, peekArmored } from '../lib/text';
 import { manifest } from '../manifest';
 
 type Mode = 'encrypt' | 'decrypt';

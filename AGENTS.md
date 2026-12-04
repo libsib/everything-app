@@ -6,9 +6,14 @@ The repo is a set of bun workspaces:
 apps/
   mobile/     Expo / React Native app (Android first). Rules: apps/mobile/AGENTS.md
   web/        Website. Placeholder, no code yet.
-packages/     Shared TypeScript for mobile + web. Empty for now.
+packages/     Shared pure-TypeScript packages for mobile + web (@everything/shared, @everything/crypto). Rules: packages/README.md
 ```
 
 - Run `bun install` once at the root. It uses the hoisted linker (`bunfig.toml`), which Expo and Metro need.
-- From the root, `bun run lint | typecheck | fmt:check | build:apk | version:minor` forward to `apps/mobile`. Prettier runs over the whole repo.
+- From the root:
+  - `bun run lint` and `bun run typecheck` cover `apps/mobile` and every package.
+  - `bun run test` runs the package tests.
+  - `bun run build:apk` and `bun run version:minor` forward to `apps/mobile`.
+  - Prettier runs over the whole repo.
+- Shared logic belongs in `packages/`, not in an app. It must be pure TypeScript: no React, React Native or Expo.
 - Work on a specific app inside its folder. Read that app's `AGENTS.md` first.

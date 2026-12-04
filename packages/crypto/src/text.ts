@@ -2,9 +2,8 @@
  * Text mode: the same EVRYENC container over the text's UTF-8 bytes, as base64
  * with an `EVRYENC1:` prefix. Pure: no React Native or Expo imports.
  */
-import { utf8Decode, utf8Encode } from '@/core/utils/utf8';
+import { fromBase64, toBase64, utf8Decode, utf8Encode } from '@everything/shared';
 
-import { fromBase64, toBase64 } from './bytes';
 import { EncryptError } from './errors';
 import { parseHeader, type CipherId, type ParsedHeader, type ScryptParams } from './format';
 import type { ScryptFn, Secret } from './keys';

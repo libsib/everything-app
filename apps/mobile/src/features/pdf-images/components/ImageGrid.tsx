@@ -1,7 +1,7 @@
 import { Image, Pressable, StyleSheet, View } from 'react-native';
 
 import { cardShadow, Icon, radius, spacing, Text, useTheme } from '@/core/ui';
-import { formatBytes } from '@/core/utils/format';
+import { formatBytes } from '@everything/shared';
 
 import { FORMAT_INFO, type ImageItem } from '../lib/output';
 

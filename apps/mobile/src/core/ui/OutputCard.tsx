@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Alert, Platform, StyleSheet, View } from 'react-native';
 
 import { saveToFolder, shareFile, type OutputFile } from '../media';
-import { formatBytes } from '../utils/format';
+import { formatBytes } from '@everything/shared';
 import { Button } from './Button';
 import { Card } from './Card';
 import { Icon } from './Icon';

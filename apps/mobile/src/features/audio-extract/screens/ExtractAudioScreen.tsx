@@ -15,7 +15,7 @@ import {
   Text,
   useTheme,
 } from '@/core/ui';
-import { formatBytes, formatDuration } from '@/core/utils/format';
+import { formatBytes, formatDuration } from '@everything/shared';
 
 import { useAudioExtraction } from '../hooks/useAudioExtraction';
 import { FORMAT_META, FORMAT_OPTIONS, type AudioFormat } from '../lib/formats';

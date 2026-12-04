@@ -26,7 +26,7 @@ import {
   Text,
   useTheme,
 } from '@/core/ui';
-import { formatBytes, formatDuration } from '@/core/utils/format';
+import { formatBytes, formatDuration } from '@everything/shared';
 
 import { isFastMuteCopy, SPEED_PRESETS, type SpeedValue } from '../lib/args';
 import { processVideoSpeed, readVideoInfo, SPEED_SUPPORTED } from '../lib/engine';

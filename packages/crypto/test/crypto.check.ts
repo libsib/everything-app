@@ -1,16 +1,16 @@
 /**
  * Self-checks for the pure crypto lib (the repo has no test runner).
- * Run: bun src/features/file-encrypt/lib/__tests__/crypto.check.ts
+ * Run: bun run --cwd packages/crypto test
  * Exits non-zero on the first failure.
  */
 import nodeCrypto from 'node:crypto';
 
-import { fromBase64, toBase64 } from '../bytes';
-import { DAMAGED, WRONG_SECRET } from '../errors';
-import { CIPHERS, hasMagic, parseHeader, safeFileName, type ScryptParams } from '../format';
-import { buildKeyFile, parseKeyFile, type Secret } from '../keys';
-import { decryptBytes, encryptBytes } from '../stream';
-import { decryptText, encryptText } from '../text';
+import { fromBase64, toBase64 } from '@everything/shared';
+import { DAMAGED, WRONG_SECRET } from '../src/errors';
+import { CIPHERS, hasMagic, parseHeader, safeFileName, type ScryptParams } from '../src/format';
+import { buildKeyFile, parseKeyFile, type Secret } from '../src/keys';
+import { decryptBytes, encryptBytes } from '../src/stream';
+import { decryptText, encryptText } from '../src/text';
 
 const random = (n: number) => globalThis.crypto.getRandomValues(new Uint8Array(n));
 /** Cheap scrypt settings so the checks run fast; the app uses N=2^17. */

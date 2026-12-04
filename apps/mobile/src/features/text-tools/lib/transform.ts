@@ -1,4 +1,4 @@
-import { utf8Decode, utf8Encode } from '@/core/utils/utf8';
+import { utf8Decode, utf8Encode } from '@everything/shared';
 
 import { graphemes } from './graphemes';
 

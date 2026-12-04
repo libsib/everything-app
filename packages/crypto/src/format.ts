@@ -2,7 +2,7 @@
  * The EVRYENC v1 container: header layout, cipher table and per-chunk nonces.
  * See ../FORMAT.md for the byte layout. Pure: no React Native or Expo imports.
  */
-import { utf8Decode, utf8Encode } from '@/core/utils/utf8';
+import { utf8Decode, utf8Encode } from '@everything/shared';
 
 import { EncryptError } from './errors';
 

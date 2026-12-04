@@ -34,7 +34,7 @@ import {
   Text,
   useTheme,
 } from '@/core/ui';
-import { formatBytes } from '@/core/utils/format';
+import { formatBytes } from '@everything/shared';
 
 import {
   extractPdfText,

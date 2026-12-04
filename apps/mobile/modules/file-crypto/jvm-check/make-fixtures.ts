@@ -5,15 +5,16 @@
 import { writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 
-import { toBase64 } from '../../../src/features/file-encrypt/lib/bytes';
+import { toBase64 } from '@everything/shared';
 import {
   cipherInfo,
   CIPHERS,
+  deriveFileKey,
+  encryptBytes,
+  parseHeader,
   type ScryptParams,
-} from '../../../src/features/file-encrypt/lib/format';
-import { deriveFileKey, type Secret } from '../../../src/features/file-encrypt/lib/keys';
-import { encryptBytes } from '../../../src/features/file-encrypt/lib/stream';
-import { parseHeader } from '../../../src/features/file-encrypt/lib/format';
+  type Secret,
+} from '@everything/crypto';
 
 let seed = 1;
 const random = (n: number) =>

@@ -2,7 +2,7 @@ import { useRef, useState } from 'react';
 import { Image, Pressable, StyleSheet, View } from 'react-native';
 
 import { Icon, radius, spacing, Text, useTheme } from '@/core/ui';
-import { formatTimestamp } from '@/core/utils/format';
+import { formatTimestamp } from '@everything/shared';
 
 type Props = {
   durationMs: number;

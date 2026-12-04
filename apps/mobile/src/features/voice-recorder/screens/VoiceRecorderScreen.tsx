@@ -4,7 +4,7 @@ import { Alert, Linking, StyleSheet, View } from 'react-native';
 
 import { saveToFolder, shareFile } from '@/core/media';
 import { Button, Card, Screen, Segmented, spacing, Text, useTheme } from '@/core/ui';
-import { formatTimestamp } from '@/core/utils/format';
+import { formatTimestamp } from '@everything/shared';
 
 import { LevelMeter } from '../components/LevelMeter';
 import { RecordControls } from '../components/RecordControls';

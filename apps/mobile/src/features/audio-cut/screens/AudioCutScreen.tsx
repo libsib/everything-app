@@ -14,7 +14,7 @@ import {
   Text,
   useTheme,
 } from '@/core/ui';
-import { formatBytes, formatTimestamp } from '@/core/utils/format';
+import { formatBytes, formatTimestamp } from '@everything/shared';
 
 import { AudioTimeline } from '../components/AudioTimeline';
 import { EdgeControls } from '../components/EdgeControls';

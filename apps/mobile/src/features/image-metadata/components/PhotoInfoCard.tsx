@@ -1,7 +1,7 @@
 import { Alert, Image, Linking, StyleSheet, View } from 'react-native';
 
 import { Button, Card, Icon, IconButton, radius, spacing, Text, useTheme } from '@/core/ui';
-import { formatBytes } from '@/core/utils/format';
+import { formatBytes } from '@everything/shared';
 
 import { sensitiveFields, type GpsInfo } from '../lib/exif';
 import { formatCoords, mapsUrl, toSections, type Section } from '../lib/format';
