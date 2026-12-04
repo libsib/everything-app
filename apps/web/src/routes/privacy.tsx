@@ -1,0 +1,80 @@
+import { createFileRoute } from '@tanstack/react-router';
+import type { ReactNode } from 'react';
+
+import { REPO_URL } from '../lib/site';
+
+export const Route = createFileRoute('/privacy')({
+  component: PrivacyPage,
+});
+
+function Section({ title, children }: { title: string; children: ReactNode }) {
+  return (
+    <section className="mt-10">
+      <h2 className="text-xl font-semibold">{title}</h2>
+      <div className="mt-3 flex flex-col gap-3 text-zinc-700 dark:text-zinc-300">{children}</div>
+    </section>
+  );
+}
+
+function PrivacyPage() {
+  return (
+    <article className="mx-auto max-w-2xl px-4 py-12">
+      <h1 className="text-3xl font-bold tracking-tight">Privacy</h1>
+      <p className="mt-3 text-lg text-zinc-600 dark:text-zinc-400">
+        Short version: your files are processed on your phone and are not uploaded anywhere.
+      </p>
+
+      <Section title="Your files stay on your device">
+        <p>
+          Every tool — PDF, video, audio, image and the utilities — does its work on the phone
+          itself. The files you open, and the files the app creates, are not sent to a server.
+        </p>
+      </Section>
+
+      <Section title="No account, no analytics">
+        <p>
+          There is no sign-up and no login. As far as the app's source code shows, it contains no
+          analytics, tracking or advertising SDKs.
+        </p>
+      </Section>
+
+      <Section title="When the app uses the network">
+        <p>Only these features go online, and only when you use them:</p>
+        <ul className="list-disc space-y-2 pl-5">
+          <li>
+            <strong>Currency converter</strong> downloads exchange rates from the{' '}
+            <a className="underline" href="https://frankfurter.dev">
+              Frankfurter API
+            </a>
+            , which publishes European Central Bank (ECB) reference rates. The request contains no
+            data about you or your files.
+          </li>
+          <li>
+            <strong>Download video</strong> (Android) fetches the video from the URL you enter.
+            Updating its download engine (yt-dlp) when you tap the update button downloads the
+            latest version of that engine.
+          </li>
+        </ul>
+        <p>Everything else works offline.</p>
+      </Section>
+
+      <Section title="This website">
+        <p>
+          This site has no cookies and no analytics. The download button asks the public GitHub API
+          for the latest release, so your browser contacts GitHub when you open a page with that
+          button.
+        </p>
+      </Section>
+
+      <Section title="Check it yourself">
+        <p>
+          The app is open source. You can read the code on{' '}
+          <a className="underline" href={REPO_URL}>
+            GitHub
+          </a>
+          .
+        </p>
+      </Section>
+    </article>
+  );
+}

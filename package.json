@@ -8,15 +8,17 @@
   "scripts": {
     "start": "bun run --cwd apps/mobile start",
     "android": "bun run --cwd apps/mobile android",
-    "lint": "bun run --cwd apps/mobile lint && eslint packages",
-    "typecheck": "bun run --cwd apps/mobile typecheck && bun run --filter './packages/*' typecheck",
+    "web": "bun run --cwd apps/web dev",
+    "lint": "bun run --cwd apps/mobile lint && bun run --cwd apps/web lint && eslint packages",
+    "typecheck": "bun run --cwd apps/mobile typecheck && bun run --cwd apps/web typecheck && bun run --filter './packages/*' typecheck",
     "fmt": "prettier --write .",
     "fmt:check": "prettier --check .",
     "build:apk": "bun run --cwd apps/mobile build:apk",
+    "build:web": "bun run --cwd apps/web build",
     "version:patch": "bun run --cwd apps/mobile version:patch",
     "version:minor": "bun run --cwd apps/mobile version:minor",
     "version:major": "bun run --cwd apps/mobile version:major",
-    "test": "bun run --filter './packages/*' test"
+    "test": "bun run --filter './packages/*' test && bun run --cwd apps/web test"
   },
   "devDependencies": {
     "@types/bun": "^1.4.5",

@@ -4,3 +4,4 @@ ios
 node_modules
 dist
 bun.lock
+apps/web/src/routeTree.gen.ts
