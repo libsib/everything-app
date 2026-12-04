@@ -69,9 +69,23 @@ Import from `../../components/ui`:
 | `FileDrop`                                 | Drag and drop + click to pick. Controlled `files`/`onChange`, `accept` (also checked on drop), `multiple`, `reorderable` (up/down buttons), per-file `describe`. Shows names, sizes and remove buttons. |
 | `FileList`                                 | The same list on its own (`onRemove`, `onMove`).                                                                                                                                                        |
 | `ProgressBar`                              | `value` 0..1 or `null` (indeterminate).                                                                                                                                                                 |
+| `Select`                                   | Labelled native `<select>` for long lists (units, currencies).                                                                                                                                          |
+| `CopyList`                                 | Rows of label + value; clicking a row copies the value.                                                                                                                                                 |
 | `CopyButton`                               | Copies text with `navigator.clipboard`.                                                                                                                                                                 |
 | `downloadBlob(blob, name)`                 | Saves a result via an object URL and `<a download>`, then revokes it.                                                                                                                                   |
 | `formatBytes`, `matchesAccept`, `moveItem` | From `@everything/shared` / `src/lib/files.ts`.                                                                                                                                                         |
+
+### PDF tools
+
+The PDF tools (`images-to-pdf`, `text-to-pdf`, `pdf-images`, `pdf-to-text`, `pdf-compress`, `pdf-sign`, `pdf-forms`) share a few pieces:
+
+- `src/lib/pdfJob.ts` (workers only, pulls in pdf-lib): `openPdf(file, password?)` returns the document or `{ kind: 'locked', wrongPassword }`, and `pdfBlob(bytes)`.
+- `src/lib/pdfFiles.ts` (page side, no pdf-lib): `isLocked`, `baseName`, `plural`, `PDF_ACCEPT`.
+- `src/lib/canvasJpeg.ts`: the browser's JPEG re-encoder (`createImageBitmap` + `OffscreenCanvas`) that `@everything/pdf` expects to be injected (images → PDF, compression).
+- `src/lib/useWorkerTask.ts`: one worker job with status, progress and cancel.
+- `src/components/pdf-preview/`: the inline password prompt, busy/download cards, `BlobImage`, and page thumbnails rendered with `pdfjs-dist` (loaded on first use; web-only dependency).
+
+Keep pdf-lib out of the page chunks: on the page, import only the pure subpaths (`@everything/pdf/compress/presets`, `/images/naming`, `/sign/placement`, `/sign/signature`, or `import type`). Everything that loads or saves a PDF runs in the tool's worker.
 
 ### Heavy work: Web Workers (`src/lib/workerJob.ts`)
 
@@ -108,4 +122,4 @@ The `pdf-*` tools share these pieces. Use them for new PDF tools:
 
 - No uploads: files and text are processed in the page or a worker and handed back with `downloadBlob`/copy.
 - No network unless the tool inherently needs it (e.g. currency rates), and then list it on the privacy page.
-- No analytics, no third-party scripts, no storing user data.
+- No analytics, no third-party scripts. Nothing is stored except on the device, in `localStorage` via `src/lib/storage.ts` (saved currency rates, QR scan history), with a way to clear it; list it on the privacy page.

@@ -69,6 +69,13 @@ function PrivacyPage() {
           files and text you give them are read on your device and the results are saved straight to
           it. Nothing is uploaded.
         </p>
+        <p>
+          The one browser tool that goes online is the <strong>Currency converter</strong>: it
+          downloads ECB exchange rates from the Frankfurter API, like the app. The amounts you type
+          stay in the page. Two tools keep something in your browser’s local storage, on your device
+          only: the currency converter saves the last rates so it works offline, and the QR code
+          tool keeps your scan history (clear it from its History tab).
+        </p>
       </Section>
 
       <Section title="Check it yourself">

@@ -157,7 +157,7 @@ export async function readZipIndex(src: ByteSource): Promise<ZipIndex> {
 
     if (size > MAX_ENTRY_BYTES) {
       throw new ZipError(
-        `“${path}” would unpack to more than 500 MB. Refusing to open it to protect your phone.`,
+        `“${path}” would unpack to more than 500 MB. Refusing to open it to protect your device.`,
       );
     }
     totalSize += size;

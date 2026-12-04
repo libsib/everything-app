@@ -15,13 +15,25 @@ export type WebTool = LazyExoticComponent<ComponentType>;
 
 export const webTools = {
   calculators: lazy(() => import('./calculators')),
+  'currency-convert': lazy(() => import('./currency-convert')),
   'file-encrypt': lazy(() => import('./file-encrypt')),
+  'images-to-pdf': lazy(() => import('./images-to-pdf')),
+  'pdf-compress': lazy(() => import('./pdf-compress')),
+  'pdf-forms': lazy(() => import('./pdf-forms')),
+  'pdf-images': lazy(() => import('./pdf-images')),
   'pdf-merge': lazy(() => import('./pdf-merge')),
   'pdf-organize': lazy(() => import('./pdf-organize')),
   'pdf-protect': lazy(() => import('./pdf-protect')),
   'pdf-rotate': lazy(() => import('./pdf-rotate')),
+  'pdf-sign': lazy(() => import('./pdf-sign')),
   'pdf-split': lazy(() => import('./pdf-split')),
   'pdf-stamp': lazy(() => import('./pdf-stamp')),
+  'pdf-to-text': lazy(() => import('./pdf-to-text')),
+  'qr-code': lazy(() => import('./qr-code')),
+  'text-to-pdf': lazy(() => import('./text-to-pdf')),
+  'text-tools': lazy(() => import('./text-tools')),
+  'unit-convert': lazy(() => import('./unit-convert')),
+  'zip-tools': lazy(() => import('./zip-tools')),
 } satisfies Partial<Record<ToolId, WebTool>>;
 
 export type WebToolId = keyof typeof webTools;

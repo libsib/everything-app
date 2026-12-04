@@ -70,9 +70,11 @@
         "@everything/catalog": "workspace:*",
         "@everything/crypto": "workspace:*",
         "@everything/pdf": "workspace:*",
+        "@everything/qr": "workspace:*",
         "@everything/shared": "workspace:*",
         "@everything/zip": "workspace:*",
         "@tanstack/react-router": "^1.170.46",
+        "jsqr": "^1.4.0",
         "pdfjs-dist": "^6.5.438",
         "react": "19.3.0",
         "react-dom": "19.3.0",
@@ -101,6 +103,7 @@
       "version": "0.0.0",
       "dependencies": {
         "@everything/shared": "workspace:*",
+        "@noble/hashes": "^2.4.0",
       },
     },
     "packages/catalog": {
@@ -1278,6 +1281,8 @@
     "json-stable-stringify-without-jsonify": ["json-stable-stringify-without-jsonify@1.0.1", "", {}, "sha512-Bdboy+l7tA3OGW6FjyFHWkP5LuByj1Tk33Ljyq0axyzdk9//JSi2u3fP1QSmd1KNwq6VOKYGlAu87CisVir6Pw=="],
 
     "json5": ["json5@2.2.3", "", { "bin": { "json5": "lib/cli.js" } }, "sha512-XmOWe7eyHYH14cLdVPoyg+GOH3rYX++KpzrylJwSW98t3Nk+U8XOl8FWKOgwtzdb8lXGf6zYwDUzeHMWfxasyg=="],
+
+    "jsqr": ["jsqr@1.4.0", "", {}, "sha512-dxLob7q65Xg2DvstYkRpkYtmKm2sPJ9oFhrhmudT1dZvNFFTlroai3AWSpLey/w5vMcLBXRgOJsbXpdN9HzU/A=="],
 
     "jsx-ast-utils": ["jsx-ast-utils@3.3.5", "", { "dependencies": { "array-includes": "^3.1.6", "array.prototype.flat": "^1.3.1", "object.assign": "^4.1.4", "object.values": "^1.1.6" } }, "sha512-ZZow9HBI5O6EPgSJLUb8n2NKgmVWTwCvHGwFuJlMjvLFqlGG6pjirPhtdsseaLZjSibD8eegzmYpUZwoIlj2cQ=="],
 
