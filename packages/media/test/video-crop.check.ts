@@ -1,6 +1,6 @@
 /**
  * Self-checks for the pure crop/rotate math (the repo has no test runner).
- * Run: bun src/features/video-crop/lib/__tests__/args.check.ts
+ * Run: bun run --cwd packages/media test
  * Exits non-zero on the first failure.
  */
 import {
@@ -24,7 +24,7 @@ import {
   type PadBackground,
   type Rect,
   type Size,
-} from '../args';
+} from '../src/ffmpeg/video-crop';
 
 let passed = 0;
 function check(name: string, fn: () => void) {

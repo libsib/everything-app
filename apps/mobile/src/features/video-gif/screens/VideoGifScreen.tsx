@@ -23,9 +23,6 @@ import {
   Text,
   useTheme,
 } from '@/core/ui';
-import { formatBytes, formatTimestamp } from '@everything/shared';
-
-import { GIF_SUPPORTED, makeGif } from '../lib/engine';
 import {
   estimateGifBytes,
   FPS,
@@ -34,7 +31,10 @@ import {
   type FpsValue,
   type LengthValue,
   type WidthValue,
-} from '../lib/options';
+} from '@everything/media/video/gif';
+import { formatBytes, formatTimestamp } from '@everything/shared';
+
+import { GIF_SUPPORTED, makeGif } from '../lib/engine';
 import { manifest } from '../manifest';
 
 type Source = { uri: string; name: string; size: number };

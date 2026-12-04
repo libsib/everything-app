@@ -1,6 +1,6 @@
 import { File, Paths } from 'expo-file-system';
 
-import { parseRates, type Rates } from './rates';
+import { parseRates, type Rates } from '@everything/calc/currency';
 
 /**
  * Frankfurter serves the ECB reference rates with no key. v2 is current; v1 is

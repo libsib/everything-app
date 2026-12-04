@@ -1,8 +1,7 @@
 import { Pressable, StyleSheet, View } from 'react-native';
 
 import { Icon, radius, spacing, Text, useTheme } from '@/core/ui';
-
-import { currencyFlag, currencyName } from '../lib/currencies';
+import { currencyFlag, currencyName } from '@everything/calc/currency';
 
 type Props = { label: string; code: string; onPress: () => void; disabled?: boolean };
 

@@ -6,8 +6,7 @@
 import { getVideoMetaData, Video } from 'react-native-compressor';
 
 import { toFileUri } from '@/core/media';
-
-import type { Preset } from './presets';
+import type { Preset } from '@everything/media/video/compress';
 
 export type CompressJob = {
   /** Resolves with the output file:// uri. Rejects if cancelled or failed. */

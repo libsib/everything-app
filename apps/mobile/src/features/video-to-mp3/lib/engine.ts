@@ -6,22 +6,15 @@ import { Platform } from 'react-native';
 import { getVideoMetaData } from 'react-native-compressor';
 
 import { baseName, reserveOutputPath, type OutputFile } from '@/core/media';
+import {
+  buildMp3Args,
+  formatFFmpegError,
+  toLocalPath,
+  type Mp3Bitrate,
+} from '@everything/media/ffmpeg/video-to-mp3';
 
 import FFmpeg from '../../../../modules/ffmpeg';
 
-export type Mp3Bitrate = '128' | '192' | '320';
-
-export const MP3_BITRATE_OPTIONS: readonly {
-  value: Mp3Bitrate;
-  label: string;
-  hint: string;
-}[] = [
-  { value: '128', label: '128 kbps', hint: 'Smaller' },
-  { value: '192', label: '192 kbps', hint: 'Balanced' },
-  { value: '320', label: '320 kbps', hint: 'Best' },
-];
-
-export const MP3_MIME = 'audio/mpeg';
 export const VIDEO_TO_MP3_SUPPORTED = Platform.OS === 'android';
 
 export type VideoMeta = { durationMs: number; width: number; height: number };
@@ -39,18 +32,6 @@ export type Mp3Job = {
 
 let seq = 0;
 
-/** `file:///a%20b.mp4` -> `/a b.mp4`. Throws for content:// and other non-local URIs. */
-function toLocalPath(uri: string): string {
-  if (uri.startsWith('/')) return uri;
-  const match = /^([a-z][a-z0-9+.-]*):/i.exec(uri);
-  if (!match || match[1].toLowerCase() !== 'file') {
-    throw new Error(
-      `Only local files can be converted (got ${match ? `${match[1]}://` : uri}). Pick the file again.`,
-    );
-  }
-  return decodeURIComponent(uri.replace(/^file:\/\//i, ''));
-}
-
 function removeQuietly(uri: string) {
   try {
     const f = new File(uri);
@@ -58,40 +39,6 @@ function removeQuietly(uri: string) {
   } catch {
     // best-effort cleanup
   }
-}
-
-function lastLogLine(log: string): string {
-  const lines = log
-    .split('\n')
-    .map((l) => l.trim())
-    .filter(Boolean);
-  return lines[lines.length - 1] ?? '';
-}
-
-function formatFFmpegError(code: number, log: string): string {
-  if (/does not contain any stream|matches no streams|no audio/i.test(log)) {
-    return 'This video does not have an audio track to export.';
-  }
-  const detail = lastLogLine(log);
-  return detail ? `FFmpeg failed: ${detail}` : `FFmpeg failed (code ${code}).`;
-}
-
-export function buildMp3Args(inputPath: string, outputPath: string, bitrate: Mp3Bitrate): string[] {
-  return [
-    '-hide_banner',
-    '-nostdin',
-    '-y',
-    '-i',
-    inputPath,
-    '-vn',
-    '-sn',
-    '-dn',
-    '-c:a',
-    'libmp3lame',
-    '-b:a',
-    `${bitrate}k`,
-    outputPath,
-  ];
 }
 
 /**

@@ -19,11 +19,11 @@ import {
   useTheme,
 } from '@/core/ui';
 import { formatBytes } from '@everything/shared';
+import type { ZipIndex, ZipItem } from '@everything/zip';
 import { useTask } from '@/core/utils/useTask';
 
 import { extractAll, extractOne, openZip } from '../lib/engine';
 import { pickZip } from '../lib/pick';
-import type { ZipIndex, ZipItem } from '../lib/read';
 
 /** Long archives are listed partially; everything is still extracted. */
 const MAX_LISTED_ENTRIES = 200;

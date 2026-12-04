@@ -74,10 +74,11 @@ Rules (enforced by ESLint in `eslint.config.js`):
 
 ### Adding a feature
 
-1. Create `src/features/<name>/` with `manifest.ts`, `index.ts`, `screens/`.
-2. Add a route: `src/app/tools/<name>.tsx`.
-3. Add its manifest to `src/features/registry.ts`.
-4. Run `bun run lint && bun run typecheck && bun run fmt:check`.
+1. Add the tool's entry (id, title, description, category, icon, keywords, platforms) to `packages/catalog/src/tools.ts`, in the position it should appear in the app.
+2. Create `src/features/<name>/` with `manifest.ts` (`{ ...getTool('<name>'), href: '/tools/<name>' }`), `index.ts`, `screens/`.
+3. Add a route: `src/app/tools/<name>.tsx`.
+4. Add its manifest to `src/features/registry.ts`, in the same order as the catalog.
+5. Run `bun run lint && bun run typecheck && bun run test && bun run fmt:check` from the repo root.
 
 ## Versioning & local builds
 

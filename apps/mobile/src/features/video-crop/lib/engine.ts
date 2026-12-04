@@ -6,8 +6,7 @@ import { Platform } from 'react-native';
 import { getVideoMetaData } from 'react-native-compressor';
 
 import { baseName, reserveOutputPath, VIDEO_MIME, type OutputFile } from '@/core/media';
-
-import FFmpeg from '../../../../modules/ffmpeg';
+import { lastLogLine } from '@everything/media/ffmpeg/log';
 import {
   buildCropArgs,
   buildProbeArgs,
@@ -18,7 +17,9 @@ import {
   type AudioMode,
   type CropOptions,
   type Size,
-} from './args';
+} from '@everything/media/ffmpeg/video-crop';
+
+import FFmpeg from '../../../../modules/ffmpeg';
 
 export type CropResult = {
   file: OutputFile;
@@ -45,15 +46,6 @@ function removeQuietly(uri: string) {
   } catch {
     // best-effort cleanup
   }
-}
-
-/** Last meaningful FFmpeg line, e.g. "Invalid data found when processing input". */
-function lastLogLine(log: string): string {
-  const lines = log
-    .split('\n')
-    .map((l) => l.trim())
-    .filter(Boolean);
-  return lines[lines.length - 1] ?? '';
 }
 
 /**

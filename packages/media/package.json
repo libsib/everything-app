@@ -1,0 +1,32 @@
+{
+  "name": "@everything/media",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Pure TypeScript media logic: FFmpeg argument builders, option/preset tables, size and layout maths, EXIF parsing. Engines (native modules, file IO) stay in the apps.",
+  "main": "src/index.ts",
+  "types": "src/index.ts",
+  "exports": {
+    ".": "./src/index.ts",
+    "./ffmpeg/audio-convert": "./src/ffmpeg/audio-convert.ts",
+    "./ffmpeg/audio-cut": "./src/ffmpeg/audio-cut.ts",
+    "./ffmpeg/local-path": "./src/ffmpeg/local-path.ts",
+    "./ffmpeg/log": "./src/ffmpeg/log.ts",
+    "./ffmpeg/video-crop": "./src/ffmpeg/video-crop.ts",
+    "./ffmpeg/video-speed": "./src/ffmpeg/video-speed.ts",
+    "./ffmpeg/video-to-mp3": "./src/ffmpeg/video-to-mp3.ts",
+    "./audio/compress": "./src/audio/compress.ts",
+    "./audio/cut-selection": "./src/audio/cut-selection.ts",
+    "./video/compress": "./src/video/compress.ts",
+    "./video/gif": "./src/video/gif.ts",
+    "./compress-target": "./src/compress-target.ts",
+    "./image/collage": "./src/image/collage.ts",
+    "./image/exif": "./src/image/exif.ts",
+    "./image/exif-format": "./src/image/exif-format.ts",
+    "./image/kb-target": "./src/image/kb-target.ts",
+    "./image/presets": "./src/image/presets.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit -p .",
+    "test": "bun test/run.ts"
+  }
+}

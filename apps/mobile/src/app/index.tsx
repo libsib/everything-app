@@ -18,18 +18,14 @@ import {
   Text,
   useTheme,
 } from '@/core/ui';
+import { categories } from '@everything/catalog';
 import { formatBytes } from '@everything/shared';
 import { TOOLS } from '@/features/registry';
 
 type SectionId = ToolCategory | 'all';
 
-const CATEGORIES: { id: ToolCategory; label: string; icon: IconName }[] = [
-  { id: 'general', label: 'Utilities', icon: 'toolbox-outline' },
-  { id: 'pdf', label: 'PDF', icon: 'file-document-outline' },
-  { id: 'video', label: 'Video', icon: 'video-outline' },
-  { id: 'image', label: 'Image', icon: 'image-outline' },
-  { id: 'audio', label: 'Audio', icon: 'music-note-outline' },
-];
+// Labels/icons come from the catalog; the literal types make an unknown icon a type error here.
+const CATEGORIES: readonly { id: ToolCategory; label: string; icon: IconName }[] = categories;
 
 function ToolLink({
   tool,

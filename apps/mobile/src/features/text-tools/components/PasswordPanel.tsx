@@ -2,8 +2,6 @@ import { useState } from 'react';
 import { StyleSheet, Switch, View } from 'react-native';
 
 import { Button, Card, radius, Segmented, spacing, Text, useTheme, type Theme } from '@/core/ui';
-
-import { secureFill } from '../lib/engine';
 import {
   generatePassphrase,
   generatePassword,
@@ -17,7 +15,9 @@ import {
   type PassphraseOptions,
   type PasswordOptions,
   type Strength,
-} from '../lib/password';
+} from '@everything/calc/text';
+
+import { secureFill } from '../lib/engine';
 import { ResultBox } from './ResultBox';
 import { Stepper } from './Stepper';
 

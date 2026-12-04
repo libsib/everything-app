@@ -1,6 +1,6 @@
 /**
  * Pure dimension math and FFmpeg argument building for Crop & rotate video
- * (no native imports — checked by `lib/__tests__/args.check.ts`).
+ * (no native imports — checked by `test/video-crop.check.ts`).
  *
  * Pipeline, in order:
  *   1. FFmpeg autorotates the decoded frames using the source's rotation metadata, so every
@@ -9,6 +9,8 @@
  *   3. The aspect step: centre/edge crop, or fit inside a padded canvas (colour or blurred copy).
  *   4. Scale so the short side is at most `maxShortSide`. Every dimension and offset is even.
  */
+
+import { toLocalPath as localPath } from './local-path';
 
 export type Size = { width: number; height: number };
 export type Rect = { x: number; y: number; width: number; height: number };
@@ -339,17 +341,9 @@ export function outputSuffix(o: CropOptions): string {
   return parts.length > 0 ? `-${parts.join('-')}` : '-edited';
 }
 
-/** `file:///a%20b.mp4` -> `/a b.mp4`. Throws for content:// and other non-local URIs. */
-export function toLocalPath(uri: string): string {
-  if (uri.startsWith('/')) return uri;
-  const match = /^([a-z][a-z0-9+.-]*):/i.exec(uri);
-  if (!match || match[1].toLowerCase() !== 'file') {
-    throw new Error(
-      `Only local video files are supported (got ${match ? `${match[1]}://` : uri}). Pick the file again.`,
-    );
-  }
-  return decodeURIComponent(uri.replace(/^file:\/\//i, ''));
-}
+/** `file:///a%20b.ext` -> `/a b.ext`. Throws for content:// and other non-local URIs. */
+export const toLocalPath = (uri: string): string =>
+  localPath(uri, 'Only local video files are supported');
 
 /** Fractions (0–1) of the preview box, for the framing overlay. */
 export type PreviewLayout = {

@@ -5,9 +5,15 @@ import { File } from 'expo-file-system';
 import { Platform } from 'react-native';
 
 import { baseName, reserveOutputPath, type OutputFile } from '@/core/media';
+import { lastLogLine } from '@everything/media/ffmpeg/log';
+import {
+  buildCutArgs,
+  outputTarget,
+  toLocalPath,
+  type CutOptions,
+} from '@everything/media/ffmpeg/audio-cut';
 
 import FFmpeg from '../../../../modules/ffmpeg';
-import { buildCutArgs, outputTarget, toLocalPath, type CutOptions } from './args';
 
 export type CutResult = { file: OutputFile; mimeType: string };
 export type CutJob = { result: Promise<CutResult>; cancel: () => void };
@@ -23,15 +29,6 @@ function removeQuietly(uri: string) {
   } catch {
     // best-effort cleanup
   }
-}
-
-/** Last meaningful FFmpeg line, e.g. "Invalid data found when processing input". */
-function lastLogLine(log: string): string {
-  const lines = log
-    .split('\n')
-    .map((l) => l.trim())
-    .filter(Boolean);
-  return lines[lines.length - 1] ?? '';
 }
 
 export function cutAudio(

@@ -1,8 +1,7 @@
 import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 
 import { radius, spacing, Text, useTheme } from '@/core/ui';
-
-import { cellRect, fitCanvas, type AspectId, type Layout } from '../lib/layouts';
+import { cellRect, fitCanvas, type AspectId, type Layout } from '@everything/media/image/collage';
 
 const THUMB = 56;
 

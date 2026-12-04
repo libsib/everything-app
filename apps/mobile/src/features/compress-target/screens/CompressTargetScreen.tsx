@@ -31,6 +31,15 @@ import {
   TextField,
   useTheme,
 } from '@/core/ui';
+import {
+  detectTargetKind,
+  KIND_LABEL,
+  parseTargetBytes,
+  SizeUnit,
+  TARGET_PRESETS,
+  type TargetKind,
+  UNIT_OPTIONS,
+} from '@everything/media/compress-target';
 import { formatBytes, percentSaved } from '@everything/shared';
 
 import {
@@ -40,15 +49,6 @@ import {
   type TargetCompressJob,
   type TargetCompressResult,
 } from '../lib/engine';
-import {
-  detectTargetKind,
-  KIND_LABEL,
-  parseTargetBytes,
-  SizeUnit,
-  TARGET_PRESETS,
-  type TargetKind,
-  UNIT_OPTIONS,
-} from '../lib/target';
 import { manifest } from '../manifest';
 
 const KEEP_AWAKE_TAG = 'compress-target';

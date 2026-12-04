@@ -1,9 +1,14 @@
 import { useState } from 'react';
 
 import { Card } from '@/core/ui';
+import {
+  calculateAge,
+  formatDate,
+  formatNumber,
+  parseDateFields,
+  type CivilDate,
+} from '@everything/calc';
 
-import { calculateAge, formatDate, parseDateFields, type CivilDate } from '../lib/age';
-import { formatNumber } from '../lib/number';
 import { DateField, EMPTY_DATE, type DateText } from './DateField';
 import { ResultCard } from './ResultCard';
 

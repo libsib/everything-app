@@ -4,12 +4,16 @@ import { StyleSheet, View } from 'react-native';
 
 import { parseSharedFiles, toPickedFiles } from '@/core/media';
 import { Card, Screen, Segmented, spacing, Text, useTheme } from '@/core/ui';
+import {
+  availableFormats,
+  type EncodeOptions,
+  type OggCodec,
+} from '@everything/media/ffmpeg/audio-convert';
 
 import { ConvertPanel } from '../components/ConvertPanel';
 import { EncodeOptionsCard } from '../components/EncodeOptionsCard';
 import { MergePanel } from '../components/MergePanel';
 import { toAudioItems } from '../hooks/useAudioItems';
-import { availableFormats, type EncodeOptions, type OggCodec } from '../lib/args';
 import { AUDIO_CONVERT_SUPPORTED, detectOggCodec } from '../lib/engine';
 import { manifest } from '../manifest';
 

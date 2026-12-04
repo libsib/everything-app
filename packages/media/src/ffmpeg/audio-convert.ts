@@ -2,6 +2,11 @@
  * Pure FFmpeg argument building for the audio converter & merger (no native imports — testable).
  */
 
+import { toLocalPath as localPath } from './local-path';
+import { lastLogLine } from './log';
+
+export { lastLogLine };
+
 export type AudioFormat = 'mp3' | 'm4a' | 'wav' | 'ogg';
 export type OggCodec = 'libvorbis' | 'libopus';
 export type Bitrate = '64' | '128' | '192' | '256' | '320';
@@ -36,17 +41,9 @@ export type EncodeOptions = {
 export const MIN_MERGE = 2;
 export const MAX_MERGE = 20;
 
-/** `file:///a%20b.mp3` -> `/a b.mp3`. Throws for content:// and other non-local URIs. */
-export function toLocalPath(uri: string): string {
-  if (uri.startsWith('/')) return uri;
-  const match = /^([a-z][a-z0-9+.-]*):/i.exec(uri);
-  if (!match || match[1].toLowerCase() !== 'file') {
-    throw new Error(
-      `Only local audio files are supported (got ${match ? `${match[1]}://` : uri}). Pick the file again.`,
-    );
-  }
-  return decodeURIComponent(uri.replace(/^file:\/\//i, ''));
-}
+/** `file:///a%20b.ext` -> `/a b.ext`. Throws for content:// and other non-local URIs. */
+export const toLocalPath = (uri: string): string =>
+  localPath(uri, 'Only local audio files are supported');
 
 /** Formats the user can pick, given which OGG encoder (if any) the FFmpeg build has. */
 export function availableFormats(oggCodec: OggCodec | null): AudioFormat[] {
@@ -207,15 +204,6 @@ export function outputName(inputName: string, format: AudioFormat, suffix = ''):
   const dot = inputName.lastIndexOf('.');
   const base = dot > 0 ? inputName.slice(0, dot) : inputName;
   return `${base || 'audio'}${suffix}${FORMATS[format].ext}`;
-}
-
-/** Last meaningful FFmpeg line, e.g. "Invalid data found when processing input". */
-export function lastLogLine(log: string): string {
-  const lines = log
-    .split('\n')
-    .map((l) => l.trim())
-    .filter(Boolean);
-  return lines[lines.length - 1] ?? '';
 }
 
 export function formatFFmpegError(code: number, log: string): string {

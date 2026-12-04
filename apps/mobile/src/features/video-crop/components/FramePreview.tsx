@@ -4,8 +4,7 @@ import { useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 
 import { Icon, radius, useTheme } from '@/core/ui';
-
-import type { PadBackground, PreviewLayout, Rotation } from '../lib/args';
+import type { PadBackground, PreviewLayout, Rotation } from '@everything/media/ffmpeg/video-crop';
 
 const MAX_HEIGHT = 380;
 const MASK = 'rgba(0,0,0,0.6)';

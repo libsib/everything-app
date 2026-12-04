@@ -1,7 +1,6 @@
 import { StyleSheet, Switch, View } from 'react-native';
 
 import { Card, Segmented, Text } from '@/core/ui';
-
 import {
   availableFormats,
   BITRATES,
@@ -10,7 +9,7 @@ import {
   type Bitrate,
   type EncodeOptions,
   type OggCodec,
-} from '../lib/args';
+} from '@everything/media/ffmpeg/audio-convert';
 
 type Props = {
   value: EncodeOptions;

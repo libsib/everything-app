@@ -2,9 +2,9 @@ import { activateKeepAwakeAsync, deactivateKeepAwake } from 'expo-keep-awake';
 import { useCallback, useEffect, useRef, useState } from 'react';
 
 import { deleteFile, fileSize, pickVideo, type PickedVideo } from '@/core/media';
+import type { Preset } from '@everything/media/video/compress';
 
 import { compressVideo, readVideoInfo, type CompressJob } from '../lib/engine';
-import type { Preset } from '../lib/presets';
 
 const KEEP_AWAKE_TAG = 'video-compress';
 

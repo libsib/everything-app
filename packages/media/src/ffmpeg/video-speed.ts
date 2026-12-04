@@ -2,6 +2,8 @@
  * Pure FFmpeg argument building for Video speed & mute (no native imports — unit-testable).
  */
 
+import { toLocalPath as localPath } from './local-path';
+
 export const SPEED_PRESETS = [
   { value: 0.25, label: '0.25×', hint: 'Slowest' },
   { value: 0.5, label: '0.5×', hint: 'Half' },
@@ -21,17 +23,9 @@ export type SpeedOptions = {
   hasAudio?: boolean;
 };
 
-/** `file:///a%20b.mp4` -> `/a b.mp4`. Throws for content:// and other non-local URIs. */
-export function toLocalPath(uri: string): string {
-  if (uri.startsWith('/')) return uri;
-  const match = /^([a-z][a-z0-9+.-]*):/i.exec(uri);
-  if (!match || match[1].toLowerCase() !== 'file') {
-    throw new Error(
-      `Only local video files are supported (got ${match ? `${match[1]}://` : uri}). Pick the file again.`,
-    );
-  }
-  return decodeURIComponent(uri.replace(/^file:\/\//i, ''));
-}
+/** `file:///a%20b.ext` -> `/a b.ext`. Throws for content:// and other non-local URIs. */
+export const toLocalPath = (uri: string): string =>
+  localPath(uri, 'Only local video files are supported');
 
 /**
  * FFmpeg's `atempo` filter only accepts values in [0.5, 2.0].

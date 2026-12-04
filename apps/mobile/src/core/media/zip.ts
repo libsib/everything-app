@@ -1,17 +1,13 @@
-import { zipSync, type Zippable } from 'fflate';
+import { buildStoredZip, type ZipEntry } from '@everything/zip';
 
 import { writeOutput, type OutputFile } from './output';
 
-export const ZIP_MIME = 'application/zip';
-
-export type ZipEntry = { name: string; bytes: Uint8Array };
+export { ZIP_MIME, type ZipEntry } from '@everything/zip';
 
 /**
- * Packs entries into one .zip in the output folder. Entries are stored, not deflated:
- * callers zip already-compressed files (PDF, JPEG), where deflate only costs time.
+ * Packs entries into one .zip in the output folder. Entries are stored, not deflated
+ * (see `buildStoredZip` in @everything/zip).
  */
 export async function writeZip(name: string, entries: readonly ZipEntry[]): Promise<OutputFile> {
-  const files: Zippable = {};
-  for (const e of entries) files[e.name] = [e.bytes, { level: 0 }];
-  return writeOutput(name.endsWith('.zip') ? name : `${name}.zip`, zipSync(files));
+  return writeOutput(name.endsWith('.zip') ? name : `${name}.zip`, buildStoredZip(entries));
 }

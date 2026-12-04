@@ -1,6 +1,6 @@
 /**
  * Self-checks for the pure FFmpeg arg builders (the repo has no test runner).
- * Run: bun src/features/audio-convert/lib/__tests__/args.check.ts
+ * Run: bun run --cwd packages/media test
  * Exits non-zero on the first failure.
  */
 import {
@@ -17,7 +17,7 @@ import {
   parseDurationMs,
   toLocalPath,
   type EncodeOptions,
-} from '../args';
+} from '../src/ffmpeg/audio-convert';
 
 let passed = 0;
 function check(name: string, fn: () => void) {

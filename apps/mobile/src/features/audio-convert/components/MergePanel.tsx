@@ -12,9 +12,6 @@ import {
   Text,
   useTheme,
 } from '@/core/ui';
-import { formatBytes, formatDuration } from '@everything/shared';
-
-import { useAudioItems, type AudioItem } from '../hooks/useAudioItems';
 import {
   CROSSFADES,
   crossfadeAllowed,
@@ -23,7 +20,10 @@ import {
   MIN_MERGE,
   type CrossfadeSec,
   type EncodeOptions,
-} from '../lib/args';
+} from '@everything/media/ffmpeg/audio-convert';
+import { formatBytes, formatDuration } from '@everything/shared';
+
+import { useAudioItems, type AudioItem } from '../hooks/useAudioItems';
 import { AUDIO_CONVERT_SUPPORTED, mergeAudio, type AudioResult } from '../lib/engine';
 
 const KEEP_AWAKE_TAG = 'audio-merge';
