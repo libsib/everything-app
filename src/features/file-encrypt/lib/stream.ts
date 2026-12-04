@@ -23,7 +23,7 @@ import {
   type Header,
   type ScryptParams,
 } from './format';
-import { deriveFileKey, type Secret } from './keys';
+import { deriveFileKey, type ScryptFn, type Secret } from './keys';
 
 type Aead = { encrypt(plain: Uint8Array): Uint8Array; decrypt(sealed: Uint8Array): Uint8Array };
 
@@ -107,12 +107,15 @@ export type EncryptSetup = {
   /** Only for tests: the app always uses DEFAULT_SCRYPT. */
   scrypt?: ScryptParams;
   onKdfProgress?: (fraction: number) => void;
+  /** scrypt implementation (defaults to pure JS). */
+  kdf?: ScryptFn;
+  isCancelled?: () => boolean;
 };
 
 /** Builds a fresh header (random salt and nonce prefix) and derives the file key. */
-export async function startEncrypt(
+export async function prepareEncrypt(
   setup: EncryptSetup,
-): Promise<{ header: Header; headerBytes: Uint8Array; sealer: ChunkSealer }> {
+): Promise<{ header: Header; headerBytes: Uint8Array; key: Uint8Array }> {
   const { cipher, secret, random } = setup;
   const header: Header = {
     cipher,
@@ -124,7 +127,21 @@ export async function startEncrypt(
     name: setup.name,
   };
   const headerBytes = encodeHeader(header);
-  const key = await deriveFileKey(secret, header, setup.onKdfProgress);
+  const key = await deriveFileKey(
+    secret,
+    header,
+    setup.onKdfProgress,
+    setup.kdf,
+    setup.isCancelled,
+  );
+  return { header, headerBytes, key };
+}
+
+/** prepareEncrypt plus a sealer for the JS chunk loop. */
+export async function startEncrypt(
+  setup: EncryptSetup,
+): Promise<{ header: Header; headerBytes: Uint8Array; sealer: ChunkSealer }> {
+  const { header, headerBytes, key } = await prepareEncrypt(setup);
   return { header, headerBytes, sealer: new ChunkSealer(header, headerBytes, key) };
 }
 
@@ -134,8 +151,10 @@ export async function startDecrypt(
   raw: Uint8Array,
   secret: Secret,
   onKdfProgress?: (fraction: number) => void,
+  kdf?: ScryptFn,
+  isCancelled?: () => boolean,
 ): Promise<ChunkOpener> {
-  const key = await deriveFileKey(secret, header, onKdfProgress);
+  const key = await deriveFileKey(secret, header, onKdfProgress, kdf, isCancelled);
   return new ChunkOpener(header, raw, key);
 }
 
@@ -156,11 +175,12 @@ export async function decryptBytes(
   data: Uint8Array,
   secret: Secret,
   onKdfProgress?: (fraction: number) => void,
+  kdf?: ScryptFn,
 ): Promise<{ plain: Uint8Array; header: Header }> {
   const { header, raw } = parseHeader(data);
   const body = data.subarray(raw.length);
   const count = cipherChunkCount(body.length, header.chunkSize);
-  const opener = await startDecrypt(header, raw, secret, onKdfProgress);
+  const opener = await startDecrypt(header, raw, secret, onKdfProgress, kdf);
   const full = header.chunkSize + TAG_LENGTH;
   const parts: Uint8Array[] = [];
   for (let i = 0; i < count; i++) {

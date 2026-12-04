@@ -7,6 +7,7 @@ import { File, FileMode, type FileHandle } from 'expo-file-system';
 import { deleteFile, reserveOutputPath, writeOutput, type OutputFile } from '@/core/media';
 import { utf8Decode, utf8Encode } from '@/core/utils/utf8';
 
+import { wipe } from './bytes';
 import { CancelledError, EncryptError } from './errors';
 import {
   cipherChunkCount,
@@ -21,14 +22,16 @@ import {
 } from './format';
 import {
   buildKeyFile,
+  deriveFileKey,
   KEY_FILE_EXTENSION,
   MAX_KEY_FILE_BYTES,
   parseKeyFile,
   type KeyFile,
   type Secret,
 } from './keys';
+import { nativeScrypt, nativeSupports, streamFileNative } from './native';
 import { randomBytes } from './random';
-import { startDecrypt, startEncrypt } from './stream';
+import { prepareEncrypt, startDecrypt, startEncrypt } from './stream';
 
 export type Progress = { phase: 'kdf' | 'chunks'; fraction: number };
 
@@ -108,6 +111,21 @@ async function pipe<T>(
   }
 }
 
+/** Runs a native seal/open into a fresh output file; deletes it on any failure. */
+async function nativePipe(
+  outputName: string,
+  run: (destUri: string) => Promise<unknown>,
+): Promise<OutputFile> {
+  const destUri = reserveOutputPath(outputName).uri;
+  try {
+    await run(destUri);
+  } catch (e) {
+    deleteFile(destUri);
+    throw e;
+  }
+  return { uri: destUri, name: outputName, size: new File(destUri).size };
+}
+
 export async function encryptFile(
   source: { uri: string; name: string },
   cipher: CipherId,
@@ -115,13 +133,44 @@ export async function encryptFile(
   { onProgress, isCancelled }: JobOptions = {},
 ): Promise<OutputFile> {
   const originalName = safeFileName(source.name, 'file');
-  const { header, headerBytes, sealer } = await startEncrypt({
+  const kdfProgress = (fraction: number) => onProgress?.({ phase: 'kdf', fraction });
+  const setup = {
     cipher,
     secret,
     name: originalName,
     random: randomBytes,
-    onKdfProgress: (fraction) => onProgress?.({ phase: 'kdf', fraction }),
-  });
+    onKdfProgress: kdfProgress,
+    kdf: nativeScrypt,
+    isCancelled,
+  };
+
+  if (nativeSupports(cipher)) {
+    const { header, headerBytes, key } = await prepareEncrypt(setup);
+    try {
+      if (isCancelled?.()) throw new CancelledError();
+      return await nativePipe(`${originalName}.enc`, (destUri) =>
+        streamFileNative(
+          'seal',
+          {
+            sourceUri: source.uri,
+            destUri,
+            header: headerBytes,
+            cipher,
+            key,
+            noncePrefix: header.noncePrefix,
+            chunkSize: header.chunkSize,
+            totalBytes: new File(source.uri).size,
+          },
+          (fraction) => onProgress?.({ phase: 'chunks', fraction }),
+          isCancelled,
+        ),
+      );
+    } finally {
+      wipe(key);
+    }
+  }
+
+  const { header, headerBytes, sealer } = await startEncrypt(setup);
   if (isCancelled?.()) {
     sealer.finish();
     throw new CancelledError();
@@ -163,15 +212,42 @@ export async function decryptFile(
   const bodyLength = new File(sourceUri).size - raw.length;
   // Fails fast on a cut-short file, before the slow password step.
   const count = cipherChunkCount(bodyLength, header.chunkSize);
-  const opener = await startDecrypt(header, raw, secret, (fraction) =>
-    onProgress?.({ phase: 'kdf', fraction }),
-  );
+  const kdfProgress = (fraction: number) => onProgress?.({ phase: 'kdf', fraction });
+  const originalName = safeFileName(header.name);
+
+  if (nativeSupports(header.cipher)) {
+    const key = await deriveFileKey(secret, header, kdfProgress, nativeScrypt, isCancelled);
+    try {
+      if (isCancelled?.()) throw new CancelledError();
+      const file = await nativePipe(originalName, (destUri) =>
+        streamFileNative(
+          'open',
+          {
+            sourceUri,
+            destUri,
+            header: raw,
+            cipher: header.cipher,
+            key,
+            noncePrefix: header.noncePrefix,
+            chunkSize: header.chunkSize,
+            totalBytes: new File(sourceUri).size,
+          },
+          (fraction) => onProgress?.({ phase: 'chunks', fraction }),
+          isCancelled,
+        ),
+      );
+      return { file, originalName };
+    } finally {
+      wipe(key);
+    }
+  }
+
+  const opener = await startDecrypt(header, raw, secret, kdfProgress, nativeScrypt, isCancelled);
   if (isCancelled?.()) {
     opener.finish();
     throw new CancelledError();
   }
 
-  const originalName = safeFileName(header.name);
   const { file } = await pipe(sourceUri, originalName, async (reader, writer) => {
     try {
       reader.offset = raw.length;

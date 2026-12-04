@@ -1,0 +1,6 @@
+{
+  "name": "file-crypto",
+  "version": "1.0.0",
+  "description": "Local Expo module: scrypt and chunked AEAD file encryption for the EVRYENC format (Android).",
+  "main": "index.ts"
+}

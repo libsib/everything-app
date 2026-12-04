@@ -40,6 +40,7 @@ import {
 import type { Secret } from '../lib/keys';
 import { randomBytes } from '../lib/random';
 import { passwordStrength } from '../lib/strength';
+import { nativeScrypt } from '../lib/native';
 import { decryptText, encryptText, peekArmored } from '../lib/text';
 import { manifest } from '../manifest';
 
@@ -211,10 +212,12 @@ export function FileEncryptScreen() {
             secret,
             random: randomBytes,
             onKdfProgress,
+            kdf: nativeScrypt,
+            isCancelled: () => job.cancelled,
           });
           return { kind: 'text', title: 'Encrypted text', text: armored, mono: true };
         }
-        const plain = await decryptText(text, secret, onKdfProgress);
+        const plain = await decryptText(text, secret, onKdfProgress, nativeScrypt);
         return { kind: 'text', title: 'Decrypted text', text: plain, mono: false };
       }
 
