@@ -42,16 +42,16 @@ Legend: ✅ shipped · 🔀 PR open · 🛠 next up · 💡 idea
 | ✅     | **Photo info & privacy**          | Image     | See a photo's hidden details (camera, date, location) and remove them before sharing.             |
 | ✅     | **Currency converter**            | Utilities | 30+ currencies from European Central Bank daily rates; last rates cached for offline use.         |
 
-## v0.11.0 — quick wins (in progress)
+## v0.11.0 — quick wins (shipped)
 
 Small tools built on engines the app already ships.
 
-| Status | Tool                        | Category  | What                                                                                    | Approach                                  |
-| ------ | --------------------------- | --------- | --------------------------------------------------------------------------------------- | ----------------------------------------- |
-| 🔀     | **Calculators**             | Utilities | EMI / loan, GST, percentage, age and bill-split calculators — offline.                  | Pure TS.                                  |
-| 🔀     | **Audio converter & merge** | Audio     | Convert MP3 / M4A / WAV / OGG with a bitrate choice; join several audio files into one. | FFmpeg module.                            |
-| 🔀     | **Crop & rotate video**     | Video     | Fit to 9:16 / 1:1 / 4:5 / 16:9 (crop or pad), rotate or flip a clip.                    | FFmpeg module.                            |
-| 🔀     | **Extract images from PDF** | PDF       | Pull the original embedded photos out of a PDF at full quality → gallery / zip.         | `@cantoo/pdf-lib` object walk (JPEG/PNG). |
+| Status | Tool                                                                                  | Category  | What                                                                                    | Approach                                  |
+| ------ | ------------------------------------------------------------------------------------- | --------- | --------------------------------------------------------------------------------------- | ----------------------------------------- |
+| ✅     | **Calculators** ([#35](https://github.com/libsib/everything-app/pull/35))             | Utilities | EMI / loan, GST, percentage, age and bill-split calculators — offline.                  | Pure TS.                                  |
+| ✅     | **Audio converter & merge** ([#34](https://github.com/libsib/everything-app/pull/34)) | Audio     | Convert MP3 / M4A / WAV / OGG with a bitrate choice; join several audio files into one. | FFmpeg module.                            |
+| ✅     | **Crop & rotate video** ([#36](https://github.com/libsib/everything-app/pull/36))     | Video     | Fit to 9:16 / 1:1 / 4:5 / 16:9 (crop or pad), rotate or flip a clip.                    | FFmpeg module.                            |
+| ✅     | **Extract images from PDF** ([#37](https://github.com/libsib/everything-app/pull/37)) | PDF       | Pull the original embedded photos out of a PDF at full quality → gallery / zip.         | `@cantoo/pdf-lib` object walk (JPEG/PNG). |
 
 ## v0.10.0 — encryption (shipped)
 
