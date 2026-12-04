@@ -6,15 +6,16 @@ import { Platform } from 'react-native';
 import { getVideoMetaData } from 'react-native-compressor';
 
 import { baseName, reserveOutputPath, VIDEO_MIME, type OutputFile } from '@/core/media';
-
-import FFmpeg from '../../../../modules/ffmpeg';
+import { lastLogLine } from '@everything/media/ffmpeg/log';
 import {
   buildSpeedArgs,
   expectedOutputDurationSec,
   outputSuffix,
   toLocalPath,
   type SpeedOptions,
-} from './args';
+} from '@everything/media/ffmpeg/video-speed';
+
+import FFmpeg from '../../../../modules/ffmpeg';
 
 export type VideoInfo = { durationMs: number; width: number; height: number };
 
@@ -43,15 +44,6 @@ function removeQuietly(uri: string) {
   } catch {
     // best-effort cleanup
   }
-}
-
-/** Last meaningful FFmpeg line, e.g. "Invalid data found when processing input". */
-function lastLogLine(log: string): string {
-  const lines = log
-    .split('\n')
-    .map((l) => l.trim())
-    .filter(Boolean);
-  return lines[lines.length - 1] ?? '';
 }
 
 function isAudioStreamMissingError(log: string): boolean {

@@ -10,8 +10,7 @@ import {
   type OutputFile,
   type PickedImage,
 } from '@/core/media';
-
-import { coverSize, type Rect } from './layouts';
+import { coverSize, type Rect } from '@everything/media/image/collage';
 
 export type CanvasViewRef = ComponentRef<typeof View>;
 

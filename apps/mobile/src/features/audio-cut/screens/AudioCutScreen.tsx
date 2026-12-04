@@ -14,20 +14,20 @@ import {
   Text,
   useTheme,
 } from '@/core/ui';
-import { formatBytes, formatTimestamp } from '@everything/shared';
-
-import { AudioTimeline } from '../components/AudioTimeline';
-import { EdgeControls } from '../components/EdgeControls';
-import { useAudioPreview } from '../hooks/useAudioPreview';
-import { copyTarget, type Bitrate, type CutFormat } from '../lib/args';
-import { CUT_SUPPORTED, cutAudio } from '../lib/engine';
+import { copyTarget, type Bitrate, type CutFormat } from '@everything/media/ffmpeg/audio-cut';
 import {
   fullSelection,
   ringtoneSelection,
   withEnd,
   withStart,
   type Selection,
-} from '../lib/selection';
+} from '@everything/media/audio/cut-selection';
+import { formatBytes, formatTimestamp } from '@everything/shared';
+
+import { AudioTimeline } from '../components/AudioTimeline';
+import { EdgeControls } from '../components/EdgeControls';
+import { useAudioPreview } from '../hooks/useAudioPreview';
+import { CUT_SUPPORTED, cutAudio } from '../lib/engine';
 import { manifest } from '../manifest';
 
 type Source = { uri: string; name: string; size: number };

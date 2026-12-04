@@ -1,7 +1,8 @@
 import { Pressable, StyleSheet, View } from 'react-native';
 
+import { estimateOutputBytes, PRESETS, type PresetId } from '@everything/media/video/compress';
+
 import { cardShadow, formatBytes, radius, spacing, Text, useTheme } from '../ui';
-import { estimateOutputBytes, PRESETS, type PresetId } from '../lib/presets';
 
 type Props = {
   value: PresetId;

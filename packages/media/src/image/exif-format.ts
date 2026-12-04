@@ -1,5 +1,3 @@
-import { Platform } from 'react-native';
-
 import type { ExifInfo, GpsInfo } from './exif';
 
 export type Row = { label: string; value: string };
@@ -21,11 +19,6 @@ export function formatCoords({ latitude, longitude }: GpsInfo): string {
   const lat = `${Math.abs(latitude).toFixed(5)}° ${latitude < 0 ? 'S' : 'N'}`;
   const lng = `${Math.abs(longitude).toFixed(5)}° ${longitude < 0 ? 'W' : 'E'}`;
   return `${lat}, ${lng}`;
-}
-
-export function mapsUrl({ latitude, longitude }: GpsInfo): string {
-  const ll = `${latitude},${longitude}`;
-  return Platform.OS === 'ios' ? `https://maps.apple.com/?ll=${ll}&q=${ll}` : `geo:${ll}?q=${ll}`;
 }
 
 const ORIENTATION: Record<number, string> = {

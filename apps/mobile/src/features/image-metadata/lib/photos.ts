@@ -3,8 +3,12 @@ import { File, FileMode } from 'expo-file-system';
 import * as ImagePicker from 'expo-image-picker';
 
 import type { PickedImage } from '@/core/media';
-
-import { detectImageKind, parseJpegExif, type ExifInfo, type ImageKind } from './exif';
+import {
+  detectImageKind,
+  parseJpegExif,
+  type ExifInfo,
+  type ImageKind,
+} from '@everything/media/image/exif';
 
 /** EXIF lives near the start of a JPEG; never read whole multi-MB photos. */
 const HEAD_BYTES = 256 * 1024;

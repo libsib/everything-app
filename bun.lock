@@ -17,6 +17,7 @@
         "@everything/calc": "workspace:*",
         "@everything/catalog": "workspace:*",
         "@everything/crypto": "workspace:*",
+        "@everything/media": "workspace:*",
         "@everything/qr": "workspace:*",
         "@everything/shared": "workspace:*",
         "@everything/zip": "workspace:*",
@@ -81,6 +82,10 @@
         "@noble/ciphers": "^2.4.0",
         "@noble/hashes": "^2.4.0",
       },
+    },
+    "packages/media": {
+      "name": "@everything/media",
+      "version": "0.0.0",
     },
     "packages/qr": {
       "name": "@everything/qr",
@@ -276,6 +281,8 @@
     "@everything/catalog": ["@everything/catalog@workspace:packages/catalog"],
 
     "@everything/crypto": ["@everything/crypto@workspace:packages/crypto"],
+
+    "@everything/media": ["@everything/media@workspace:packages/media"],
 
     "@everything/mobile": ["@everything/mobile@workspace:apps/mobile"],
 

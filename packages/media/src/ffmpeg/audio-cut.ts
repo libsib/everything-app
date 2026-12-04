@@ -2,6 +2,8 @@
  * Pure FFmpeg argument building for the audio cutter (no native imports — unit-testable).
  */
 
+import { toLocalPath as localPath } from './local-path';
+
 export type CutFormat = 'm4a' | 'mp3' | 'copy';
 export type Bitrate = '128' | '192';
 
@@ -49,17 +51,8 @@ export function outputTarget(fileName: string, format: CutFormat): Target | null
   return format === 'copy' ? copyTarget(fileName) : ENCODED[format];
 }
 
-/** `file:///a%20b.mp3` -> `/a b.mp3`. Throws for content:// and other non-local URIs. */
-export function toLocalPath(uri: string): string {
-  if (uri.startsWith('/')) return uri;
-  const match = /^([a-z][a-z0-9+.-]*):/i.exec(uri);
-  if (!match || match[1].toLowerCase() !== 'file') {
-    throw new Error(
-      `Only local files can be cut (got ${match ? `${match[1]}://` : uri}). Pick the file again.`,
-    );
-  }
-  return decodeURIComponent(uri.replace(/^file:\/\//i, ''));
-}
+/** `file:///a%20b.ext` -> `/a b.ext`. Throws for content:// and other non-local URIs. */
+export const toLocalPath = (uri: string): string => localPath(uri, 'Only local files can be cut');
 
 const sec = (n: number) => Math.max(0, n).toFixed(3);
 

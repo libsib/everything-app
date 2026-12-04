@@ -24,9 +24,7 @@ import {
   TextField,
   useTheme,
 } from '@/core/ui';
-import { formatBytes, percentSaved } from '@everything/shared';
 import { useTask } from '@/core/utils/useTask';
-
 import {
   DIMENSION_PRESETS,
   KB_TARGET_OPTIONS,
@@ -35,7 +33,9 @@ import {
   type DimensionPresetId,
   type KbTargetOption,
   type PresetMode,
-} from '../lib/presets';
+} from '@everything/media/image/presets';
+import { formatBytes, percentSaved } from '@everything/shared';
+
 import { resizeImages, type ResizeResult } from '../lib/resize';
 import { manifest } from '../manifest';
 

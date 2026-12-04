@@ -2,9 +2,9 @@ import type { Ref } from 'react';
 import { Image, Pressable, StyleSheet, View } from 'react-native';
 
 import { useTheme } from '@/core/ui';
+import { cellRect, designScale, type Cell } from '@everything/media/image/collage';
 
 import type { CanvasViewRef } from '../lib/engine';
-import { cellRect, designScale, type Cell } from '../lib/layouts';
 
 type Props = {
   cells: readonly Cell[];

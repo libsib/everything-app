@@ -22,13 +22,7 @@ import {
   Text,
   useTheme,
 } from '@/core/ui';
-import { formatBytes } from '@everything/shared';
 import { useTask } from '@/core/utils/useTask';
-
-import { CollageCanvas } from '../components/CollageCanvas';
-import { ColorSwatches } from '../components/ColorSwatches';
-import { LayoutPicker } from '../components/LayoutPicker';
-import { captureCollage, prepareSources, type CanvasViewRef } from '../lib/engine';
 import {
   ASPECT_OPTIONS,
   BACKGROUNDS,
@@ -45,7 +39,13 @@ import {
   type AspectId,
   type RadiusOption,
   type SpacingOption,
-} from '../lib/layouts';
+} from '@everything/media/image/collage';
+import { formatBytes } from '@everything/shared';
+
+import { CollageCanvas } from '../components/CollageCanvas';
+import { ColorSwatches } from '../components/ColorSwatches';
+import { LayoutPicker } from '../components/LayoutPicker';
+import { captureCollage, prepareSources, type CanvasViewRef } from '../lib/engine';
 import { manifest } from '../manifest';
 
 const PREVIEW_MAX_HEIGHT = 460;

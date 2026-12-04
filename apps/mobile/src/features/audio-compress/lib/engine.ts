@@ -11,8 +11,7 @@ import {
   type OutputFile,
   type PickedFile,
 } from '@/core/media';
-
-import type { AudioPreset } from './presets';
+import type { AudioPreset } from '@everything/media/audio/compress';
 
 export type AudioCompressResult = {
   output: OutputFile | null;
