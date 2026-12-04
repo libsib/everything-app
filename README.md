@@ -76,7 +76,7 @@ Current version: **0.11.0** · **[Download Android APK (Releases)](https://githu
 
 **Platform & infrastructure**
 
-- Feature-isolated architecture, enforced by ESLint (see [AGENTS.md](AGENTS.md)), plus `modules/` for local Expo native modules.
+- Feature-isolated architecture, enforced by ESLint (see [apps/mobile/AGENTS.md](apps/mobile/AGENTS.md)), plus `apps/mobile/modules/` for local Expo native modules.
 - Home screen with category chips (`Utilities`, `PDF`, `Video`, `Image`, `Audio`, `All`), search, and a utility drawer.
 - **Share to Everything** (Android): share links, videos, PDFs, images, or audio from other apps straight into the matching tool (`expo-sharing`).
 - Custom app icon, Android adaptive icons, and splash screen.
@@ -84,7 +84,7 @@ Current version: **0.11.0** · **[Download Android APK (Releases)](https://githu
 - Shared output flow for every tool: Share, plus **Save to folder** on Android.
 - Light/dark theme following the system.
 - Versioning from `package.json` → app version, Android `versionCode`, iOS `buildNumber`.
-- Local APK build script → `dist/everything-v<version>-<code>-<type>.apk`.
+- Local APK build script → `apps/mobile/dist/everything-v<version>-<code>-<type>.apk`.
 
 ### Verification so far
 
@@ -137,6 +137,16 @@ Current version: **0.11.0** · **[Download Android APK (Releases)](https://githu
 
 ---
 
+## Repo layout
+
+This is a bun-workspaces monorepo:
+
+- `apps/mobile`: the Expo app.
+- `apps/web`: the website. Not started yet.
+- `packages/`: shared code. Empty for now.
+
+All commands below run from the repo root and forward to `apps/mobile`.
+
 ## Develop
 
 ```bash
@@ -146,14 +156,14 @@ bun run android           # build + run a dev build on a connected device/emulat
 bun run lint && bun run typecheck && bun run fmt:check
 ```
 
-Run `bun start` once after cloning — typed routes are generated into `.expo/types`, and `tsc` fails on new routes until they exist.
+Run `bun start` once after cloning — typed routes are generated into `apps/mobile/.expo/types`, and `tsc` fails on new routes until they exist.
 
 ## Build an APK locally
 
 ```bash
 bun run version:patch     # or version:minor for new tools
-bun run build:apk         # release, arm64 → dist/
-adb install -r dist/everything-v<version>-<code>-release.apk
+bun run build:apk         # release, arm64 → apps/mobile/dist/
+adb install -r apps/mobile/dist/everything-v<version>-<code>-release.apk
 ```
 
-See [AGENTS.md](AGENTS.md) for architecture rules, adding a feature, and versioning details.
+See [apps/mobile/AGENTS.md](apps/mobile/AGENTS.md) for architecture rules, adding a feature, and versioning details.
