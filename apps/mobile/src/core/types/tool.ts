@@ -1,23 +1,22 @@
+import type { ToolInfo } from '@everything/catalog';
 import type { Href } from 'expo-router';
 
 import type { IconName } from '../ui/Icon';
 
-/** `general` holds cross-media tools (e.g. the compress hub). */
-export type ToolCategory = 'general' | 'video' | 'audio' | 'pdf' | 'image';
+export type { ToolCategory } from '@everything/catalog';
 
 /**
- * Every feature exports one of these. The home screen and registry only
- * know about manifests — never about a feature's internals.
+ * Every feature exports one of these: the shared catalog entry (`@everything/catalog`)
+ * plus app-only routing. The home screen and registry only know about manifests —
+ * never about a feature's internals.
+ *
+ * Build it as `{ ...getTool('<id>'), href: '/tools/<id>' }`: `getTool` returns the
+ * literal-typed entry, so a catalog icon that isn't a MaterialCommunityIcons name
+ * fails to type-check here.
  */
-export type ToolManifest = {
-  id: string;
-  title: string;
-  description: string;
-  category: ToolCategory;
+export interface ToolManifest extends ToolInfo {
   /** MaterialCommunityIcons name. */
   icon: IconName;
-  /** Optional extra search terms (formats, synonyms, actions). */
-  keywords?: readonly string[];
   /** Route that opens the tool. Omit for "coming soon" entries. */
   href?: Href;
-};
+}
