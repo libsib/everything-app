@@ -2,58 +2,14 @@
  * Shared PDF helpers. Features import PDF functionality from here,
  * never from '@cantoo/pdf-lib' directly, so the library can be swapped in one place.
  */
-import {
-  decodePDFRawStream,
-  degrees,
-  EncryptedPDFError,
-  PDFArray,
-  PDFCheckBox,
-  PDFContentStream,
-  PDFDict,
-  PDFDocument,
-  PDFDropdown,
-  PDFHexString,
-  PDFName,
-  PDFNumber,
-  PDFOptionList,
-  PDFPage,
-  PDFRadioGroup,
-  PDFRawStream,
-  PDFRef,
-  PDFStream,
-  PDFString,
-  PDFTextField,
-  rgb,
-  StandardFonts,
-} from '@cantoo/pdf-lib';
 import { File } from 'expo-file-system';
 
 import { writeOutput, type OutputFile } from '../media/output';
+import { EncryptedPDFError, PDFDocument } from './pdfLib';
 import { stripEncryptionLeftovers } from './security';
 
-export {
-  decodePDFRawStream,
-  degrees,
-  PDFArray,
-  PDFCheckBox,
-  PDFContentStream,
-  PDFDict,
-  PDFDocument,
-  PDFDropdown,
-  PDFHexString,
-  PDFName,
-  PDFNumber,
-  PDFOptionList,
-  PDFPage,
-  PDFRadioGroup,
-  PDFRawStream,
-  PDFRef,
-  PDFStream,
-  PDFString,
-  PDFTextField,
-  rgb,
-  StandardFonts,
-};
+export * from './images';
+export * from './pdfLib';
 export * from './security';
 export * from './thumbnails';
 export * from './usePdfPreview';

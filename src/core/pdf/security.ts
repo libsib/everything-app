@@ -2,7 +2,7 @@
  * Password support for PDFs. pdf-lib needs `crypto.getRandomValues` to encrypt;
  * React Native doesn't ship one, so we install expo-crypto's here on first use.
  */
-import { PDFDict, PDFName, PDFRawStream, type PDFDocument } from '@cantoo/pdf-lib';
+import { PDFDict, PDFName, PDFRawStream, type PDFDocument } from './pdfLib';
 import { getRandomValues } from 'expo-crypto';
 
 function ensureRandomValues() {
