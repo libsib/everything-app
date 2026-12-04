@@ -305,7 +305,7 @@ const TOOL_LIST = [
     category: 'pdf',
     icon: 'file-multiple-outline',
     keywords: ['join', 'combine', 'concat', 'append', 'binder'],
-    platforms: ['android', 'ios'],
+    platforms: ['android', 'ios', 'web'],
   },
   {
     id: 'pdf-split',
@@ -314,7 +314,7 @@ const TOOL_LIST = [
     category: 'pdf',
     icon: 'file-document-multiple-outline',
     keywords: ['cut', 'slice', 'pages', 'delete', 'extract', 'separate'],
-    platforms: ['android', 'ios'],
+    platforms: ['android', 'ios', 'web'],
   },
   {
     id: 'pdf-to-images',
@@ -351,7 +351,7 @@ const TOOL_LIST = [
     category: 'pdf',
     icon: 'rotate-right',
     keywords: ['turn', 'flip', 'orientation', '90', '180', 'landscape', 'portrait'],
-    platforms: ['android', 'ios'],
+    platforms: ['android', 'ios', 'web'],
   },
   {
     id: 'pdf-organize',
@@ -360,7 +360,7 @@ const TOOL_LIST = [
     category: 'pdf',
     icon: 'view-grid-outline',
     keywords: ['reorder', 'rearrange', 'sort', 'move', 'delete', 'remove', 'duplicate', 'pages'],
-    platforms: ['android', 'ios'],
+    platforms: ['android', 'ios', 'web'],
   },
   {
     id: 'doc-scan',
@@ -424,7 +424,7 @@ const TOOL_LIST = [
       'draft',
       'sample',
     ],
-    platforms: ['android', 'ios'],
+    platforms: ['android', 'ios', 'web'],
   },
   {
     id: 'pdf-sign',
@@ -451,7 +451,7 @@ const TOOL_LIST = [
     category: 'pdf',
     icon: 'file-lock-outline',
     keywords: ['password', 'protect', 'encrypt', 'decrypt', 'unlock', 'secure', 'remove password'],
-    platforms: ['android', 'ios'],
+    platforms: ['android', 'ios', 'web'],
   },
   {
     id: 'image-convert',
