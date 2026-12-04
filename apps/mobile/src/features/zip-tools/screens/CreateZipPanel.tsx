@@ -15,12 +15,16 @@ import {
   useTheme,
 } from '@/core/ui';
 import { formatBytes } from '@everything/shared';
+import {
+  defaultArchiveName,
+  MAX_ZIP_BYTES,
+  toArchiveFileName,
+  type Compression,
+} from '@everything/zip';
 import { useTask } from '@/core/utils/useTask';
 
 import { createZip } from '../lib/engine';
-import { defaultArchiveName, toArchiveFileName } from '../lib/names';
 import { pickFilesForZip, pickMediaForZip } from '../lib/pick';
-import { MAX_ZIP_BYTES, type Compression } from '../lib/write';
 
 const COMPRESSION = [
   { value: 'store', label: 'Store', hint: 'Fastest' },

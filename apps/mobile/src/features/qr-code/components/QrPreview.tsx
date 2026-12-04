@@ -2,8 +2,9 @@ import type { Ref } from 'react';
 import { StyleSheet, View } from 'react-native';
 import Svg, { Path } from 'react-native-svg';
 
+import type { QrMatrix } from '@everything/qr';
+
 import type { QrViewRef } from '../lib/engine';
-import type { QrMatrix } from '../lib/qr';
 
 /** Quiet zone around the code, in modules (the spec asks for 4). */
 const QUIET = 4;

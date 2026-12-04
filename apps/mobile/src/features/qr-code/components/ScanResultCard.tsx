@@ -3,10 +3,10 @@ import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
 import { Button, Card, IconButton, radius, spacing, Text, useTheme } from '@/core/ui';
+import { barcodeLabel, parseScan } from '@everything/qr';
 
 import { openScanAction, shareScanData } from '../lib/actions';
 import type { ScanHit } from '../lib/engine';
-import { barcodeLabel, parseScan } from '../lib/parse';
 
 type Props = { hit: ScanHit; onScanAgain: () => void };
 

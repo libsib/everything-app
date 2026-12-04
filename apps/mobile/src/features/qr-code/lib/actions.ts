@@ -1,6 +1,6 @@
 import { Alert, Linking, Share } from 'react-native';
 
-import type { ScanAction } from './parse';
+import type { ScanAction } from '@everything/qr';
 
 async function openUrl(url: string): Promise<void> {
   try {

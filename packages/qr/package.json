@@ -1,0 +1,21 @@
+{
+  "name": "@everything/qr",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Pure TypeScript QR helpers: payload builders (Wi-Fi, contact, link), scan parsing, QR matrix, scan history logic.",
+  "main": "src/index.ts",
+  "types": "src/index.ts",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit -p .",
+    "test": "bun test/qr.check.ts"
+  },
+  "dependencies": {
+    "qrcode": "^1.5.4"
+  },
+  "devDependencies": {
+    "@types/qrcode": "^1.5.6"
+  }
+}

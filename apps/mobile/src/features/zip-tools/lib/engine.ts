@@ -2,9 +2,15 @@
 import { Directory, File, FileMode, type FileHandle } from 'expo-file-system';
 
 import { baseName, deleteFile, reserveOutputPath, type OutputFile } from '@/core/media';
-
-import { extractItem, readZipIndex, type ByteSource, type ZipIndex, type ZipItem } from './read';
-import { streamZip, type Compression } from './write';
+import {
+  extractItem,
+  readZipIndex,
+  streamZip,
+  type ByteSource,
+  type Compression,
+  type ZipIndex,
+  type ZipItem,
+} from '@everything/zip';
 
 export type ZipInputFile = { uri: string; name: string; size: number };
 
