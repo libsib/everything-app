@@ -17,11 +17,11 @@
     "version:major": "npm version major --no-git-tag-version"
   },
   "dependencies": {
-    "@cantoo/pdf-lib": "^2.11.1",
     "@everything/calc": "workspace:*",
     "@everything/catalog": "workspace:*",
     "@everything/crypto": "workspace:*",
     "@everything/media": "workspace:*",
+    "@everything/pdf": "workspace:*",
     "@everything/qr": "workspace:*",
     "@everything/shared": "workspace:*",
     "@everything/zip": "workspace:*",
@@ -47,7 +47,6 @@
     "expo-system-ui": "~58.0.7",
     "expo-video": "~58.0.14",
     "expo-video-thumbnails": "~58.0.3",
-    "fflate": "^0.8.3",
     "react": "19.3.0",
     "react-native": "0.88.1",
     "react-native-compressor": "^2.0.6",

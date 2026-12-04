@@ -1,12 +1,18 @@
 import { useState } from 'react';
 import { Image, StyleSheet, View, type LayoutChangeEvent } from 'react-native';
 import Svg, { Path } from 'react-native-svg';
+import {
+  INK,
+  layoutSignature,
+  PEN_WIDTH,
+  strokePath,
+  type Box,
+  type Placement,
+  type Signature,
+} from '@everything/pdf/sign';
 
 import type { PdfThumb } from '@/core/pdf';
 import { Text, useTheme } from '@/core/ui';
-
-import { layoutSignature, type Placement } from '../lib/placement';
-import { INK, PEN_WIDTH, strokePath, type Box, type Signature } from '../lib/signature';
 
 type Props = {
   thumb: PdfThumb | undefined;

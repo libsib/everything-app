@@ -1,8 +1,7 @@
 /**
  * Decides how (or whether) an image XObject can be exported, from its dictionary alone.
- * Imports the pure PDF modules directly (not '@/core/pdf') so the bun check can run it.
  */
-import { imageFilters, isCmykImage } from '@/core/pdf/images';
+import { imageFilters, isCmykImage } from '../core/images';
 import {
   decodePDFRawStream,
   PDFArray,
@@ -13,7 +12,7 @@ import {
   PDFRawStream,
   PDFStream,
   PDFString,
-} from '@/core/pdf/pdfLib';
+} from '../core/pdfLib';
 
 import type { PredictorParams } from './pixels';
 

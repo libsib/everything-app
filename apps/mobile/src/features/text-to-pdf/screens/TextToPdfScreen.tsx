@@ -1,6 +1,7 @@
 import { Stack } from 'expo-router';
 import { useState } from 'react';
 import { Alert, StyleSheet, TextInput } from 'react-native';
+import type { FontSize, PageSize } from '@everything/pdf/text-to-pdf';
 
 import { baseName } from '@/core/media';
 import { errorMessage, PDF_MIME } from '@/core/pdf';
@@ -19,7 +20,6 @@ import { useTask } from '@/core/utils/useTask';
 
 import { textToPdf, type TextPdfResult } from '../lib/build';
 import { pickTextFile } from '../lib/importText';
-import type { FontSize, PageSize } from '../lib/layout';
 import { manifest } from '../manifest';
 
 const PAGE_SIZES = [

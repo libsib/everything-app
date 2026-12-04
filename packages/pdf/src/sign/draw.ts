@@ -5,7 +5,8 @@
  * point is mapped back into the page's own coordinates, so the signature lands where the
  * preview shows it, upright, on rotated pages and pages with an offset CropBox.
  */
-import { degrees, PdfError, rgb, StandardFonts, type PDFDocument } from '@/core/pdf';
+import { PdfError } from '../core/errors';
+import { degrees, rgb, StandardFonts, type PDFDocument } from '../core/pdfLib';
 
 import { layoutSignature, type Placement } from './placement';
 import { INK, PEN_WIDTH, signatureBounds, strokePath, type Signature } from './signature';

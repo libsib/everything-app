@@ -1,6 +1,16 @@
 import { Stack, useLocalSearchParams } from 'expo-router';
 import { useCallback, useState } from 'react';
 import { ActivityIndicator, StyleSheet, Switch, View } from 'react-native';
+import {
+  formatSignDate,
+  layoutSignature,
+  NUDGE_STEP,
+  signatureBounds,
+  SIZE_OPTIONS,
+  SPOT_OPTIONS,
+  type Placement,
+  type Signature,
+} from '@everything/pdf/sign';
 
 import { parseSharedFiles, toPickedFiles, type OutputFile } from '@/core/media';
 import { LARGE_PDF_BYTES, PDF_MIME, usePdfPreview } from '@/core/pdf';
@@ -22,15 +32,7 @@ import { useTask } from '@/core/utils/useTask';
 
 import { SignaturePad } from '../components/SignaturePad';
 import { SignaturePreview } from '../components/SignaturePreview';
-import {
-  layoutSignature,
-  NUDGE_STEP,
-  SIZE_OPTIONS,
-  SPOT_OPTIONS,
-  type Placement,
-} from '../lib/placement';
 import { signPdf } from '../lib/sign';
-import { formatSignDate, signatureBounds, type Signature } from '../lib/signature';
 import { manifest } from '../manifest';
 
 type Scope = 'page' | 'all';

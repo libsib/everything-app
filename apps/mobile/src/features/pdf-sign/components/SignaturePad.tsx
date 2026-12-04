@@ -9,9 +9,6 @@ import {
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Svg, { Path } from 'react-native-svg';
-
-import { Button, radius, Segmented, spacing, Text, useTheme } from '@/core/ui';
-
 import {
   INK,
   INK_OPTIONS,
@@ -21,7 +18,9 @@ import {
   type Point,
   type Signature,
   type Stroke,
-} from '../lib/signature';
+} from '@everything/pdf/sign';
+
+import { Button, radius, Segmented, spacing, Text, useTheme } from '@/core/ui';
 
 type Props = {
   visible: boolean;

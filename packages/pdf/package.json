@@ -1,0 +1,25 @@
+{
+  "name": "@everything/pdf",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Platform-independent PDF tools on top of pdf-lib (load/encrypt, page ops, stamp, sign, forms, compress planning, image/text extraction, text/images to PDF). Pure TypeScript (runs in RN, browsers, bun).",
+  "main": "src/index.ts",
+  "types": "src/index.ts",
+  "exports": {
+    ".": "./src/index.ts",
+    "./stamp": "./src/stamp/index.ts",
+    "./sign": "./src/sign/index.ts",
+    "./text-to-pdf": "./src/text-to-pdf/index.ts",
+    "./images-to-pdf": "./src/images-to-pdf.ts",
+    "./images": "./src/images/index.ts",
+    "./text": "./src/text/index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit -p .",
+    "test": "bun test/pdf.check.ts && bun test/extract-images.check.ts"
+  },
+  "dependencies": {
+    "@cantoo/pdf-lib": "^2.11.1",
+    "fflate": "^0.8.3"
+  }
+}

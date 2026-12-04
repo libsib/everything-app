@@ -6,9 +6,9 @@
  *   alpha channel) are decoded and re-encoded as lossless PNG.
  * - Everything else (CCITT, JBIG2, masks, CMYK raw, 16-bit…) is counted as skipped.
  *
- * Pure: works on a PDFDocument, no Expo imports, so the bun check can run it.
+ * Works on a PDFDocument; the caller decides where the image bytes go.
  */
-import { isImageStream } from '@/core/pdf/images';
+import { isImageStream } from '../core/images';
 import {
   decodePDFRawStream,
   PDFDict,
@@ -16,7 +16,7 @@ import {
   PDFRawStream,
   PDFRef,
   type PDFDocument,
-} from '@/core/pdf/pdfLib';
+} from '../core/pdfLib';
 
 import { classifyImage, classifySoftMask, type ImagePlan, type SkipReason } from './classify';
 import { encodePng, type PngChannels } from './png';
