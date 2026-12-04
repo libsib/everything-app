@@ -5,7 +5,8 @@
  * after the page's /Rotate is applied — and then mapped back into the page's own
  * coordinate space, so a rotated page still gets upright text in the right spot.
  */
-import { degrees, PdfError, rgb, StandardFonts, type PDFDocument } from '@/core/pdf';
+import { PdfError } from '../core/errors';
+import { degrees, rgb, StandardFonts, type PDFDocument } from '../core/pdfLib';
 
 import type { NumberOptions, WatermarkOptions, WatermarkStrength } from './options';
 

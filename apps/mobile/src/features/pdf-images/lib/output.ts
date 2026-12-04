@@ -3,6 +3,7 @@
  * output cache, then save to the gallery or pack a zip.
  */
 import { File } from 'expo-file-system';
+import { extractImages, type ExtractedFormat, type ExtractSummary } from '@everything/pdf/images';
 
 import {
   baseName,
@@ -14,8 +15,6 @@ import {
   type PickedFile,
 } from '@/core/media';
 import { loadPdf } from '@/core/pdf';
-
-import { extractImages, type ExtractedFormat, type ExtractSummary } from './extract';
 
 /** Images smaller than this on either side (icons, rules, bullets) are hidden by default. */
 export const SMALL_IMAGE_PX = 64;

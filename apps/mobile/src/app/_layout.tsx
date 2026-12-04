@@ -1,3 +1,6 @@
+// First import: installs the crypto.getRandomValues polyfill before any PDF code runs.
+import '@/core/pdf/security';
+
 import { router, Stack } from 'expo-router';
 import { useIncomingShare } from 'expo-sharing';
 import { StatusBar } from 'expo-status-bar';

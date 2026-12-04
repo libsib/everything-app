@@ -1,5 +1,6 @@
 import { Stack, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
+import { LEVEL_OPTIONS, LEVELS, type CompressLevel } from '@everything/pdf';
 
 import { parseSharedFiles, pickPdfs, toPickedFiles, type PickedFile } from '@/core/media';
 import { LARGE_PDF_BYTES, PDF_MIME } from '@/core/pdf';
@@ -17,7 +18,6 @@ import { formatBytes, percentSaved } from '@everything/shared';
 import { useTask } from '@/core/utils/useTask';
 
 import { compressPdf, type CompressResult } from '../lib/compress';
-import { LEVEL_OPTIONS, LEVELS, type CompressLevel } from '../lib/presets';
 import { manifest } from '../manifest';
 
 export function CompressPdfScreen() {

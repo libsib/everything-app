@@ -1,14 +1,11 @@
-import { baseName, type OutputFile, type PickedFile } from '@/core/media';
 import {
-  loadPdf,
   PDFCheckBox,
-  PDFDocument,
   PDFDropdown,
   PDFOptionList,
   PDFRadioGroup,
   PDFTextField,
-  savePdf,
-} from '@/core/pdf';
+  type PDFDocument,
+} from './core/pdfLib';
 
 export type TextFormField = {
   name: string;
@@ -54,11 +51,6 @@ export type InspectedPdfForm = {
   initialValues: FormFieldValues;
 };
 
-export type FillFormResult = {
-  output: OutputFile;
-  flattened: boolean;
-};
-
 type PdfForm = ReturnType<PDFDocument['getForm']>;
 
 function safeGetText(field: PDFTextField): string {
@@ -77,8 +69,7 @@ function valuesEqual(a: FormFieldValue | undefined, b: FormFieldValue | undefine
 }
 
 /** Reads page count and all supported AcroForm fields from a PDF. */
-export async function inspectPdfForm(uri: string): Promise<InspectedPdfForm> {
-  const doc = await loadPdf(uri);
+export function inspectForm(doc: PDFDocument): InspectedPdfForm {
   const pageCount = doc.getPageCount();
   const form = doc.getForm();
   const fields: FormField[] = [];
@@ -167,7 +158,7 @@ function applyFieldValues(
 /**
  * Updates appearance streams safely. Some PDFs contain non-WinAnsi characters or malformed
  * appearance dictionaries that cause Helvetica encoding to throw; falling back per-field keeps
- * remaining fields rendered and marks failing ones clean so `savePdf` doesn't re-throw.
+ * remaining fields rendered and marks failing ones clean so saving doesn't re-throw.
  */
 function safeUpdateAppearances(form: PdfForm): void {
   try {
@@ -191,14 +182,13 @@ function safeUpdateAppearances(form: PdfForm): void {
   }
 }
 
-/** Applies edited form values, updates appearances, optionally flattens, and saves a new PDF. */
-export async function fillPdfForm(
-  file: PickedFile,
+/** Applies edited form values to `doc` in place, updates appearances and optionally flattens. */
+export function fillForm(
+  doc: PDFDocument,
   values: FormFieldValues,
   initialValues: FormFieldValues,
   options: { flatten: boolean },
-): Promise<FillFormResult> {
-  const doc = await loadPdf(file.uri);
+): void {
   const form = doc.getForm();
 
   applyFieldValues(form, values, initialValues);
@@ -207,7 +197,4 @@ export async function fillPdfForm(
   if (options.flatten) {
     form.flatten({ updateFieldAppearances: false });
   }
-
-  const output = await savePdf(doc, `${baseName(file.name)}-filled.pdf`);
-  return { output, flattened: options.flatten };
 }

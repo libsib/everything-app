@@ -1,8 +1,12 @@
+import {
+  drawPageNumbers,
+  drawWatermark,
+  type NumberOptions,
+  type WatermarkOptions,
+} from '@everything/pdf/stamp';
+
 import { baseName, type OutputFile, type PickedFile } from '@/core/media';
 import { loadPdf, savePdf } from '@/core/pdf';
-
-import { drawPageNumbers, drawWatermark } from './draw';
-import type { NumberOptions, WatermarkOptions } from './options';
 
 export async function watermarkPdf(
   file: PickedFile,

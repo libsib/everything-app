@@ -1,5 +1,5 @@
 /**
- * Helpers for image XObjects (`/Subtype /Image` streams). Pure: no Expo imports.
+ * Helpers for image XObjects (`/Subtype /Image` streams).
  */
 import { PDFArray, PDFDict, PDFName, PDFNumber, PDFStream, type PDFRawStream } from './pdfLib';
 

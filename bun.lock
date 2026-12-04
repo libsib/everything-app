@@ -13,8 +13,8 @@
       "name": "@everything/mobile",
       "version": "0.11.0",
       "dependencies": {
-        "@cantoo/pdf-lib": "^2.11.1",
         "@everything/crypto": "workspace:*",
+        "@everything/pdf": "workspace:*",
         "@everything/shared": "workspace:*",
         "@expo/vector-icons": "^15.0.2",
         "expo": "~58.1.0",
@@ -67,6 +67,14 @@
         "@everything/shared": "workspace:*",
         "@noble/ciphers": "^2.4.0",
         "@noble/hashes": "^2.4.0",
+      },
+    },
+    "packages/pdf": {
+      "name": "@everything/pdf",
+      "version": "0.0.0",
+      "dependencies": {
+        "@cantoo/pdf-lib": "^2.11.1",
+        "fflate": "^0.8.3",
       },
     },
     "packages/shared": {
@@ -244,6 +252,8 @@
     "@everything/crypto": ["@everything/crypto@workspace:packages/crypto"],
 
     "@everything/mobile": ["@everything/mobile@workspace:apps/mobile"],
+
+    "@everything/pdf": ["@everything/pdf@workspace:packages/pdf"],
 
     "@everything/shared": ["@everything/shared@workspace:packages/shared"],
 

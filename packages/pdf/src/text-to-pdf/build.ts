@@ -1,8 +1,5 @@
-import type { OutputFile } from '@/core/media';
-import { PDFDocument, rgb, savePdf, StandardFonts } from '@/core/pdf';
-
+import { PDFDocument, rgb, StandardFonts } from '../core/pdfLib';
 import {
-  fileBaseName,
   FOOTER_PT,
   layoutPages,
   MARGIN_PT,
@@ -11,12 +8,17 @@ import {
   type PageSize,
 } from './layout';
 
-export type TextPdfResult = { file: OutputFile; pages: number; replaced: number };
+export type TextPdf = { doc: PDFDocument; pages: number; replaced: number };
 
-export async function textToPdf(
+/**
+ * Lays `text` out on A4/Letter pages with an optional bold title and "n / total" footers.
+ * `replaced` counts characters the standard fonts can't draw (they become '?').
+ * Save the document with the file name from `fileBaseName(title)`.
+ */
+export async function buildTextPdf(
   text: string,
   { title, pageSize, fontSize }: { title: string; pageSize: PageSize; fontSize: FontSize },
-): Promise<TextPdfResult> {
+): Promise<TextPdf> {
   const doc = await PDFDocument.create();
   const regular = await doc.embedFont(StandardFonts.Helvetica);
   const bold = await doc.embedFont(StandardFonts.HelveticaBold);
@@ -54,6 +56,5 @@ export async function textToPdf(
   }
 
   if (head.text) doc.setTitle(head.text);
-  const file = await savePdf(doc, `${fileBaseName(title)}.pdf`);
-  return { file, pages: total, replaced: head.replaced + body.replaced };
+  return { doc, pages: total, replaced: head.replaced + body.replaced };
 }

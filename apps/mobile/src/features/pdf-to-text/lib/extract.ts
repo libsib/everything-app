@@ -1,10 +1,10 @@
 import { Platform } from 'react-native';
+import { extractPageTextLayer } from '@everything/pdf/text';
 
 import { deleteFile } from '@/core/media';
 import { loadPdf, renderPdfPage, type PDFDocument } from '@/core/pdf';
 
 import Ocr, { type OcrScript } from '../../../../modules/ocr';
-import { extractPageTextLayer } from './contentStream';
 
 export type { OcrScript } from '../../../../modules/ocr';
 

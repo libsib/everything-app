@@ -4,26 +4,15 @@
  * How: walk every object in the file, find image streams stored as JPEG
  * (/Filter /DCTDecode), decode → downscale → re-encode each one, and swap the
  * bytes in place (same object reference, so every page using it gets the new one).
+ * The decode/re-encode itself is platform-specific, so the caller passes it in.
  *
  * Deliberately skipped (left untouched, never corrupted):
  *  - non-JPEG images (Flate/JBIG2/JPX…), image masks, CMYK images, images with /Decode
  *  - images that don't get at least 10% smaller
  * Text and vector content are never touched, so text-only PDFs barely shrink.
  */
-import { File, Paths } from 'expo-file-system';
-
-import { baseName, deleteFile, toJpeg, type OutputFile, type PickedFile } from '@/core/media';
-import {
-  imageFilters,
-  isCmykImage,
-  isImageStream,
-  loadPdf,
-  PDFName,
-  PDFNumber,
-  PDFRawStream,
-  savePdf,
-} from '@/core/pdf';
-
+import { imageFilters, isCmykImage, isImageStream } from '../core/images';
+import { PDFName, PDFNumber, PDFRawStream, type PDFDocument } from '../core/pdfLib';
 import type { Level } from './presets';
 
 const N = {
@@ -40,7 +29,16 @@ const N = {
 };
 
 export type CompressStats = { images: number; recompressed: number };
-export type CompressResult = { output: OutputFile | null; stats: CompressStats };
+
+/**
+ * Decodes a JPEG, scales it so its long edge is at most `maxEdge`, and re-encodes it as an
+ * RGB JPEG at `quality` (0..1). `width`/`height` are the image's size from the PDF.
+ * Throw to leave that image as it was.
+ */
+export type ReencodeJpeg = (
+  jpeg: Uint8Array,
+  options: { width: number; height: number; maxEdge: number; quality: number },
+) => Promise<{ bytes: Uint8Array; width: number; height: number }>;
 
 /** True if this stream is a plain JPEG image we can safely re-encode. */
 function isSafeJpegImage(stream: PDFRawStream): boolean {
@@ -54,13 +52,16 @@ function isSafeJpegImage(stream: PDFRawStream): boolean {
   return !isCmykImage(d);
 }
 
-export async function compressPdf(
-  file: PickedFile,
+/**
+ * Re-encodes the document's JPEG images in place. Save the document only when
+ * `recompressed > 0`, and keep the result only if it's smaller than the original file.
+ */
+export async function compressPdfImages(
+  doc: PDFDocument,
   level: Level,
+  reencode: ReencodeJpeg,
   onProgress: (fraction: number) => void,
-): Promise<CompressResult> {
-  const doc = await loadPdf(file.uri);
-
+): Promise<CompressStats> {
   const candidates = doc.context
     .enumerateIndirectObjects()
     .filter(
@@ -69,25 +70,20 @@ export async function compressPdf(
     );
 
   const stats: CompressStats = { images: candidates.length, recompressed: 0 };
-  if (candidates.length === 0) return { output: null, stats };
 
   for (const [i, [, stream]] of candidates.entries()) {
-    const temp = new File(Paths.cache, `pdfimg-${Date.now().toString(36)}-${i}.jpg`);
-    let jpegUri: string | null = null;
     try {
       const width = stream.dict.lookup(N.Width, PDFNumber).asNumber();
       const height = stream.dict.lookup(N.Height, PDFNumber).asNumber();
       const original = stream.getContents();
 
-      await temp.write(original);
-      const jpeg = await toJpeg(temp.uri, {
+      const jpeg = await reencode(original, {
         width,
         height,
         maxEdge: level.maxEdge,
         quality: level.quality,
       });
-      jpegUri = jpeg.uri;
-      const smaller = await new File(jpeg.uri).bytes();
+      const smaller = jpeg.bytes;
 
       if (smaller.length < original.length * 0.9) {
         stream.updateContents(smaller);
@@ -100,20 +96,10 @@ export async function compressPdf(
         stats.recompressed++;
       }
     } catch {
-      // A JPEG the phone can't decode: leave that image as it was.
-    } finally {
-      deleteFile(temp.uri);
-      if (jpegUri) deleteFile(jpegUri);
+      // A JPEG the platform can't decode: leave that image as it was.
     }
     onProgress((i + 1) / candidates.length);
   }
 
-  if (stats.recompressed === 0) return { output: null, stats };
-
-  const output = await savePdf(doc, `${baseName(file.name)}-compressed.pdf`);
-  if (output.size >= file.size) {
-    deleteFile(output.uri);
-    return { output: null, stats };
-  }
-  return { output, stats };
+  return stats;
 }

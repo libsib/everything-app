@@ -1,6 +1,6 @@
 /**
- * The only file that imports '@cantoo/pdf-lib'. Kept free of Expo/React Native imports so
- * pure PDF logic (and its bun check scripts) can use it without the native runtime.
+ * The only file that imports '@cantoo/pdf-lib'. The rest of this package and the apps use
+ * these re-exports, so the library can be swapped in one place.
  */
 export {
   decodePDFRawStream,

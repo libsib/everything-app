@@ -17,8 +17,8 @@
     "version:major": "npm version major --no-git-tag-version"
   },
   "dependencies": {
-    "@cantoo/pdf-lib": "^2.11.1",
     "@everything/crypto": "workspace:*",
+    "@everything/pdf": "workspace:*",
     "@everything/shared": "workspace:*",
     "@expo/vector-icons": "^15.0.2",
     "expo": "~58.1.0",

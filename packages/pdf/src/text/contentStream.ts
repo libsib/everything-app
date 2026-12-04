@@ -1,4 +1,4 @@
-import { PDFArray, PDFDict, PDFName, PDFNumber, PDFPage, PDFRef, PDFStream } from '@/core/pdf';
+import { PDFArray, PDFDict, PDFName, PDFNumber, PDFPage, PDFRef, PDFStream } from '../core/pdfLib';
 
 import { decodePdfStreamBytes, PdfFontDecoder } from './cmap';
 

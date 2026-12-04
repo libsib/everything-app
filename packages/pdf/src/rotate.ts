@@ -1,17 +1,20 @@
-import { baseName, type OutputFile, type PickedFile } from '@/core/media';
-import { degrees, loadPdf, PdfError, savePdf } from '@/core/pdf';
+import { PdfError } from './core/errors';
+import { degrees, type PDFDocument } from './core/pdfLib';
 
-/** Applies clockwise page rotation deltas (0/90/180/270) and saves a new PDF. */
-export async function rotatePdf(
-  file: PickedFile,
-  rotations: Readonly<Record<number, number>>,
-): Promise<OutputFile> {
+/** Clockwise rotation deltas (0/90/180/270) by 0-based page index. */
+export type PageRotations = Readonly<Record<number, number>>;
+
+/** Throws unless at least one page actually turns. */
+export function assertHasRotations(rotations: PageRotations): void {
   const hasAny = Object.values(rotations).some((deg) => deg % 360 !== 0);
   if (!hasAny) {
     throw new PdfError('Tap a page or use "Rotate all" before saving.');
   }
+}
 
-  const doc = await loadPdf(file.uri);
+/** Applies clockwise page rotation deltas to `doc` in place. */
+export function rotatePages(doc: PDFDocument, rotations: PageRotations): void {
+  assertHasRotations(rotations);
   const pages = doc.getPages();
   for (const [i, page] of pages.entries()) {
     const delta = rotations[i] ?? 0;
@@ -19,6 +22,4 @@ export async function rotatePdf(
     const current = page.getRotation().angle;
     page.setRotation(degrees((current + delta) % 360));
   }
-
-  return savePdf(doc, `${baseName(file.name)}-rotated.pdf`);
 }

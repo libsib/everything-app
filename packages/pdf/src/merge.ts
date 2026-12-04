@@ -1,22 +1,25 @@
-import type { OutputFile, PickedFile } from '@/core/media';
-import { loadPdf, PDFDocument, PdfError, savePdf } from '@/core/pdf';
+import { PdfError } from './core/errors';
+import { PDFDocument } from './core/pdfLib';
 
-/** Appends every page of each file, in order, into a new PDF. */
+/** One input of a merge. `load` is called lazily, so only one source is in memory at a time. */
+export type PdfSource = { name: string; load: () => Promise<PDFDocument> };
+
+/** Appends every page of each source, in order, into a new PDF. */
 export async function mergePdfs(
-  files: readonly PickedFile[],
+  sources: readonly PdfSource[],
   onProgress: (done: number, total: number) => void,
-): Promise<OutputFile> {
+): Promise<PDFDocument> {
   const out = await PDFDocument.create();
-  for (const [i, file] of files.entries()) {
+  for (const [i, source] of sources.entries()) {
     let src: PDFDocument;
     try {
-      src = await loadPdf(file.uri);
+      src = await source.load();
     } catch (e) {
-      throw new PdfError(`${file.name}: ${e instanceof Error ? e.message : 'could not read'}`);
+      throw new PdfError(`${source.name}: ${e instanceof Error ? e.message : 'could not read'}`);
     }
     const pages = await out.copyPages(src, src.getPageIndices());
     pages.forEach((p) => out.addPage(p));
-    onProgress(i + 1, files.length);
+    onProgress(i + 1, sources.length);
   }
-  return savePdf(out, 'merged.pdf');
+  return out;
 }

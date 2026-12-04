@@ -7,7 +7,7 @@ import {
   PDFNumber,
   PDFRawStream,
   PDFStream,
-} from '@/core/pdf';
+} from '../core/pdfLib';
 
 type CodespaceRange = { byteLength: number; low: number; high: number };
 

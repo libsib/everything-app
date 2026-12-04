@@ -1,6 +1,19 @@
 import { Stack, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 import { StyleSheet, TextInput, View } from 'react-native';
+import {
+  MODE_OPTIONS,
+  NUMBER_FORMAT_OPTIONS,
+  NUMBER_POSITION_OPTIONS,
+  STRENGTH_OPTIONS,
+  WATERMARK_MAX_LENGTH,
+  WATERMARK_POSITION_OPTIONS,
+  type NumberFormat,
+  type NumberPosition,
+  type StampMode,
+  type WatermarkPosition,
+  type WatermarkStrength,
+} from '@everything/pdf/stamp';
 
 import {
   parseSharedFiles,
@@ -24,19 +37,6 @@ import {
 import { formatBytes } from '@everything/shared';
 import { useTask } from '@/core/utils/useTask';
 
-import {
-  MODE_OPTIONS,
-  NUMBER_FORMAT_OPTIONS,
-  NUMBER_POSITION_OPTIONS,
-  STRENGTH_OPTIONS,
-  WATERMARK_MAX_LENGTH,
-  WATERMARK_POSITION_OPTIONS,
-  type NumberFormat,
-  type NumberPosition,
-  type StampMode,
-  type WatermarkPosition,
-  type WatermarkStrength,
-} from '../lib/options';
 import { numberPdf, watermarkPdf } from '../lib/stamp';
 import { manifest } from '../manifest';
 

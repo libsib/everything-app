@@ -1,6 +1,6 @@
 /**
  * Self-checks for the pure image-extraction lib (the repo has no test runner).
- * Run: bun src/features/pdf-images/lib/__tests__/extract.check.ts
+ * Run: bun run --cwd packages/pdf test
  * Exits non-zero on the first failure.
  */
 import { unzlibSync, zlibSync } from 'fflate';
@@ -12,12 +12,17 @@ import {
   PDFName,
   PDFRawStream,
   PDFRef,
-} from '@/core/pdf/pdfLib';
+} from '../src/core/pdfLib';
 
-import { classifyImage } from '../classify';
-import { extractImage, extractImages, findPageImages, type ExtractedImage } from '../extract';
-import { expandPalette, unpackSamples, unpredict } from '../pixels';
-import { crc32, encodePng } from '../png';
+import { classifyImage } from '../src/images/classify';
+import {
+  extractImage,
+  extractImages,
+  findPageImages,
+  type ExtractedImage,
+} from '../src/images/extract';
+import { expandPalette, unpackSamples, unpredict } from '../src/images/pixels';
+import { crc32, encodePng } from '../src/images/png';
 
 let passed = 0;
 async function check(name: string, fn: () => Promise<void> | void) {
