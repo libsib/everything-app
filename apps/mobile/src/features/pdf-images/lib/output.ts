@@ -3,7 +3,13 @@
  * output cache, then save to the gallery or pack a zip.
  */
 import { File } from 'expo-file-system';
-import { extractImages, type ExtractedFormat, type ExtractSummary } from '@everything/pdf/images';
+import {
+  extractedImageName,
+  extractImages,
+  isSmallImage,
+  type ExtractedFormat,
+  type ExtractSummary,
+} from '@everything/pdf/images';
 
 import {
   baseName,
@@ -16,14 +22,7 @@ import {
 } from '@/core/media';
 import { loadPdf } from '@/core/pdf';
 
-/** Images smaller than this on either side (icons, rules, bullets) are hidden by default. */
-export const SMALL_IMAGE_PX = 64;
-
-export const FORMAT_INFO: Record<ExtractedFormat, { ext: string; label: string; mime: string }> = {
-  jpeg: { ext: 'jpg', label: 'JPEG', mime: 'image/jpeg' },
-  png: { ext: 'png', label: 'PNG', mime: 'image/png' },
-  jp2: { ext: 'jp2', label: 'JPEG 2000', mime: 'image/jp2' },
-};
+export { FORMAT_INFO, SMALL_IMAGE_PX } from '@everything/pdf/images';
 
 export type ImageItem = {
   id: string;
@@ -52,7 +51,7 @@ export async function scanPdf(
     const summary = await extractImages(doc, {
       onProgress,
       onImage: async (img) => {
-        const entryName = `${base}-p${img.pages[0]}-${items.length + 1}.${FORMAT_INFO[img.format].ext}`;
+        const entryName = extractedImageName(base, img, items.length + 1);
         const out = await writeOutput(entryName, img.bytes);
         items.push({
           id: img.id,
@@ -61,7 +60,7 @@ export async function scanPdf(
           height: img.height,
           format: img.format,
           cmyk: img.cmyk,
-          small: img.width < SMALL_IMAGE_PX || img.height < SMALL_IMAGE_PX,
+          small: isSmallImage(img),
           entryName,
           file: out,
         });

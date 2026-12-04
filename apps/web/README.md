@@ -73,6 +73,18 @@ Import from `../../components/ui`:
 | `downloadBlob(blob, name)`                 | Saves a result via an object URL and `<a download>`, then revokes it.                                                                                                                                   |
 | `formatBytes`, `matchesAccept`, `moveItem` | From `@everything/shared` / `src/lib/files.ts`.                                                                                                                                                         |
 
+### PDF tools
+
+The PDF tools (`images-to-pdf`, `text-to-pdf`, `pdf-images`, `pdf-to-text`, `pdf-compress`, `pdf-sign`, `pdf-forms`) share a few pieces:
+
+- `src/lib/pdfJob.ts` (workers only, pulls in pdf-lib): `openPdf(file, password?)` returns the document or `{ kind: 'locked', wrongPassword }`, and `pdfBlob(bytes)`.
+- `src/lib/pdfFiles.ts` (page side, no pdf-lib): `isLocked`, `baseName`, `plural`, `PDF_ACCEPT`.
+- `src/lib/canvasJpeg.ts`: the browser's JPEG re-encoder (`createImageBitmap` + `OffscreenCanvas`) that `@everything/pdf` expects to be injected (images → PDF, compression).
+- `src/lib/useWorkerTask.ts`: one worker job with status, progress and cancel.
+- `src/components/pdf-preview/`: the inline password prompt, busy/download cards, `BlobImage`, and page thumbnails rendered with `pdfjs-dist` (loaded on first use; web-only dependency).
+
+Keep pdf-lib out of the page chunks: on the page, import only the pure subpaths (`@everything/pdf/compress/presets`, `/images/naming`, `/sign/placement`, `/sign/signature`, or `import type`). Everything that loads or saves a PDF runs in the tool's worker.
+
 ### Heavy work: Web Workers (`src/lib/workerJob.ts`)
 
 Anything slow (key derivation, chunk loops, PDF/zip/media processing) runs in a worker so the page never freezes:
