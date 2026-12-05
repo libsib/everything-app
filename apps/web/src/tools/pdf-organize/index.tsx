@@ -6,7 +6,6 @@ import {
   JobProgress,
   LargePdfNote,
   PageGrid,
-  pagesLabel,
   PasswordPrompt,
   PdfResult,
   PreviewStatus,
@@ -15,6 +14,7 @@ import {
 } from '../../components/pdf';
 import { Button, ErrorNote, FileDrop, Note } from '../../components/ui';
 import type { PdfJobResult, PdfProgress } from '../../lib/pdf';
+import { plural } from '../../lib/pdfFiles';
 import { useWorkerJob } from '../../lib/useWorkerJob';
 import type { OrganizeJob } from './lib/jobs';
 import { duplicatePage, identityOrder, movePage, removePage } from './lib/order';
@@ -52,7 +52,7 @@ export default function PdfOrganizeTool() {
 
   const run = (password = preview.password) => {
     if (!file) return;
-    job.run({ input: { file, name: file.name, password }, order });
+    void job.run({ input: { file, name: file.name, password }, order });
   };
 
   const changed = doc ? isReordered(order, pages) : false;
@@ -73,7 +73,7 @@ export default function PdfOrganizeTool() {
         hint="PDF"
         describe={() =>
           doc
-            ? `${pagesLabel(pages)} → ${pagesLabel(order.length)}`
+            ? `${plural(pages, 'page')} → ${plural(order.length, 'page')}`
             : preview.loading
               ? 'Reading…'
               : 'PDF'
@@ -164,7 +164,7 @@ export default function PdfOrganizeTool() {
           )}
 
           {busy ? (
-            <JobProgress label="Saving" value={null} onCancel={job.cancel} />
+            <JobProgress label="Saving…" value={null} onCancel={job.cancel} />
           ) : (
             <div className="flex flex-col gap-2 sm:flex-row">
               <Button
@@ -181,7 +181,7 @@ export default function PdfOrganizeTool() {
                 disabled={!changed || order.length === 0}
                 onClick={() => run()}
               >
-                {changed ? `Save (${pagesLabel(order.length)})` : 'Save organized PDF'}
+                {changed ? `Save (${plural(order.length, 'page')})` : 'Save organized PDF'}
               </Button>
             </div>
           )}

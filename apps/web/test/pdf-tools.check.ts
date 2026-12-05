@@ -7,8 +7,8 @@ import { PDFDocument } from '@everything/pdf';
 import { unzipSync } from 'fflate';
 
 import { fitLongEdge, turnedSideways } from '../src/lib/canvasJpeg';
-import { baseName, isLocked, plural } from '../src/lib/pdfFiles';
-import { openPdf } from '../src/lib/pdfJob';
+import { openPdf } from '../src/lib/pdf';
+import { baseName, needsPassword, plural } from '../src/lib/pdfFiles';
 import { pagesLabel, toItems, zipItems } from '../src/tools/pdf-images/lib/items';
 import { beginStroke, extendStroke, MIN_STEP, nudged } from '../src/tools/pdf-sign/lib/pad';
 import { summarizePages, textStats } from '../src/tools/pdf-to-text/lib/summary';
@@ -55,11 +55,11 @@ await check('baseName', () =>
   ].every(Boolean),
 );
 await check('plural', () => plural(1, 'page') === '1 page' && plural(3, 'page') === '3 pages');
-await check('isLocked', () =>
+await check('needsPassword', () =>
   [
-    isLocked({ kind: 'locked', wrongPassword: false }),
-    !isLocked({ kind: 'done' }),
-    !isLocked(null),
+    needsPassword({ kind: 'needs-password', index: 0, wrongPassword: false }),
+    !needsPassword({ kind: 'done' }),
+    !needsPassword(null),
   ].every(Boolean),
 );
 
@@ -75,19 +75,19 @@ const lockedBlob = new Blob([(await locked.save()) as Uint8Array<ArrayBuffer>]);
 
 await check('openPdf plain', async () => {
   const doc = await openPdf(plainBlob);
-  return !isLocked(doc) && doc.getPageCount() === 1;
+  return !needsPassword(doc) && doc.getPageCount() === 1;
 });
 await check('openPdf asks for a password', async () => {
   const r = await openPdf(lockedBlob);
-  return isLocked(r) && !r.wrongPassword;
+  return needsPassword(r) && !r.wrongPassword;
 });
 await check('openPdf wrong password', async () => {
   const r = await openPdf(lockedBlob, 'nope');
-  return isLocked(r) && r.wrongPassword;
+  return needsPassword(r) && r.wrongPassword;
 });
 await check('openPdf right password', async () => {
   const doc = await openPdf(lockedBlob, 'pw');
-  return !isLocked(doc) && doc.getPageCount() === 2;
+  return !needsPassword(doc) && doc.getPageCount() === 2;
 });
 await check('openPdf damaged file throws a readable error', async () => {
   try {

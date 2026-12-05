@@ -1,11 +1,10 @@
 import type { Margin, PageSize } from '@everything/pdf/images-to-pdf';
 import { useState } from 'react';
 
-import { BlobImage } from '../../components/pdf-preview/BlobImage';
-import { BusyCard, DownloadCard } from '../../components/pdf-preview/JobCards';
+import { BlobImage, DownloadCard, JobProgress } from '../../components/pdf';
 import { Button, ErrorNote, FileDrop, fileKey, formatBytes, Segmented } from '../../components/ui';
 import { plural } from '../../lib/pdfFiles';
-import { useWorkerTask } from '../../lib/useWorkerTask';
+import { useWorkerJob } from '../../lib/useWorkerJob';
 import type { ImagesJob, ImagesResult } from './worker';
 
 const PAGE_SIZES = [
@@ -25,7 +24,7 @@ export default function ImagesToPdfTool() {
   const [images, setImages] = useState<File[]>([]);
   const [pageSize, setPageSize] = useState<PageSize>('a4');
   const [margin, setMargin] = useState<Margin>('small');
-  const task = useWorkerTask<ImagesJob, ImagesResult, number>(createWorker);
+  const task = useWorkerJob<ImagesJob, ImagesResult, number>(createWorker);
   const { busy, status } = task;
 
   const change =
@@ -81,7 +80,7 @@ export default function ImagesToPdfTool() {
           </div>
 
           {busy ? (
-            <BusyCard
+            <JobProgress
               label="Creating PDF…"
               value={status.state === 'running' ? status.progress : null}
               onCancel={task.cancel}

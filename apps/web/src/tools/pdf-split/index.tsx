@@ -4,7 +4,6 @@ import { useState } from 'react';
 import {
   JobProgress,
   LargePdfNote,
-  pagesLabel,
   PageGrid,
   PasswordPrompt,
   PdfResult,
@@ -13,6 +12,7 @@ import {
 } from '../../components/pdf';
 import { Button, ErrorNote, FileDrop, Segmented } from '../../components/ui';
 import type { PdfJobResult, PdfProgress } from '../../lib/pdf';
+import { plural } from '../../lib/pdfFiles';
 import { useWorkerJob } from '../../lib/useWorkerJob';
 import type { SplitJob } from './lib/jobs';
 
@@ -52,13 +52,13 @@ export default function PdfSplitTool() {
 
   const run = (password = preview.password) => {
     if (!file) return;
-    job.run({ input: { file, name: file.name, password }, mode, selected: [...selected] });
+    void job.run({ input: { file, name: file.name, password }, mode, selected: [...selected] });
   };
 
   const actionLabel =
     mode === 'each'
-      ? `Split into ${pagesLabel(pages, 'file')}`
-      : `${mode === 'keep' ? 'Extract' : 'Remove'} ${pagesLabel(selected.size)}`;
+      ? `Split into ${plural(pages, 'file')}`
+      : `${mode === 'keep' ? 'Extract' : 'Remove'} ${plural(selected.size, 'page')}`;
   const result = status.state === 'done' ? status.result : null;
 
   return (
@@ -70,7 +70,7 @@ export default function PdfSplitTool() {
         disabled={busy}
         label="Drop a PDF to split"
         hint="PDF"
-        describe={() => (doc ? pagesLabel(pages) : preview.loading ? 'Reading…' : 'PDF')}
+        describe={() => (doc ? plural(pages, 'page') : preview.loading ? 'Reading…' : 'PDF')}
       />
       <PreviewStatus file={file} preview={preview} />
       {file ? <LargePdfNote bytes={file.size} /> : null}
@@ -126,7 +126,7 @@ export default function PdfSplitTool() {
 
           {busy ? (
             <JobProgress
-              label="Splitting"
+              label="Splitting…"
               value={status.state === 'running' ? status.progress : null}
               onCancel={job.cancel}
             />

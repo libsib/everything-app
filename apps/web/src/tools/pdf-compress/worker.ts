@@ -9,13 +9,14 @@ import {
 } from '@everything/pdf';
 
 import { encodeJpeg, turnedSideways } from '../../lib/canvasJpeg';
-import { isLocked, type PdfLocked } from '../../lib/pdfFiles';
-import { openPdf, pdfBlob } from '../../lib/pdfJob';
+import { openPdf, pdfBlob, type NeedsPassword } from '../../lib/pdf';
+import { needsPassword } from '../../lib/pdfFiles';
 import { serveWorkerJob } from '../../lib/workerJob';
 
 export type CompressJob = { file: File; password?: string; level: CompressLevel };
 /** `blob` is null when the PDF couldn't be made smaller. */
-export type CompressResult = PdfLocked | { kind: 'done'; stats: CompressStats; blob: Blob | null };
+export type CompressResult =
+  NeedsPassword | { kind: 'done'; stats: CompressStats; blob: Blob | null };
 
 /**
  * Decodes with EXIF ignored: PDF viewers draw the stored pixels, so applying an EXIF rotation
@@ -37,7 +38,7 @@ const reencode: ReencodeJpeg = async (jpeg, { width, height, maxEdge, quality })
 
 serveWorkerJob<CompressJob, CompressResult, number>(async ({ file, password, level }, progress) => {
   const doc = await openPdf(file, password);
-  if (isLocked(doc)) return doc;
+  if (needsPassword(doc)) return doc;
   const stats = await compressPdfImages(doc, LEVELS[level], reencode, progress);
   if (stats.recompressed === 0) return { kind: 'done', stats, blob: null };
   const blob = pdfBlob(await savePdfBytes(doc));

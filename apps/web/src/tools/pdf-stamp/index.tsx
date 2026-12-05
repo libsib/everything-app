@@ -55,7 +55,7 @@ export default function PdfStampTool() {
   const run = (pw = password) => {
     if (!file) return;
     const input = { file, name: file.name, password: pw };
-    job.run(
+    void job.run(
       mode === 'watermark'
         ? { input, mode, options: { text: text.trim(), strength, position: wmPosition } }
         : { input, mode, options: { format, position: numPosition } },
@@ -145,7 +145,7 @@ export default function PdfStampTool() {
       </Card>
 
       {busy ? (
-        <JobProgress label="Stamping" value={null} onCancel={job.cancel} />
+        <JobProgress label="Stamping…" value={null} onCancel={job.cancel} />
       ) : (
         <Button block icon="watermark" disabled={!canRun} onClick={() => run()}>
           {mode === 'watermark' ? 'Add watermark' : 'Add page numbers'}
