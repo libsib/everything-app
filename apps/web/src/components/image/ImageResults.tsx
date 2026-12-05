@@ -1,5 +1,7 @@
-import type { ReactNode } from 'react';
+import { useRouterState } from '@tanstack/react-router';
+import { useEffect, useRef, type ReactNode } from 'react';
 
+import { recordWebOutput, toolIdFromWebPath } from '../../lib/history';
 import type { ImageOutputs } from '../../lib/imageFiles';
 import { Icon } from '../Icon';
 import { BlobImage } from '../pdf';
@@ -21,6 +23,18 @@ type Props = {
  */
 export function ImageResults({ title, subtitle, result, children, describe }: Props) {
   const { files, zip } = result;
+  const pathname = useRouterState({ select: (s) => s.location.pathname });
+  const recordedRef = useRef<WeakSet<Blob>>(new WeakSet());
+
+  useEffect(() => {
+    const toolId = toolIdFromWebPath(pathname);
+    for (const file of files) {
+      if (recordedRef.current.has(file.blob)) continue;
+      recordedRef.current.add(file.blob);
+      void recordWebOutput({ blob: file.blob, name: file.name, toolId });
+    }
+  }, [files, pathname]);
+
   return (
     <Card aria-live="polite">
       <div className="flex items-center gap-3">

@@ -1,11 +1,14 @@
-import { categories, tools, type ToolCategory } from '@everything/catalog';
-import { createFileRoute } from '@tanstack/react-router';
+import { categories, getTool, tools, type ToolCategory, type ToolInfo } from '@everything/catalog';
+import { createFileRoute, Link } from '@tanstack/react-router';
+import { useMemo } from 'react';
 
 import { CategoryChips, filterChip, filterOff, filterOn } from '../../components/CategoryChips';
 import { Icon } from '../../components/Icon';
-import { SearchBox } from '../../components/SearchBox';
 import { Page, PageHeader } from '../../components/Page';
+import { SearchBox } from '../../components/SearchBox';
 import { ToolList } from '../../components/ToolList';
+import { categoryBadgeClass } from '../../lib/categoryTone';
+import { useWebPrefs } from '../../lib/prefs';
 import { filterTools, isCategory } from '../../lib/search';
 
 type ToolsSearch = {
@@ -29,8 +32,19 @@ export const Route = createFileRoute('/tools/')({
 function ToolsPage() {
   const { q = '', category, web = false } = Route.useSearch();
   const navigate = Route.useNavigate();
+  const { prefs, isPinned, togglePin, recordRecent, clearRecents } = useWebPrefs();
   const results = filterTools(q, category, web);
   const label = categories.find((c) => c.id === category)?.label;
+
+  const pinnedTools = useMemo(
+    () => prefs.pinnedToolIds.map((id) => getTool(id)).filter((t): t is ToolInfo => Boolean(t)),
+    [prefs.pinnedToolIds],
+  );
+  const recentTools = useMemo(
+    () => prefs.recentToolIds.map((id) => getTool(id)).filter((t): t is ToolInfo => Boolean(t)),
+    [prefs.recentToolIds],
+  );
+  const showQuickSections = !q.trim() && !category && !web;
 
   const setQuery = (value: string) =>
     navigate({ search: (prev) => ({ ...prev, q: value || undefined }), replace: true });
@@ -40,7 +54,7 @@ function ToolsPage() {
     navigate({ search: (prev) => ({ ...prev, web: web ? undefined : true }), replace: true });
 
   return (
-    <Page>
+    <Page wide>
       <PageHeader
         title="All tools"
         description={`${tools.length} tools that run on your phone. Some also work right here in your browser.`}
@@ -66,7 +80,62 @@ function ToolsPage() {
         </div>
       </div>
 
-      <p className="mt-6 mb-3 text-sm text-zinc-500 dark:text-zinc-400" aria-live="polite">
+      {showQuickSections && recentTools.length > 0 ? (
+        <section className="mt-7" aria-labelledby="recent-tools">
+          <div className="mb-2.5 flex items-center justify-between">
+            <h2
+              id="recent-tools"
+              className="text-xs font-semibold tracking-wider text-zinc-500 uppercase dark:text-zinc-400"
+            >
+              Recently used
+            </h2>
+            <button
+              type="button"
+              onClick={clearRecents}
+              className="text-xs font-medium text-zinc-500 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-zinc-100"
+            >
+              Clear
+            </button>
+          </div>
+          <div className="flex flex-wrap gap-2">
+            {recentTools.map((tool) => (
+              <Link
+                key={tool.id}
+                to="/tools/$toolId"
+                params={{ toolId: tool.id }}
+                onClick={() => recordRecent(tool.id)}
+                className="inline-flex items-center gap-2 rounded-lg border border-zinc-200 bg-white px-3 py-1.5 text-sm font-medium text-zinc-800 transition-colors hover:bg-zinc-50 dark:border-zinc-800 dark:bg-zinc-950 dark:text-zinc-200 dark:hover:bg-zinc-900"
+              >
+                <span
+                  className={`flex size-5 items-center justify-center rounded ${categoryBadgeClass(tool.category)}`}
+                >
+                  <Icon name={tool.icon} size={13} />
+                </span>
+                <span>{tool.title}</span>
+              </Link>
+            ))}
+          </div>
+        </section>
+      ) : null}
+
+      {showQuickSections && pinnedTools.length > 0 ? (
+        <section className="mt-7" aria-labelledby="pinned-tools">
+          <h2
+            id="pinned-tools"
+            className="mb-3 text-xs font-semibold tracking-wider text-zinc-500 uppercase dark:text-zinc-400"
+          >
+            Pinned ({pinnedTools.length})
+          </h2>
+          <ToolList
+            tools={pinnedTools}
+            isPinned={isPinned}
+            onTogglePin={togglePin}
+            onOpen={recordRecent}
+          />
+        </section>
+      ) : null}
+
+      <p className="mt-7 mb-3 text-sm text-zinc-500 dark:text-zinc-400" aria-live="polite">
         {results.length} {results.length === 1 ? 'tool' : 'tools'}
         {label ? ` in ${label}` : ''}
         {web ? ' that work in your browser' : ''}
@@ -74,7 +143,12 @@ function ToolsPage() {
       </p>
 
       {results.length > 0 ? (
-        <ToolList tools={results} />
+        <ToolList
+          tools={results}
+          isPinned={isPinned}
+          onTogglePin={togglePin}
+          onOpen={recordRecent}
+        />
       ) : (
         <div className="rounded-lg border border-dashed border-zinc-300 p-10 text-center text-sm text-zinc-500 dark:border-zinc-700 dark:text-zinc-400">
           No tools match. Try another word or{' '}
