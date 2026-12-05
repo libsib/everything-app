@@ -14,6 +14,9 @@ export function Footer() {
           <Link to="/privacy" className="hover:text-zinc-900 dark:hover:text-white">
             Privacy
           </Link>
+          <Link to="/licenses" className="hover:text-zinc-900 dark:hover:text-white">
+            Licences
+          </Link>
           <a href={RELEASES_URL} className="hover:text-zinc-900 dark:hover:text-white">
             Releases
           </a>

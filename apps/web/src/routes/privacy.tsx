@@ -1,4 +1,4 @@
-import { createFileRoute } from '@tanstack/react-router';
+import { createFileRoute, Link } from '@tanstack/react-router';
 import type { ReactNode } from 'react';
 
 import { REPO_URL } from '../lib/site';
@@ -72,15 +72,34 @@ function PrivacyPage() {
         <p>
           The one browser tool that goes online is the <strong>Currency converter</strong>: it
           downloads ECB exchange rates from the Frankfurter API, like the app. The amounts you type
-          stay in the page. Two tools keep something in your browser’s local storage, on your device
-          only: the currency converter saves the last rates so it works offline, and the QR code
-          tool keeps your scan history (clear it from its History tab).
+          stay in the page. Three tools keep something in your browser’s storage, on your device
+          only:
+        </p>
+        <ul className="list-disc space-y-2 pl-5">
+          <li>the currency converter saves the last rates (local storage) so it works offline;</li>
+          <li>the QR code tool keeps your scan history (clear it from its History tab);</li>
+          <li>
+            the <strong>Voice recorder</strong> keeps your recordings in the browser’s IndexedDB so
+            they survive a reload. They are never uploaded. Delete them one by one or with “Delete
+            all” in the tool; clearing this site’s data in your browser removes them too.
+          </li>
+        </ul>
+        <p>
+          The voice recorder uses your microphone only while you are recording, after your browser
+          asks you for permission, and releases it when you stop.
         </p>
         <p>
           The video and audio tools run FFmpeg (ffmpeg.wasm) inside the page. The first time you
           start one, your browser downloads the FFmpeg engine (about 32 MB of program code, not your
           files) from this website, then keeps it in its cache. Your videos and audio are read and
           processed on your device and are never uploaded.
+        </p>
+        <p>
+          The open-source components these tools use, and their licences, are listed on the{' '}
+          <Link to="/licenses" className="underline">
+            licences page
+          </Link>
+          .
         </p>
       </Section>
 
