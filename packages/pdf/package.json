@@ -2,7 +2,7 @@
   "name": "@everything/pdf",
   "version": "0.0.0",
   "private": true,
-  "description": "Platform-independent PDF tools on top of pdf-lib (load/encrypt, page ops, stamp, sign, forms, compress planning, image/text extraction, text/images to PDF). Pure TypeScript (runs in RN, browsers, bun).",
+  "description": "Platform-independent PDF tools on top of pdf-lib (load/encrypt, page ops, stamp, sign, edit/redact, forms, compress planning, image/text extraction, text/images to PDF). Pure TypeScript (runs in RN, browsers, bun).",
   "main": "src/index.ts",
   "types": "src/index.ts",
   "sideEffects": false,
@@ -18,11 +18,14 @@
     "./images/naming": "./src/images/naming.ts",
     "./page-images": "./src/page-images.ts",
     "./sign/placement": "./src/sign/placement.ts",
-    "./sign/signature": "./src/sign/signature.ts"
+    "./sign/signature": "./src/sign/signature.ts",
+    "./edit": "./src/edit/index.ts",
+    "./edit/annotations": "./src/edit/annotations.ts",
+    "./placement": "./src/placement.ts"
   },
   "scripts": {
     "typecheck": "tsc --noEmit -p .",
-    "test": "bun test/pdf.check.ts && bun test/extract-images.check.ts && bun test/page-images.check.ts"
+    "test": "bun test/pdf.check.ts && bun test/extract-images.check.ts && bun test/page-images.check.ts && bun test/edit.check.ts"
   },
   "dependencies": {
     "@cantoo/pdf-lib": "^2.11.1",

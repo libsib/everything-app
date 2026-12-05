@@ -6,52 +6,15 @@
  * preview shows it, upright, on rotated pages and pages with an offset CropBox.
  */
 import { PdfError } from '../core/errors';
+import { frameOf } from '../core/frame';
 import { degrees, rgb, StandardFonts, type PDFDocument } from '../core/pdfLib';
+import { visualToPage as toPageSpace } from '../placement';
 
 import { layoutSignature, type Placement } from './placement';
 import { INK, PEN_WIDTH, signatureBounds, strokePath, type Signature } from './signature';
 
-type PdfPage = ReturnType<PDFDocument['getPage']>;
-
-/** A page's visible box plus its clockwise rotation, with the size as displayed. */
-type Frame = {
-  box: { x: number; y: number; width: number; height: number };
-  rotation: 0 | 90 | 180 | 270;
-  width: number;
-  height: number;
-};
-
 /** pdf-lib's LineCapStyle.Round (the enum isn't re-exported from core). */
 const ROUND_CAP = 1;
-
-function frameOf(page: PdfPage): Frame {
-  const box = page.getCropBox();
-  const angle = ((Math.round(page.getRotation().angle / 90) * 90) % 360) + 360;
-  const rotation = (angle % 360) as Frame['rotation'];
-  const sideways = rotation === 90 || rotation === 270;
-  return {
-    box,
-    rotation,
-    width: sideways ? box.height : box.width,
-    height: sideways ? box.width : box.height,
-  };
-}
-
-/** Maps a visual point (origin top-left, y down) to page space (PDF user units). */
-function toPageSpace(f: Frame, vx: number, vyTop: number): { x: number; y: number } {
-  const vy = f.height - vyTop;
-  const { x, y, width: w, height: h } = f.box;
-  switch (f.rotation) {
-    case 90:
-      return { x: x + w - vy, y: y + vx };
-    case 180:
-      return { x: x + w - vx, y: y + h - vy };
-    case 270:
-      return { x: x + vy, y: y + h - vx };
-    default:
-      return { x: x + vx, y: y + vy };
-  }
-}
 
 export type SignOptions = {
   signature: Signature;

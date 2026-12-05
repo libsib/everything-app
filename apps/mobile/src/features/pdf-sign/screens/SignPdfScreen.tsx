@@ -11,6 +11,7 @@ import {
   type Placement,
   type Signature,
 } from '@everything/pdf/sign';
+import { nudged } from '@everything/pdf/placement';
 
 import { parseSharedFiles, toPickedFiles, type OutputFile } from '@/core/media';
 import { LARGE_PDF_BYTES, PDF_MIME, usePdfPreview } from '@/core/pdf';
@@ -48,8 +49,6 @@ const NUDGES: { icon: IconName; label: string; dx: number; dy: number }[] = [
   { icon: 'arrow-down', label: 'Move down', dx: 0, dy: 1 },
   { icon: 'arrow-right', label: 'Move right', dx: 1, dy: 0 },
 ];
-
-const clamp01 = (v: number) => Math.max(0, Math.min(1, v));
 
 export function SignPdfScreen() {
   const t = useTheme();
@@ -96,7 +95,7 @@ export function SignPdfScreen() {
     const { centre } = layoutSignature(page, bounds.height / bounds.width, placement);
     update({
       spot: 'custom',
-      custom: { x: clamp01(centre.x + dx * NUDGE_STEP), y: clamp01(centre.y + dy * NUDGE_STEP) },
+      custom: nudged(centre, dx, dy, NUDGE_STEP),
     });
   };
 
