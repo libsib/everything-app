@@ -15,8 +15,15 @@ export type WebTool = LazyExoticComponent<ComponentType>;
 
 export const webTools = {
   calculators: lazy(() => import('./calculators')),
+  'compress-hub': lazy(() => import('./compress-hub')),
+  'compress-target': lazy(() => import('./compress-target')),
   'currency-convert': lazy(() => import('./currency-convert')),
   'file-encrypt': lazy(() => import('./file-encrypt')),
+  'image-collage': lazy(() => import('./image-collage')),
+  'image-convert': lazy(() => import('./image-convert')),
+  'image-edit': lazy(() => import('./image-edit')),
+  'image-metadata': lazy(() => import('./image-metadata')),
+  'image-presets': lazy(() => import('./image-presets')),
   'images-to-pdf': lazy(() => import('./images-to-pdf')),
   'pdf-compress': lazy(() => import('./pdf-compress')),
   'pdf-forms': lazy(() => import('./pdf-forms')),
