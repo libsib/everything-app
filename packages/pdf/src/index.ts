@@ -6,6 +6,8 @@
  * Tools whose names would clash live on subpaths:
  *   '@everything/pdf/stamp'          watermark + page numbers
  *   '@everything/pdf/sign'           signature placement and drawing
+ *   '@everything/pdf/edit'           Edit PDF annotations and real redaction
+ *   '@everything/pdf/placement'      page-fraction placement maths (no pdf-lib)
  *   '@everything/pdf/text-to-pdf'    text layout and pagination
  *   '@everything/pdf/images-to-pdf'  image page sizing
  *   '@everything/pdf/images'         embedded image extraction (PNG encoder, pixel decoding)

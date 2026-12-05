@@ -33,6 +33,7 @@ export const webTools = {
   'image-resize': lazy(() => import('./image-resize')),
   'images-to-pdf': lazy(() => import('./images-to-pdf')),
   'pdf-compress': lazy(() => import('./pdf-compress')),
+  'pdf-edit': lazy(() => import('./pdf-edit')),
   'pdf-forms': lazy(() => import('./pdf-forms')),
   'pdf-images': lazy(() => import('./pdf-images')),
   'pdf-merge': lazy(() => import('./pdf-merge')),

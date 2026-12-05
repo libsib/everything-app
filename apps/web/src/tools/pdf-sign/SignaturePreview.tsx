@@ -1,3 +1,4 @@
+import { pointOnPage } from '@everything/pdf/placement';
 import { layoutSignature, type Placement } from '@everything/pdf/sign/placement';
 import {
   INK,
@@ -8,10 +9,7 @@ import {
 } from '@everything/pdf/sign/signature';
 import { useRef, type PointerEvent } from 'react';
 
-import type { PageSize } from '../../components/pdf';
-
-/** The selected page: its size in points and, once rendered, its image. */
-export type PageImage = PageSize & { url?: string };
+import type { PageImage } from '../../components/pdf';
 
 type Props = {
   thumb: PageImage | undefined;
@@ -48,11 +46,7 @@ export function SignaturePreview({
   const dragging = useRef(false);
 
   const place = (e: PointerEvent<HTMLDivElement>) => {
-    const rect = e.currentTarget.getBoundingClientRect();
-    onPlace({
-      x: Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width)),
-      y: Math.max(0, Math.min(1, (e.clientY - rect.top) / rect.height)),
-    });
+    onPlace(pointOnPage(e.clientX, e.clientY, e.currentTarget.getBoundingClientRect()));
   };
 
   return (
