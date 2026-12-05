@@ -100,6 +100,9 @@ check('ogg uses the detected encoder, opus forces 48 kHz', () => {
     'libvorbis',
     '-b:a',
     '128k',
+    // libvorbis rejects high bitrates at low rates (e.g. a 22 kHz WAV), so resample to 44.1.
+    '-ar',
+    '44100',
   ]);
   eq(encoderArgs({ format: 'ogg', bitrate: '64', mono: false, oggCodec: 'libopus' }), [
     '-c:a',

@@ -202,7 +202,7 @@ const TOOL_LIST = [
     category: 'video',
     icon: 'video-outline',
     keywords: ['mp4', 'shrink', 'whatsapp', 'discord', 'bitrate', 'size', '720p', '1080p'],
-    platforms: ['android', 'ios'],
+    platforms: ['android', 'ios', 'web'],
   },
   {
     id: 'video-trim',
@@ -212,7 +212,7 @@ const TOOL_LIST = [
     icon: 'content-cut',
     keywords: ['crop', 'cut', 'clip', 'trimmer', 'shorten', 'mp4', 'start', 'end'],
     // The video-trim module has Swift code, but no iOS build has been made yet.
-    platforms: ['android'],
+    platforms: ['android', 'web'],
   },
   {
     id: 'video-merge',
@@ -221,7 +221,7 @@ const TOOL_LIST = [
     category: 'video',
     icon: 'movie-open-plus-outline',
     keywords: ['join videos', 'combine', 'merge clips', 'append', 'stitch', 'concatenate', 'mp4'],
-    platforms: ['android'],
+    platforms: ['android', 'web'],
   },
   {
     id: 'video-speed',
@@ -230,7 +230,7 @@ const TOOL_LIST = [
     category: 'video',
     icon: 'speedometer',
     keywords: ['speed', 'slow', 'fast', 'mute', 'silent', 'reverse', '0.5x', '2x', '4x', 'mp4'],
-    platforms: ['android'],
+    platforms: ['android', 'web'],
   },
   {
     id: 'video-crop',
@@ -257,7 +257,7 @@ const TOOL_LIST = [
       'blur',
       'mp4',
     ],
-    platforms: ['android'],
+    platforms: ['android', 'web'],
   },
   {
     id: 'video-frame',
@@ -278,7 +278,7 @@ const TOOL_LIST = [
       'jpeg',
       'png',
     ],
-    platforms: ['android', 'ios'],
+    platforms: ['android', 'ios', 'web'],
   },
   {
     id: 'video-gif',
@@ -287,7 +287,7 @@ const TOOL_LIST = [
     category: 'video',
     icon: 'file-gif-box',
     keywords: ['gif', 'animated', 'animation', 'meme', 'loop', 'convert', 'clip'],
-    platforms: ['android'],
+    platforms: ['android', 'web'],
   },
   {
     id: 'video-download',
@@ -576,7 +576,7 @@ const TOOL_LIST = [
     category: 'audio',
     icon: 'file-music-outline',
     keywords: ['mp3', 'audio', 'extract', 'sound', 'music', 'video to audio', 'song'],
-    platforms: ['android'],
+    platforms: ['android', 'web'],
   },
   {
     id: 'audio-compress',
@@ -585,7 +585,7 @@ const TOOL_LIST = [
     category: 'audio',
     icon: 'tune',
     keywords: ['shrink', 'size', 'bitrate', 'voice', 'podcast', 'mp3', 'm4a', 'wav'],
-    platforms: ['android', 'ios'],
+    platforms: ['android', 'ios', 'web'],
   },
   {
     id: 'audio-cut',
@@ -594,7 +594,7 @@ const TOOL_LIST = [
     category: 'audio',
     icon: 'content-cut',
     keywords: ['trim audio', 'cut mp3', 'ringtone', 'clip', 'audio editor', 'fade', 'trim', 'cut'],
-    platforms: ['android'],
+    platforms: ['android', 'web'],
   },
   {
     id: 'audio-convert',
@@ -619,7 +619,7 @@ const TOOL_LIST = [
       'bitrate',
       'mono',
     ],
-    platforms: ['android'],
+    platforms: ['android', 'web'],
   },
 ] as const satisfies readonly ToolInfo[];
 

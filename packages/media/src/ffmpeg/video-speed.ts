@@ -21,6 +21,11 @@ export type SpeedOptions = {
   reverse: boolean;
   /** Set false when the source video is known to have no audio stream. */
   hasAudio?: boolean;
+  /**
+   * Allow the stream-copy shortcut at 1× (default true). The output is always MP4, so set
+   * false when the source's codecs may not fit MP4 (e.g. a WebM on the website).
+   */
+  allowCopy?: boolean;
 };
 
 /** `file:///a%20b.ext` -> `/a b.ext`. Throws for content:// and other non-local URIs. */
@@ -75,7 +80,7 @@ export function buildSpeedArgs(inputPath: string, outputPath: string, o: SpeedOp
   const dropAudio = o.mute || o.hasAudio === false;
 
   // Fast stream copy when only muting at normal speed without reversing.
-  if (o.speed === 1 && !o.reverse) {
+  if (o.speed === 1 && !o.reverse && o.allowCopy !== false) {
     if (dropAudio) {
       args.push('-map', '0:v:0', '-c:v', 'copy', '-an');
     } else {

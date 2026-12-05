@@ -71,7 +71,9 @@ export function encoderArgs(o: EncodeOptions): string[] {
     case 'ogg':
       if (!o.oggCodec) throw new Error('OGG is not supported by this FFmpeg build.');
       args.push('-c:a', o.oggCodec, '-b:a', `${o.bitrate}k`);
-      if (o.oggCodec === 'libopus') args.push('-ar', '48000');
+      // Opus needs 48 kHz; libvorbis's encoder setup fails for high bitrates at low sample
+      // rates (e.g. 128k from a 22 kHz WAV), so it gets the normal 44.1 kHz.
+      args.push('-ar', String(targetSampleRate(o)));
       break;
   }
   if (o.mono) args.push('-ac', '1');
