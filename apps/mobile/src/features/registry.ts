@@ -16,10 +16,12 @@ import { manifest as currencyConvert } from './currency-convert';
 import { manifest as docScan } from './doc-scan';
 import { manifest as fileEncrypt } from './file-encrypt';
 import { manifest as imageCollage } from './image-collage';
+import { manifest as imageCompress } from './image-compress';
 import { manifest as imageConvert } from './image-convert';
 import { manifest as imageEdit } from './image-edit';
 import { manifest as imageMetadata } from './image-metadata';
 import { manifest as imagePresets } from './image-presets';
+import { manifest as imageResize } from './image-resize';
 import { manifest as imageToText } from './image-to-text';
 import { manifest as imagesToPdf } from './images-to-pdf';
 import { manifest as pdfCompress } from './pdf-compress';
@@ -84,6 +86,8 @@ export const TOOLS: readonly ToolManifest[] = [
   pdfForms,
   pdfProtect,
   imageConvert,
+  imageCompress,
+  imageResize,
   imagePresets,
   imageMetadata,
   imageEdit,

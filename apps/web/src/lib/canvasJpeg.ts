@@ -4,20 +4,9 @@
  * (`createImageBitmap` + `OffscreenCanvas`), so tools call it from their worker.
  */
 
-/** Size that fits `maxEdge` on the long side, keeping the aspect ratio. Never upscales. */
-export function fitLongEdge(
-  width: number,
-  height: number,
-  maxEdge: number,
-): { width: number; height: number } {
-  const long = Math.max(width, height);
-  if (long <= maxEdge || long <= 0) return { width, height };
-  const k = maxEdge / long;
-  return {
-    width: Math.max(1, Math.round(width * k)),
-    height: Math.max(1, Math.round(height * k)),
-  };
-}
+import { fitLongEdge } from '@everything/media/image/resize';
+
+export { fitLongEdge };
 
 /** True if a `w`×`h` image came back as `outW`×`outH` turned by 90° (landscape ↔ portrait). */
 export function turnedSideways(w: number, h: number, outW: number, outH: number): boolean {

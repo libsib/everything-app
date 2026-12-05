@@ -1,5 +1,7 @@
 /** Pure preset definitions and crop geometry — no native imports. */
 
+import { socialSize } from './social';
+
 export type PresetMode = 'dimension' | 'kb';
 
 export const MODE_OPTIONS = [
@@ -18,11 +20,21 @@ export type DimensionPreset = {
   maxEdge?: number;
 };
 
+function fromSocial(
+  id: DimensionPresetId,
+  label: string,
+  social: Parameters<typeof socialSize>[0],
+): DimensionPreset {
+  const { width, height } = socialSize(social);
+  return { id, label, sizeLabel: `${width}×${height}`, width, height };
+}
+
 export const DIMENSION_PRESETS: readonly DimensionPreset[] = [
   { id: 'passport', label: 'Passport', sizeLabel: '600×600', width: 600, height: 600 },
   { id: 'visa', label: 'Visa / ID', sizeLabel: '600×750', width: 600, height: 750 },
-  { id: 'whatsapp', label: 'WhatsApp DP', sizeLabel: '640×640', width: 640, height: 640 },
-  { id: 'instagram', label: 'Instagram', sizeLabel: '1080×1350', width: 1080, height: 1350 },
+  // Social sizes come from the image-resize table (image/social) so they never drift.
+  fromSocial('whatsapp', 'WhatsApp DP', 'whatsapp-dp'),
+  fromSocial('instagram', 'Instagram', 'instagram-portrait'),
   { id: 'full-hd', label: 'Full HD', sizeLabel: '1920px', maxEdge: 1920 },
 ];
 
