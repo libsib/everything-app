@@ -75,18 +75,6 @@ Import from `../../components/ui`:
 | `downloadBlob(blob, name)`                 | Saves a result via an object URL and `<a download>`, then revokes it.                                                                                                                                   |
 | `formatBytes`, `matchesAccept`, `moveItem` | From `@everything/shared` / `src/lib/files.ts`.                                                                                                                                                         |
 
-### PDF tools
-
-The PDF tools (`images-to-pdf`, `text-to-pdf`, `pdf-images`, `pdf-to-text`, `pdf-compress`, `pdf-sign`, `pdf-forms`) share a few pieces:
-
-- `src/lib/pdfJob.ts` (workers only, pulls in pdf-lib): `openPdf(file, password?)` returns the document or `{ kind: 'locked', wrongPassword }`, and `pdfBlob(bytes)`.
-- `src/lib/pdfFiles.ts` (page side, no pdf-lib): `isLocked`, `baseName`, `plural`, `PDF_ACCEPT`.
-- `src/lib/canvasJpeg.ts`: the browser's JPEG re-encoder (`createImageBitmap` + `OffscreenCanvas`) that `@everything/pdf` expects to be injected (images → PDF, compression).
-- `src/lib/useWorkerTask.ts`: one worker job with status, progress and cancel.
-- `src/components/pdf-preview/`: the inline password prompt, busy/download cards, `BlobImage`, and page thumbnails rendered with `pdfjs-dist` (loaded on first use; web-only dependency).
-
-Keep pdf-lib out of the page chunks: on the page, import only the pure subpaths (`@everything/pdf/compress/presets`, `/images/naming`, `/sign/placement`, `/sign/signature`, or `import type`). Everything that loads or saves a PDF runs in the tool's worker.
-
 ### Heavy work: Web Workers (`src/lib/workerJob.ts`)
 
 Anything slow (key derivation, chunk loops, PDF/zip/media processing) runs in a worker so the page never freezes:
@@ -107,16 +95,19 @@ One worker per job; `controller.abort()` terminates it immediately (rejects with
 
 For big files, read with `Blob.slice` in chunks and collect output as Blob parts (see `src/tools/file-encrypt/lib/stream.ts`) instead of one giant array.
 
-`useWorkerJob(createWorker)` (`src/lib/useWorkerJob.ts`) wraps `runWorkerJob` as React state (`idle` / `running` with progress / `done` / `error`, plus `run`, `cancel`, `reset`).
+`useWorkerJob(createWorker)` (`src/lib/useWorkerJob.ts`) wraps `runWorkerJob` as React state: `status` (`idle` / `running` with progress / `done` / `error`), `busy`, `run(job, { onProgress?, transfer? })`, `cancel()` and `reset()`. One job at a time: a new `run` or `cancel` terminates the previous worker and ignores its outcome, and leaving the page cancels it. `run` also resolves with the result (or `undefined` if it failed, was cancelled or superseded), so a tool can either read `status` or `await` the run. `reset()` clears a finished result or error; a running job goes on.
 
-### PDF tools (`src/components/pdf`, `src/lib/pdf.ts`)
+### PDF tools (`src/components/pdf`, `src/lib/pdf.ts`, `src/lib/pdfFiles.ts`)
 
-The `pdf-*` tools share these pieces. Use them for new PDF tools:
+All 13 PDF tools (`pdf-merge`, `pdf-split`, `pdf-rotate`, `pdf-organize`, `pdf-protect`, `pdf-stamp`, `images-to-pdf`, `text-to-pdf`, `pdf-images`, `pdf-to-text`, `pdf-compress`, `pdf-sign`, `pdf-forms`) share these pieces. Use them for new PDF tools:
 
-- **Jobs:** each tool's `lib/jobs.ts` runs `@everything/pdf` in its own worker. `src/lib/pdf.ts` has `readPdf` (a picked file + optional password), `savePdfOutput` and `orNeedsPassword`. That last one turns a `PdfPasswordError` into a `{ kind: 'needs-password' }` result, so the page can show `PasswordPrompt` and run the job again with the password.
-- **Keep pdf-lib out of the page:** only import types, `core/constants` values (`LARGE_PDF_BYTES`, `PDF_MIME`), `isReordered` and the `/stamp` options from `@everything/pdf` in page code. Everything else belongs in the worker, which already bundles pdf-lib.
-- **Previews:** `usePdfPreview(file)` opens the file with `pdfjs-dist`, which loads lazily and parses in its own worker (set up with Vite's `?url` import). It asks for a password if needed. `<PageGrid doc count … />` shows the pages as buttons. Each thumbnail is rendered only when it scrolls into view (IntersectionObserver plus a small render queue) and is cached as a JPEG, so 100+ page PDFs stay smooth. pdf.js gets no cMap/font/wasm URLs, so it fetches nothing.
-- **UI:** `PreviewStatus` (loading / password / error), `LargePdfNote` (above `LARGE_PDF_BYTES`), `JobProgress` (progress + Cancel) and `PdfResult` (download buttons, plus "Download all as zip" for several files).
+- **Jobs:** each tool runs `@everything/pdf` in its own worker (`worker.ts`, often with the logic in `lib/jobs.ts` so bun can test it) through `useWorkerJob`.
+- **`src/lib/pdf.ts` (workers only, pulls in pdf-lib):** `readPdf` (a picked file + optional password), `openPdf(file, password?)` (the document, or a `NeedsPassword` result), `savePdfOutput`, `pdfBlob(bytes)` and `orNeedsPassword`, plus the result types (`PdfInput`, `PdfOutput`, `PdfFilesResult`, `PdfJobResult`). A wrong or missing password comes back as `{ kind: 'needs-password', index, wrongPassword }` (not thrown, since errors only cross the worker boundary as a message), so the page shows `PasswordPrompt` and runs the job again with the password.
+- **`src/lib/pdfFiles.ts` (page-safe, no pdf-lib):** `needsPassword(result)`, `baseName`, `plural` and `PDF_ACCEPT`.
+- **`src/lib/canvasJpeg.ts`:** the browser's JPEG re-encoder (`createImageBitmap` + `OffscreenCanvas`) that `@everything/pdf` expects to be injected (images → PDF, compression).
+- **Keep pdf-lib out of the page:** on the page, only `import type` from `src/lib/pdf.ts` and `@everything/pdf`, plus the pure values: `core/constants` (`LARGE_PDF_BYTES`, `PDF_MIME`), `isReordered`, the `/stamp` options and the pure subpaths (`@everything/pdf/compress/presets`, `/images/naming`, `/sign/placement`, `/sign/signature`). Everything that loads or saves a PDF runs in the tool's worker, which already bundles pdf-lib.
+- **Previews (`pdfjs.ts`):** the one place that loads `pdfjs-dist` (lazily, on first use) and sets its worker (Vite's `?url` import), so pdf.js and its worker are bundled once. `usePdfPreview(file)` opens the file and asks for a password if needed. `<PageGrid doc count … />` shows the pages as buttons; each `PageThumb` is rendered only when it scrolls into view (IntersectionObserver plus a small render queue) and is cached as a JPEG until the document is closed, so 100+ page PDFs stay smooth. `renderThumbnail(doc, index, signal, width?)` and `pageSize(doc, index)` render one page at another size (`pdf-sign`'s large preview). pdf.js gets no cMap/font/wasm URLs, so it fetches nothing.
+- **UI:** `PasswordPrompt` (inline, with a wrong-password state; key it on `wrongPassword` to clear the field), `PreviewStatus` (loading / password / error for `usePdfPreview`), `LargePdfNote` (above `LARGE_PDF_BYTES`), `JobProgress` (label, progress bar, optional Cancel), `PdfResult` (download buttons for a `PdfFilesResult`, plus "Download all as zip" for several files), `DownloadCard` (one finished file with a title, details and a download button) and `BlobImage` (an `<img>` of a local File/Blob).
 
 ### Privacy rule
 

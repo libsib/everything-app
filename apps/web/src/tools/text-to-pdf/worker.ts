@@ -7,7 +7,7 @@ import {
   type PageSize,
 } from '@everything/pdf/text-to-pdf';
 
-import { pdfBlob } from '../../lib/pdfJob';
+import { pdfBlob } from '../../lib/pdf';
 import { serveWorkerJob } from '../../lib/workerJob';
 
 export type TextJob = { text: string; title: string; pageSize: PageSize; fontSize: FontSize };

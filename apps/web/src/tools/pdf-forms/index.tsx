@@ -1,8 +1,7 @@
 import type { FormField, FormFieldValue, FormFieldValues, InspectedPdfForm } from '@everything/pdf';
 import { useId, useState } from 'react';
 
-import { BusyCard, DownloadCard } from '../../components/pdf-preview/JobCards';
-import { PdfPasswordPrompt } from '../../components/pdf-preview/PdfPasswordPrompt';
+import { DownloadCard, JobProgress, PasswordPrompt } from '../../components/pdf';
 import {
   Button,
   Card,
@@ -16,7 +15,7 @@ import {
   Toggle,
 } from '../../components/ui';
 import { baseName, PDF_ACCEPT, plural } from '../../lib/pdfFiles';
-import { useWorkerTask } from '../../lib/useWorkerTask';
+import { useWorkerJob } from '../../lib/useWorkerJob';
 import type { FormsJob, FormsResult } from './worker';
 
 const createWorker = () =>
@@ -29,8 +28,8 @@ export default function PdfFormsTool() {
   const [loaded, setLoaded] = useState<Loaded | null>(null);
   const [values, setValues] = useState<FormFieldValues>({});
   const [flatten, setFlatten] = useState(true);
-  const inspect = useWorkerTask<FormsJob, FormsResult>(createWorker);
-  const fill = useWorkerTask<FormsJob, FormsResult>(createWorker);
+  const inspect = useWorkerJob<FormsJob, FormsResult>(createWorker);
+  const fill = useWorkerJob<FormsJob, FormsResult>(createWorker);
 
   const open = async (target: File, password?: string) => {
     setFile(target);
@@ -61,7 +60,7 @@ export default function PdfFormsTool() {
   };
 
   const locked =
-    inspect.status.state === 'done' && inspect.status.result.kind === 'locked'
+    inspect.status.state === 'done' && inspect.status.result.kind === 'needs-password'
       ? inspect.status.result
       : null;
   const filled =
@@ -94,10 +93,10 @@ export default function PdfFormsTool() {
         hint="PDF files only"
       />
 
-      {inspect.busy ? <BusyCard label="Reading form fields…" value={null} /> : null}
+      {inspect.busy ? <JobProgress label="Reading form fields…" value={null} /> : null}
 
       {locked && file ? (
-        <PdfPasswordPrompt
+        <PasswordPrompt
           key={String(locked.wrongPassword)}
           fileName={file.name}
           wrongPassword={locked.wrongPassword}
@@ -161,7 +160,7 @@ export default function PdfFormsTool() {
               </Card>
 
               {busy ? (
-                <BusyCard label="Saving the filled PDF…" value={null} onCancel={fill.cancel} />
+                <JobProgress label="Saving the filled PDF…" value={null} onCancel={fill.cancel} />
               ) : (
                 <div className="flex flex-wrap gap-2">
                   <Button type="submit" icon="content-save-outline">

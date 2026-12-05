@@ -54,7 +54,7 @@ export default function PdfProtectTool() {
     setPassword('');
     setConfirm('');
     job.cancel();
-    if (next) inspect.run({ kind: 'inspect', file: next });
+    if (next) void inspect.run({ kind: 'inspect', file: next });
     else inspect.cancel();
   };
 
@@ -86,7 +86,7 @@ export default function PdfProtectTool() {
   const run = () => {
     if (!file || !canRun) return;
     const input = { file, name: file.name };
-    job.run(
+    void job.run(
       mode === 'lock'
         ? { kind: 'lock', input, newPassword: password }
         : { kind: 'unlock', input: needsPassword ? { ...input, password } : input },
@@ -167,7 +167,7 @@ export default function PdfProtectTool() {
 
               {busy ? (
                 <JobProgress
-                  label={mode === 'lock' ? 'Locking' : 'Unlocking'}
+                  label={mode === 'lock' ? 'Locking…' : 'Unlocking…'}
                   value={null}
                   onCancel={job.cancel}
                 />

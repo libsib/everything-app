@@ -4,7 +4,8 @@ import { Icon } from '../Icon';
 import { cachedThumbnail, renderThumbnail, type PdfPreviewDoc } from './pdfjs';
 
 type Props = {
-  doc: PdfPreviewDoc;
+  /** null shows a blank page (e.g. while the document opens). */
+  doc: PdfPreviewDoc | null;
   /** 0-based page of `doc`. */
   index: number;
   /** Extra clockwise rotation to show (e.g. a pending rotate), in degrees. */
@@ -23,13 +24,13 @@ export function PageThumb({ doc, index, rotation = 0 }: Props) {
     url: string | null;
   } | null>(null);
 
-  const mine = rendered?.doc === doc && rendered.index === index ? rendered : null;
-  const url = mine?.url ?? cachedThumbnail(doc, index) ?? null;
-  const failed = mine !== null && mine.url === null;
+  const mine = doc && rendered?.doc === doc && rendered.index === index ? rendered : null;
+  const url = mine?.url ?? (doc && cachedThumbnail(doc, index)) ?? null;
+  const failed = !doc || (mine !== null && mine.url === null);
 
   useEffect(() => {
     const el = ref.current;
-    if (!el || cachedThumbnail(doc, index)) return;
+    if (!el || !doc || cachedThumbnail(doc, index)) return;
     let controller: AbortController | null = null;
     let done = false;
     const observer = new IntersectionObserver(

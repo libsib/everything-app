@@ -2,12 +2,10 @@ import { SMALL_IMAGE_PX } from '@everything/pdf/images/naming';
 import { useState } from 'react';
 
 import { Icon } from '../../components/Icon';
-import { BlobImage } from '../../components/pdf-preview/BlobImage';
-import { BusyCard } from '../../components/pdf-preview/JobCards';
-import { PdfPasswordPrompt } from '../../components/pdf-preview/PdfPasswordPrompt';
+import { BlobImage, JobProgress, PasswordPrompt } from '../../components/pdf';
 import { Button, Card, downloadBlob, ErrorNote, FileDrop, Note } from '../../components/ui';
 import { baseName, PDF_ACCEPT, plural } from '../../lib/pdfFiles';
-import { useWorkerTask } from '../../lib/useWorkerTask';
+import { useWorkerJob } from '../../lib/useWorkerJob';
 import { formatLabel, pagesLabel, toItems, zipItems, type ImageItem } from './lib/items';
 import type { ExtractJob, ExtractResult } from './worker';
 
@@ -21,7 +19,7 @@ export default function PdfImagesTool() {
   const [scan, setScan] = useState<Scan | null>(null);
   const [selected, setSelected] = useState<Set<string>>(new Set());
   const [showSmall, setShowSmall] = useState(false);
-  const task = useWorkerTask<ExtractJob, ExtractResult, number>(createWorker);
+  const task = useWorkerJob<ExtractJob, ExtractResult, number>(createWorker);
   const { busy, status } = task;
 
   const start = async (target: File, pw?: string) => {
@@ -46,7 +44,8 @@ export default function PdfImagesTool() {
     }
   };
 
-  const locked = status.state === 'done' && status.result.kind === 'locked' ? status.result : null;
+  const locked =
+    status.state === 'done' && status.result.kind === 'needs-password' ? status.result : null;
   const smallCount = scan?.items.filter((i) => i.small).length ?? 0;
   const visible = scan ? scan.items.filter((i) => showSmall || !i.small) : [];
   const chosen = visible.filter((i) => selected.has(i.id));
@@ -77,7 +76,7 @@ export default function PdfImagesTool() {
       />
 
       {busy ? (
-        <BusyCard
+        <JobProgress
           label="Finding images…"
           value={status.state === 'running' ? status.progress : null}
           onCancel={() => {
@@ -88,7 +87,7 @@ export default function PdfImagesTool() {
       ) : null}
 
       {locked && file ? (
-        <PdfPasswordPrompt
+        <PasswordPrompt
           key={file.name + String(locked.wrongPassword)}
           fileName={file.name}
           wrongPassword={locked.wrongPassword}

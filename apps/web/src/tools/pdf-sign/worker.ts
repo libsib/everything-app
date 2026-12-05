@@ -2,8 +2,8 @@
 import { savePdfBytes } from '@everything/pdf';
 import { drawSignature, type SignOptions } from '@everything/pdf/sign';
 
-import { isLocked, type PdfLocked } from '../../lib/pdfFiles';
-import { openPdf, pdfBlob } from '../../lib/pdfJob';
+import { openPdf, pdfBlob, type NeedsPassword } from '../../lib/pdf';
+import { needsPassword } from '../../lib/pdfFiles';
 import { serveWorkerJob } from '../../lib/workerJob';
 
 export type SignJob =
@@ -11,11 +11,11 @@ export type SignJob =
   | { kind: 'sign'; file: File; password?: string; options: SignOptions };
 
 export type SignResult =
-  PdfLocked | { kind: 'info'; pages: number } | { kind: 'signed'; blob: Blob };
+  NeedsPassword | { kind: 'info'; pages: number } | { kind: 'signed'; blob: Blob };
 
 serveWorkerJob<SignJob, SignResult>(async (job) => {
   const doc = await openPdf(job.file, job.password);
-  if (isLocked(doc)) return doc;
+  if (needsPassword(doc)) return doc;
   if (job.kind === 'inspect') return { kind: 'info', pages: doc.getPageCount() };
   await drawSignature(doc, job.options);
   return { kind: 'signed', blob: pdfBlob(await savePdfBytes(doc)) };

@@ -7,8 +7,8 @@ import {
   type InspectedPdfForm,
 } from '@everything/pdf';
 
-import { isLocked, type PdfLocked } from '../../lib/pdfFiles';
-import { openPdf, pdfBlob } from '../../lib/pdfJob';
+import { openPdf, pdfBlob, type NeedsPassword } from '../../lib/pdf';
+import { needsPassword } from '../../lib/pdfFiles';
 import { serveWorkerJob } from '../../lib/workerJob';
 
 export type FormsJob =
@@ -23,13 +23,13 @@ export type FormsJob =
     };
 
 export type FormsResult =
-  | PdfLocked
+  | NeedsPassword
   | { kind: 'form'; form: InspectedPdfForm }
   | { kind: 'filled'; blob: Blob; flattened: boolean };
 
 serveWorkerJob<FormsJob, FormsResult>(async (job) => {
   const doc = await openPdf(job.file, job.password);
-  if (isLocked(doc)) return doc;
+  if (needsPassword(doc)) return doc;
   if (job.kind === 'inspect') return { kind: 'form', form: inspectForm(doc) };
   fillForm(doc, job.values, job.initialValues, { flatten: job.flatten });
   return { kind: 'filled', blob: pdfBlob(await savePdfBytes(doc)), flattened: job.flatten };
