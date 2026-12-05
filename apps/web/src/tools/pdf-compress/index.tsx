@@ -4,6 +4,7 @@ import { useState } from 'react';
 
 import { DownloadCard, JobProgress, PasswordPrompt } from '../../components/pdf';
 import { Button, Card, ErrorNote, FileDrop, formatBytes, Segmented } from '../../components/ui';
+import { useHandoff } from '../../lib/handoff';
 import { baseName, PDF_ACCEPT } from '../../lib/pdfFiles';
 import { useWorkerJob } from '../../lib/useWorkerJob';
 import type { CompressJob, CompressResult } from './worker';
@@ -12,7 +13,9 @@ const createWorker = () =>
   new Worker(new URL('./worker.ts', import.meta.url), { type: 'module', name: 'pdf-compress' });
 
 export default function PdfCompressTool() {
-  const [file, setFile] = useState<File | null>(null);
+  // A PDF handed over by the compress hub opens ready to go.
+  const handed = useHandoff('pdf-compress');
+  const [file, setFile] = useState<File | null>(handed[0] ?? null);
   const [password, setPassword] = useState<string | undefined>(undefined);
   const [level, setLevel] = useState<CompressLevel>('balanced');
   const task = useWorkerJob<CompressJob, CompressResult, number>(createWorker);

@@ -21,6 +21,13 @@ export function formatCoords({ latitude, longitude }: GpsInfo): string {
   return `${lat}, ${lng}`;
 }
 
+/** An OpenStreetMap link with a marker at the photo's location (for the web; apps use geo:). */
+export function osmUrl({ latitude, longitude }: GpsInfo): string {
+  const lat = latitude.toFixed(6);
+  const lng = longitude.toFixed(6);
+  return `https://www.openstreetmap.org/?mlat=${lat}&mlon=${lng}#map=16/${lat}/${lng}`;
+}
+
 const ORIENTATION: Record<number, string> = {
   1: 'Normal',
   2: 'Mirrored',

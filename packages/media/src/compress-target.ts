@@ -67,3 +67,15 @@ export function parseTargetBytes(rawValue: string, unit: SizeUnit): number | nul
   const bytes = Math.round(num * multiplier);
   return bytes > 0 ? bytes : null;
 }
+
+/**
+ * Passes for "compress this PDF under N": each re-encodes the PDF's JPEG photos at a smaller
+ * long edge and lower quality than the last, until one fits.
+ */
+export const PDF_TARGET_PASSES: readonly { maxEdge: number; quality: number }[] = [
+  { maxEdge: 1800, quality: 0.72 },
+  { maxEdge: 1400, quality: 0.55 },
+  { maxEdge: 1000, quality: 0.4 },
+  { maxEdge: 720, quality: 0.28 },
+  { maxEdge: 480, quality: 0.18 },
+];

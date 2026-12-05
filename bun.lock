@@ -69,6 +69,7 @@
         "@everything/calc": "workspace:*",
         "@everything/catalog": "workspace:*",
         "@everything/crypto": "workspace:*",
+        "@everything/media": "workspace:*",
         "@everything/pdf": "workspace:*",
         "@everything/qr": "workspace:*",
         "@everything/shared": "workspace:*",
