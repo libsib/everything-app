@@ -339,7 +339,19 @@ await check('redaction: the redacted page has no text and the old content is gon
   for (const leaked of ['TOPSECRET', 'Also on page one', 'FIELDSECRET']) {
     assert(!all.includes(leaked), `"${leaked}" is still in the file`);
   }
-  assert(all.includes('https://example.com'), 'web links survive');
+  // Exact comparison (not a substring search) on the link annotations' URI actions.
+  const linkAnnots = reloaded.getPage(1).node.lookupMaybe(PDFName.of('Annots'), PDFArray);
+  const linkUris = (linkAnnots?.asArray() ?? []).flatMap((ref) => {
+    const action = reloaded.context
+      .lookupMaybe(ref, PDFDict)
+      ?.lookupMaybe(PDFName.of('A'), PDFDict);
+    const uri = action?.lookup(PDFName.of('URI'));
+    return uri instanceof PDFString || uri instanceof PDFHexString ? [uri.decodeText()] : [];
+  });
+  assert(
+    linkUris.some((u) => u === 'https://example.com'),
+    'web links survive',
+  );
   const pageObjects = [...reloaded.context.enumerateIndirectObjects()].filter(
     ([, o]) => o instanceof PDFDict && o.lookup(PDFName.of('Type')) === PDFName.of('Page'),
   );
