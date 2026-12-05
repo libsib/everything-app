@@ -15,6 +15,7 @@ import {
   percentSaved,
   pruneOutputHistory,
   pushRecentId,
+  REPO_URL,
   toBase64,
   togglePinnedId,
   upsertOutputHistory,
@@ -178,5 +179,6 @@ check(
   pushRecentId(['a', 'b', 'c'], 'b', 2).join(',') === 'b,a' &&
     pushRecentId(['a', 'b', 'c', 'd', 'e', 'f'], 'g', 6).join(',') === 'g,a,b,c,d,e',
 );
+check('REPO_URL', REPO_URL === 'https://github.com/libsib/everything-app');
 
 console.log(`${passed} checks passed`);

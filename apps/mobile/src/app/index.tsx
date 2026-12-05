@@ -1,7 +1,7 @@
 import Constants from 'expo-constants';
 import { Link, router, useFocusEffect } from 'expo-router';
 import { useCallback, useMemo, useState } from 'react';
-import { Alert, Pressable, ScrollView, StyleSheet, TextInput, View } from 'react-native';
+import { Alert, Linking, Pressable, ScrollView, StyleSheet, TextInput, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { clearTempCache, outputHistoryStats, tempCacheBytes } from '@/core/media';
@@ -20,7 +20,7 @@ import {
   useTheme,
 } from '@/core/ui';
 import { categories } from '@everything/catalog';
-import { formatBytes } from '@everything/shared';
+import { formatBytes, REPO_URL } from '@everything/shared';
 import { TOOLS } from '@/features/registry';
 
 type SectionId = ToolCategory | 'all';
@@ -362,6 +362,12 @@ export default function Home() {
     setMenuOpen(true);
   };
 
+  const openRepo = () => {
+    void Linking.openURL(REPO_URL).catch((e: unknown) =>
+      Alert.alert('Could not open GitHub', e instanceof Error ? e.message : String(e)),
+    );
+  };
+
   const drawerItems: SidebarItem[] = [
     {
       id: 'recent-outputs',
@@ -432,6 +438,18 @@ export default function Home() {
         router.push('/settings');
       },
     },
+    {
+      id: 'github',
+      label: 'GitHub',
+      description: 'github.com/libsib/everything-app',
+      icon: 'github',
+      badge: 'Source',
+      tone: { fg: t.text, bg: t.surface },
+      onPress: () => {
+        setMenuOpen(false);
+        openRepo();
+      },
+    },
   ];
 
   return (
@@ -480,6 +498,20 @@ export default function Home() {
               ) : null}
             </Pressable>
           </Link>
+
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel="Open GitHub repository"
+            hitSlop={6}
+            onPress={openRepo}
+            style={({ pressed }) => [
+              styles.historyPill,
+              { backgroundColor: t.card, borderColor: t.border, opacity: pressed ? 0.72 : 1 },
+              cardShadow(t),
+            ]}
+          >
+            <Icon name="github" size={18} color={t.text} />
+          </Pressable>
 
           <View
             style={[

@@ -1,9 +1,9 @@
 import Constants from 'expo-constants';
 import { router, useFocusEffect } from 'expo-router';
 import { useCallback, useState } from 'react';
-import { Alert, StyleSheet, View } from 'react-native';
+import { Alert, Linking, StyleSheet, View } from 'react-native';
 
-import { formatBytes } from '@everything/shared';
+import { formatBytes, REPO_URL } from '@everything/shared';
 
 import {
   applyHistoryRetention,
@@ -285,6 +285,17 @@ export function SettingsScreen() {
             </View>
           ))}
         </View>
+
+        <Button
+          label="View source on GitHub"
+          icon="github"
+          variant="secondary"
+          onPress={() => {
+            void Linking.openURL(REPO_URL).catch((e: unknown) =>
+              Alert.alert('Could not open GitHub', e instanceof Error ? e.message : String(e)),
+            );
+          }}
+        />
       </Card>
     </Screen>
   );
