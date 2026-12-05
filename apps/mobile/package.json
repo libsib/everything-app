@@ -12,9 +12,9 @@
     "fmt:check": "prettier --check . --ignore-path ../../.prettierignore",
     "doctor": "expo-doctor",
     "build:apk": "./scripts/local-apk-build.sh",
-    "version:patch": "npm version patch --no-git-tag-version",
-    "version:minor": "npm version minor --no-git-tag-version",
-    "version:major": "npm version major --no-git-tag-version"
+    "version:patch": "node scripts/bump-version.js patch",
+    "version:minor": "node scripts/bump-version.js minor",
+    "version:major": "node scripts/bump-version.js major"
   },
   "dependencies": {
     "@everything/calc": "workspace:*",
