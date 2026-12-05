@@ -1,6 +1,7 @@
 import type { ToolInfo, ToolPlatform } from '@everything/catalog';
+import { REPO_URL } from '@everything/shared';
 
-export const REPO_URL = 'https://github.com/libsib/everything-app';
+export { REPO_URL };
 export const RELEASES_URL = `${REPO_URL}/releases/latest`;
 export const LATEST_RELEASE_API =
   'https://api.github.com/repos/libsib/everything-app/releases/latest';

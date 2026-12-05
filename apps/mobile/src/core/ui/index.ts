@@ -1,6 +1,7 @@
 export * from './Button';
 export * from './Card';
 export * from './Chips';
+export * from './HistoryScreen';
 export * from './Icon';
 export * from './IconButton';
 export * from './OutputCard';
@@ -10,6 +11,7 @@ export * from './ProgressBar';
 export * from './ReorderList';
 export * from './Screen';
 export * from './Segmented';
+export * from './SettingsScreen';
 export * from './ShareChooserModal';
 export * from './Sidebar';
 export * from './Text';

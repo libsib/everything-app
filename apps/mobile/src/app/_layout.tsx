@@ -8,6 +8,7 @@ import { useMemo, useState } from 'react';
 import { Alert } from 'react-native';
 
 import { persistSharedFile } from '@/core/media';
+import { AppPrefsProvider, useAppPrefs } from '@/core/prefs';
 import type { ToolManifest } from '@/core/types/tool';
 import { categoryTone, ShareChooserModal, useTheme } from '@/core/ui';
 import { TOOLS } from '@/features/registry';
@@ -71,10 +72,14 @@ function extractUrl(text: string): string | null {
   return match ? match[0] : null;
 }
 
-export default function RootLayout() {
+function RootLayoutContent() {
   const t = useTheme();
+  const { prefs, recordRecentTool } = useAppPrefs();
   const { resolvedSharedPayloads, clearSharedPayloads } = useIncomingShare();
   const [picking, setPicking] = useState(false);
+
+  const statusBarStyle =
+    prefs.themeMode === 'dark' ? 'light' : prefs.themeMode === 'light' ? 'dark' : 'auto';
 
   const incoming = useMemo(() => {
     if (resolvedSharedPayloads.length === 0) return null;
@@ -139,6 +144,7 @@ export default function RootLayout() {
       if (incoming.kind === 'url' && incoming.url) {
         const sharedUrl = incoming.url;
         clearSharedPayloads();
+        recordRecentTool('video-download');
         router.push({
           pathname: '/tools/video-download',
           params: { sharedUrl, ts: String(Date.now()) },
@@ -160,6 +166,7 @@ export default function RootLayout() {
       clearSharedPayloads();
       if (copied.length === 0) return;
 
+      recordRecentTool(tool.id);
       router.push({
         pathname: tool.href as '/tools/pdf-merge',
         params: { shared: JSON.stringify(copied), ts: String(Date.now()) },
@@ -173,7 +180,7 @@ export default function RootLayout() {
 
   return (
     <>
-      <StatusBar style="auto" />
+      <StatusBar style={statusBarStyle} />
       <Stack
         screenOptions={{
           headerStyle: { backgroundColor: t.bg },
@@ -202,5 +209,13 @@ export default function RootLayout() {
         onDismiss={clearSharedPayloads}
       />
     </>
+  );
+}
+
+export default function RootLayout() {
+  return (
+    <AppPrefsProvider>
+      <RootLayoutContent />
+    </AppPrefsProvider>
   );
 }
