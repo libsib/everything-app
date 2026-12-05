@@ -10,16 +10,11 @@ import {
   type PickedImage,
 } from '@/core/media';
 import {
-  BINARY_SEARCH_STEPS,
   DIMENSION_JPEG_QUALITY,
   kbToBytes,
   longEdgeResize,
-  MAX_EDGE_STEPS,
-  MAX_JPEG_QUALITY,
-  midQuality,
-  MIN_JPEG_QUALITY,
-  nextEdge,
-  QUALITY_EPSILON,
+  searchKbTarget,
+  type KbEncoder,
 } from '@everything/media/image/kb-target';
 import {
   centeredCropRect,
@@ -67,16 +62,6 @@ async function saveJpegTemp(image: ImageRef, quality: number): Promise<TempCandi
   const saved = await image.saveAsync({ format: SaveFormat.JPEG, compress: quality });
   const size = fileSize(saved.uri);
   return { uri: saved.uri, width: saved.width, height: saved.height, size };
-}
-
-function replaceIfSmaller(current: TempCandidate | null, next: TempCandidate): TempCandidate {
-  if (!current) return next;
-  if (next.size < current.size) {
-    deleteFile(current.uri);
-    return next;
-  }
-  deleteFile(next.uri);
-  return current;
 }
 
 async function resizeToDimensionPreset(
@@ -127,92 +112,31 @@ async function resizeToTargetKb(
   onImageProgress: (fraction: number) => void,
 ): Promise<ResizedItem> {
   const originalSize = safeOriginalSize(img);
-  const targetBytes = kbToBytes(targetKb);
   const decoded = await ImageManipulator.manipulate(img.uri).renderAsync();
+  const fullEdge = Math.max(decoded.width, decoded.height);
+  // The search tries several qualities per edge: resize once per edge and reuse it.
+  const working: { edge: number; ref: ImageRef | null } = { edge: 0, ref: null };
 
-  let best: TempCandidate | null = null;
-  let smallest: TempCandidate | null = null;
-  let metTarget = false;
-
-  try {
-    let edge = Math.max(decoded.width, decoded.height);
-
-    for (let step = 0; step < MAX_EDGE_STEPS; step++) {
-      const needsResize = edge < Math.max(decoded.width, decoded.height);
-      const working = needsResize
-        ? await ImageManipulator.manipulate(decoded)
-            .resize(longEdgeResize(decoded.width, decoded.height, edge))
-            .renderAsync()
-        : decoded;
-
-      try {
-        if (step === 0) {
-          const maxCand = await saveJpegTemp(working, MAX_JPEG_QUALITY);
-          if (maxCand.size <= targetBytes) {
-            best = maxCand;
-            metTarget = true;
-            break;
-          }
-          smallest = replaceIfSmaller(smallest, maxCand);
-        }
-
-        const minCand = await saveJpegTemp(working, MIN_JPEG_QUALITY);
-        if (minCand.size > targetBytes) {
-          smallest = replaceIfSmaller(smallest, minCand);
-          const next = nextEdge(edge);
-          if (next === null) break;
-          edge = next;
-          onImageProgress(Math.min(0.6, (step + 1) * 0.08));
-          continue;
-        }
-
-        if (step > 0) {
-          const maxCand = await saveJpegTemp(working, MAX_JPEG_QUALITY);
-          if (maxCand.size <= targetBytes) {
-            deleteFile(minCand.uri);
-            best = maxCand;
-            metTarget = true;
-            break;
-          }
-          deleteFile(maxCand.uri);
-        }
-
-        best = minCand;
-        let lo = MIN_JPEG_QUALITY;
-        let hi = MAX_JPEG_QUALITY;
-
-        for (let iter = 0; iter < BINARY_SEARCH_STEPS; iter++) {
-          if (hi - lo < QUALITY_EPSILON) break;
-          const mid = midQuality(lo, hi);
-          const midCand = await saveJpegTemp(working, mid);
-          if (midCand.size <= targetBytes) {
-            deleteFile(best.uri);
-            best = midCand;
-            lo = mid;
-          } else {
-            deleteFile(midCand.uri);
-            hi = mid;
-          }
-          onImageProgress(0.6 + ((iter + 1) / BINARY_SEARCH_STEPS) * 0.38);
-        }
-
-        metTarget = true;
-        break;
-      } finally {
-        if (working !== decoded) working.release();
+  const encoder: KbEncoder<TempCandidate> = {
+    async encode(edge, quality) {
+      if (edge >= fullEdge) return saveJpegTemp(decoded, quality);
+      if (!working.ref || working.edge !== edge) {
+        working.ref?.release();
+        working.ref = null;
+        working.ref = await ImageManipulator.manipulate(decoded)
+          .resize(longEdgeResize(decoded.width, decoded.height, edge))
+          .renderAsync();
+        working.edge = edge;
       }
-    }
+      return saveJpegTemp(working.ref, quality);
+    },
+    discard: (c) => deleteFile(c.uri),
+  };
 
-    if (best && smallest && smallest.uri !== best.uri) {
-      deleteFile(smallest.uri);
-      smallest = null;
-    }
-
-    const chosen = best ?? smallest;
-    if (!chosen) {
-      throw new Error('Could not encode image');
-    }
-
+  let chosen: TempCandidate | null = null;
+  try {
+    const found = await searchKbTarget(fullEdge, kbToBytes(targetKb), encoder, onImageProgress);
+    chosen = found.candidate;
     const tag = Math.round(targetKb);
     const out = await copyToOutput(chosen.uri, `${baseName(img.name)}-under-${tag}kb.jpg`);
     return {
@@ -220,11 +144,11 @@ async function resizeToTargetKb(
       width: chosen.width,
       height: chosen.height,
       originalSize,
-      metTarget,
+      metTarget: found.metTarget,
     };
   } finally {
-    if (best) deleteFile(best.uri);
-    if (smallest) deleteFile(smallest.uri);
+    if (chosen) deleteFile(chosen.uri);
+    working.ref?.release();
     decoded.release();
   }
 }

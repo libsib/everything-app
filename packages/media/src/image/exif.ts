@@ -68,6 +68,81 @@ export function sensitiveFields(info: ExifInfo): string[] {
   return out;
 }
 
+// --- Stripping ----------------------------------------------------------
+
+/**
+ * APPn segments kept by `stripJpegMetadata`: APP0 (JFIF header), APP2 (ICC colour profile)
+ * and APP14 (Adobe colour transform) change how the pixels look; the rest is metadata.
+ */
+const KEEP_APP = new Set([0xe0, 0xe2, 0xee]);
+
+/**
+ * Removes the metadata from JPEG bytes without re-encoding (lossless, same pixels): every
+ * APP1 (EXIF, XMP), APP3–APP13 (IPTC…), APP15 and comment segment. The image data is copied
+ * as is. When the photo was stored sideways (EXIF orientation 2–8), a minimal EXIF block
+ * with only that orientation is written back, so it still displays upright.
+ *
+ * Returns null when the bytes aren't a JPEG this parser can walk (the caller re-encodes).
+ */
+export function stripJpegMetadata(b: Uint8Array): Uint8Array | null {
+  if (b.length < 4 || b[0] !== 0xff || b[1] !== 0xd8) return null;
+  const orientation = parseJpegExif(b).orientation;
+  const parts: Uint8Array[] = [b.subarray(0, 2)];
+  if (orientation && orientation >= 2 && orientation <= 8) {
+    parts.push(orientationSegment(orientation));
+  }
+  let p = 2;
+  let sawScan = false;
+  while (p + 2 <= b.length) {
+    if (b[p] !== 0xff) return null;
+    const marker = b[p + 1];
+    if (marker === 0xff) {
+      p++; // fill byte
+      continue;
+    }
+    if (marker === 0x01 || (marker >= 0xd0 && marker <= 0xd7) || marker === 0xd9) {
+      parts.push(b.subarray(p, p + 2));
+      p += 2;
+      continue;
+    }
+    if (p + 4 > b.length) return null;
+    const len = (b[p + 2] << 8) | b[p + 3];
+    if (len < 2 || p + 2 + len > b.length) return null;
+    if (marker === 0xda) {
+      // Start of scan: the rest (entropy-coded data, later scans, EOI) is copied as is.
+      parts.push(b.subarray(p));
+      sawScan = true;
+      break;
+    }
+    const isApp = marker >= 0xe0 && marker <= 0xef;
+    const drop = marker === 0xfe || (isApp && !KEEP_APP.has(marker));
+    if (!drop) parts.push(b.subarray(p, p + 2 + len));
+    p += 2 + len;
+  }
+  if (!sawScan) return null;
+  const out = new Uint8Array(parts.reduce((n, part) => n + part.length, 0));
+  let o = 0;
+  for (const part of parts) {
+    out.set(part, o);
+    o += part.length;
+  }
+  return out;
+}
+
+/** An APP1 "Exif" segment holding only IFD0 with one Orientation tag (big-endian TIFF). */
+function orientationSegment(orientation: number): Uint8Array {
+  const tiff = [
+    ...[0x4d, 0x4d, 0x00, 0x2a, 0x00, 0x00, 0x00, 0x08], // "MM", 42, IFD0 at offset 8
+    ...[0x00, 0x01], // 1 entry
+    ...[0x01, 0x12, 0x00, 0x03, 0x00, 0x00, 0x00, 0x01], // Orientation, SHORT, count 1
+    ...[0x00, orientation, 0x00, 0x00], // the value, left-aligned
+    ...[0x00, 0x00, 0x00, 0x00], // no next IFD
+  ];
+  const data = [0x45, 0x78, 0x69, 0x66, 0x00, 0x00, ...tiff]; // "Exif\0\0"
+  const len = data.length + 2;
+  return new Uint8Array([0xff, 0xe1, len >> 8, len & 0xff, ...data]);
+}
+
 // --- JPEG ---------------------------------------------------------------
 
 function findExifSegment(b: Uint8Array): { start: number; end: number } | null {

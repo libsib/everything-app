@@ -8,29 +8,15 @@ import {
   type OutputFile,
   type PickedImage,
 } from '@/core/media';
+import {
+  maxEdgePx,
+  qualityValue,
+  type MaxEdgeOption,
+  type QualityOption,
+} from '@everything/media/image/convert';
 
-export type { ImageOutputFormat };
-export type MaxEdgeOption = 'orig' | '2048' | '1080' | '720';
-export type QualityOption = 'strong' | 'balanced' | 'high';
-
-export const FORMAT_OPTIONS = [
-  { value: 'jpeg', label: 'JPEG', hint: 'Smallest' },
-  { value: 'webp', label: 'WebP', hint: 'Modern' },
-  { value: 'png', label: 'PNG', hint: 'Lossless' },
-] as const satisfies readonly { value: ImageOutputFormat; label: string; hint: string }[];
-
-export const MAX_EDGE_OPTIONS: readonly { value: MaxEdgeOption; label: string; px?: number }[] = [
-  { value: 'orig', label: 'Original' },
-  { value: '2048', label: '2048px', px: 2048 },
-  { value: '1080', label: '1080px', px: 1080 },
-  { value: '720', label: '720px', px: 720 },
-];
-
-export const QUALITY_OPTIONS = [
-  { value: 'strong', label: 'Strong', hint: '60%', q: 0.6 },
-  { value: 'balanced', label: 'Balanced', hint: '80%', q: 0.8 },
-  { value: 'high', label: 'High', hint: '92%', q: 0.92 },
-] as const;
+export type { ImageOutputFormat, MaxEdgeOption, QualityOption };
+export { FORMAT_OPTIONS, MAX_EDGE_OPTIONS, QUALITY_OPTIONS } from '@everything/media/image/convert';
 
 export type ConvertResult = {
   files: OutputFile[];
@@ -50,8 +36,8 @@ export async function convertImages(
   }: { format: ImageOutputFormat; maxEdge: MaxEdgeOption; quality: QualityOption },
   onProgress: (fraction: number) => void,
 ): Promise<ConvertResult> {
-  const px = MAX_EDGE_OPTIONS.find((o) => o.value === maxEdge)?.px;
-  const q = QUALITY_OPTIONS.find((o) => o.value === quality)?.q ?? 0.8;
+  const px = maxEdgePx(maxEdge);
+  const q = qualityValue(quality);
   const files: OutputFile[] = [];
   let beforeBytes = 0;
   let afterBytes = 0;
