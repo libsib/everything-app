@@ -1,11 +1,12 @@
-export type AudioFormat = 'm4a' | 'wav';
+import {
+  AUDIO_EXTRACT_FORMATS,
+  AUDIO_EXTRACT_OPTIONS,
+  type AudioExtractFormat,
+} from '@everything/media/ffmpeg/audio-extract';
 
-export const FORMAT_META: Record<AudioFormat, { mimeType: string; ext: string }> = {
-  m4a: { mimeType: 'audio/mp4', ext: '.m4a' },
-  wav: { mimeType: 'audio/wav', ext: '.wav' },
-};
+/** Same formats as the website's version of this tool (see @everything/media). */
+export type AudioFormat = AudioExtractFormat;
 
-export const FORMAT_OPTIONS = [
-  { value: 'm4a', label: 'M4A (AAC)', hint: 'Small · Fast' },
-  { value: 'wav', label: 'WAV', hint: 'Uncompressed' },
-] as const satisfies readonly { value: AudioFormat; label: string; hint: string }[];
+export const FORMAT_META = AUDIO_EXTRACT_FORMATS;
+
+export const FORMAT_OPTIONS = AUDIO_EXTRACT_OPTIONS;

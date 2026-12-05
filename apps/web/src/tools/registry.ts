@@ -17,6 +17,7 @@ export const webTools = {
   'audio-compress': lazy(() => import('./audio-compress')),
   'audio-convert': lazy(() => import('./audio-convert')),
   'audio-cut': lazy(() => import('./audio-cut')),
+  'audio-extract': lazy(() => import('./audio-extract')),
   calculators: lazy(() => import('./calculators')),
   'compress-hub': lazy(() => import('./compress-hub')),
   'compress-target': lazy(() => import('./compress-target')),
@@ -38,6 +39,7 @@ export const webTools = {
   'pdf-sign': lazy(() => import('./pdf-sign')),
   'pdf-split': lazy(() => import('./pdf-split')),
   'pdf-stamp': lazy(() => import('./pdf-stamp')),
+  'pdf-to-images': lazy(() => import('./pdf-to-images')),
   'pdf-to-text': lazy(() => import('./pdf-to-text')),
   'qr-code': lazy(() => import('./qr-code')),
   'text-to-pdf': lazy(() => import('./text-to-pdf')),
@@ -51,6 +53,7 @@ export const webTools = {
   'video-speed': lazy(() => import('./video-speed')),
   'video-to-mp3': lazy(() => import('./video-to-mp3')),
   'video-trim': lazy(() => import('./video-trim')),
+  'voice-recorder': lazy(() => import('./voice-recorder')),
   'zip-tools': lazy(() => import('./zip-tools')),
 } satisfies Partial<Record<ToolId, WebTool>>;
 

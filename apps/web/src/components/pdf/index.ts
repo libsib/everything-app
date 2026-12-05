@@ -22,8 +22,10 @@ export {
   openPreview,
   pageSize,
   PreviewPasswordError,
+  renderPageImage,
   renderThumbnail,
   THUMB_WIDTH,
+  type PageImageOptions,
   type PageSize,
   type PdfPreviewDoc,
 } from './pdfjs';

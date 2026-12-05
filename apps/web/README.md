@@ -26,13 +26,14 @@ bun run --cwd apps/web preview   # serve the build
 
 ## Pages
 
-| Route            | What                                                                                                                                           |
-| ---------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- |
-| `/`              | Hero, "Download for Android" (latest GitHub release), "Try in your browser", categories, popular tools, privacy.                               |
-| `/tools`         | Every tool with search (`?q=`), a category filter (`?category=`) and a "Works in browser" filter (`?web=true`), all in the URL.                |
-| `/tools/$toolId` | Web tools run here (lazy-loaded, in `<Suspense>` + an error boundary). Others: icon, description, category, platforms and a "Get the app" CTA. |
-| `/privacy`       | What runs on-device and the few features that use the network.                                                                                 |
-| anything else    | 404.                                                                                                                                           |
+| Route            | What                                                                                                                                                |
+| ---------------- | --------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `/`              | Hero, "Download for Android" (latest GitHub release), "Try in your browser", categories, popular tools, privacy.                                    |
+| `/tools`         | Every tool with search (`?q=`), a category filter (`?category=`) and a "Works in browser" filter (`?web=true`), all in the URL.                     |
+| `/tools/$toolId` | Web tools run here (lazy-loaded, in `<Suspense>` + an error boundary). Others: icon, description, category, platforms and a "Get the app" CTA.      |
+| `/privacy`       | What runs on-device and the few features that use the network.                                                                                      |
+| `/licenses`      | Open-source licences of the components the browser tools use (FFmpeg/ffmpeg.wasm under GPL-2.0-or-later, pdf.js, pdf-lib…). Linked from the footer. |
+| anything else    | 404.                                                                                                                                                |
 
 ## Generated files (both committed)
 
@@ -75,31 +76,13 @@ Import from `../../components/ui`:
 | `downloadBlob(blob, name)`                 | Saves a result via an object URL and `<a download>`, then revokes it.                                                                                                                                   |
 | `formatBytes`, `matchesAccept`, `moveItem` | From `@everything/shared` / `src/lib/files.ts`.                                                                                                                                                         |
 
-<<<<<<< HEAD
-
-### PDF tools
-
-The PDF tools (`images-to-pdf`, `text-to-pdf`, `pdf-images`, `pdf-to-text`, `pdf-compress`, `pdf-sign`, `pdf-forms`) share a few pieces:
-
-- `src/lib/pdfJob.ts` (workers only, pulls in pdf-lib): `openPdf(file, password?)` returns the document or `{ kind: 'locked', wrongPassword }`, and `pdfBlob(bytes)`.
-- `src/lib/pdfFiles.ts` (page side, no pdf-lib): `isLocked`, `baseName`, `plural`, `PDF_ACCEPT`.
-- `src/lib/canvasJpeg.ts`: the browser's JPEG re-encoder (`createImageBitmap` + `OffscreenCanvas`) that `@everything/pdf` expects to be injected (images → PDF, compression).
-- `src/lib/useWorkerTask.ts`: one worker job with status, progress and cancel.
-- `src/components/pdf-preview/`: the inline password prompt, busy/download cards, `BlobImage`, and page thumbnails rendered with `pdfjs-dist` (loaded on first use; web-only dependency).
-
-Keep pdf-lib out of the page chunks: on the page, import only the pure subpaths (`@everything/pdf/compress/presets`, `/images/naming`, `/sign/placement`, `/sign/signature`, or `import type`). Everything that loads or saves a PDF runs in the tool's worker.
-
 ### Video and audio tools (ffmpeg.wasm)
 
-`video-trim`, `video-gif`, `video-speed`, `video-crop`, `video-frame`, `video-merge`, `video-compress`, `video-to-mp3`, `audio-convert`, `audio-cut` and `audio-compress` run FFmpeg in the browser with the command lines from `@everything/media` (`/ffmpeg/*`, `/video/gif`), the same builders the app uses where it runs FFmpeg.
+`video-trim`, `video-gif`, `video-speed`, `video-crop`, `video-frame`, `video-merge`, `video-compress`, `video-to-mp3`, `audio-convert`, `audio-cut`, `audio-compress` and `audio-extract` run FFmpeg in the browser with the command lines from `@everything/media` (`/ffmpeg/*`, `/video/gif`), the same builders the app uses where it runs FFmpeg.
 
 - **Engine (`src/lib/ffmpeg/engine.ts`):** one shared `@ffmpeg/ffmpeg` instance with the **single-threaded** `@ffmpeg/core`. The multi-threaded core needs `SharedArrayBuffer`, i.e. COOP/COEP headers, which only apply on a full page load (not on client-side navigation to a tool) and would block cross-origin fetches without CORP (GitHub API, currency rates). `runFfmpeg` loads the engine on first use, mounts inputs read-only with WORKERFS at `/in/<n>.<ext>` (not copied into memory), runs the command in ffmpeg.wasm's own worker, reads `/out/…` back and cleans up. Cancel = `terminate()`; the next run reloads.
 - **Self-hosted core:** `@ffmpeg/core?url` and `@ffmpeg/core/wasm?url` make Vite emit `ffmpeg-core.js` and `ffmpeg-core.wasm` (~32 MB) as hashed files in `dist/assets`. Nothing is in git and nothing comes from a CDN; `vercel.json` caches `/assets/*` as immutable.
 - **Glue (`src/lib/ffmpeg/paths.ts`, `types.ts`):** virtual paths, size limits (warn > 200 MB, refuse > 1 GB), progress maths and error messages, all bun-tested (`test/media-tools.check.ts`). Each tool's `lib/plan.ts` maps its options to a package builder; `useFfmpegJob` is the React state; `src/components/media` has the player, `RangePicker` timeline, progress and result cards.
-
-=======
-
-> > > > > > > origin/main
 
 ### Heavy work: Web Workers (`src/lib/workerJob.ts`)
 
@@ -125,18 +108,19 @@ For big files, read with `Blob.slice` in chunks and collect output as Blob parts
 
 ### PDF tools (`src/components/pdf`, `src/lib/pdf.ts`, `src/lib/pdfFiles.ts`)
 
-All 13 PDF tools (`pdf-merge`, `pdf-split`, `pdf-rotate`, `pdf-organize`, `pdf-protect`, `pdf-stamp`, `images-to-pdf`, `text-to-pdf`, `pdf-images`, `pdf-to-text`, `pdf-compress`, `pdf-sign`, `pdf-forms`) share these pieces. Use them for new PDF tools:
+All 14 PDF tools (`pdf-merge`, `pdf-split`, `pdf-rotate`, `pdf-organize`, `pdf-protect`, `pdf-stamp`, `images-to-pdf`, `text-to-pdf`, `pdf-images`, `pdf-to-text`, `pdf-compress`, `pdf-sign`, `pdf-forms`, `pdf-to-images`) share these pieces. Use them for new PDF tools:
 
 - **Jobs:** each tool runs `@everything/pdf` in its own worker (`worker.ts`, often with the logic in `lib/jobs.ts` so bun can test it) through `useWorkerJob`.
 - **`src/lib/pdf.ts` (workers only, pulls in pdf-lib):** `readPdf` (a picked file + optional password), `openPdf(file, password?)` (the document, or a `NeedsPassword` result), `savePdfOutput`, `pdfBlob(bytes)` and `orNeedsPassword`, plus the result types (`PdfInput`, `PdfOutput`, `PdfFilesResult`, `PdfJobResult`). A wrong or missing password comes back as `{ kind: 'needs-password', index, wrongPassword }` (not thrown, since errors only cross the worker boundary as a message), so the page shows `PasswordPrompt` and runs the job again with the password.
 - **`src/lib/pdfFiles.ts` (page-safe, no pdf-lib):** `needsPassword(result)`, `baseName`, `plural` and `PDF_ACCEPT`.
 - **`src/lib/canvasJpeg.ts`:** the browser's JPEG re-encoder (`createImageBitmap` + `OffscreenCanvas`) that `@everything/pdf` expects to be injected (images → PDF, compression).
-- **Keep pdf-lib out of the page:** on the page, only `import type` from `src/lib/pdf.ts` and `@everything/pdf`, plus the pure values: `core/constants` (`LARGE_PDF_BYTES`, `PDF_MIME`), `isReordered`, the `/stamp` options and the pure subpaths (`@everything/pdf/compress/presets`, `/images/naming`, `/sign/placement`, `/sign/signature`). Everything that loads or saves a PDF runs in the tool's worker, which already bundles pdf-lib.
-- **Previews (`pdfjs.ts`):** the one place that loads `pdfjs-dist` (lazily, on first use) and sets its worker (Vite's `?url` import), so pdf.js and its worker are bundled once. `usePdfPreview(file)` opens the file and asks for a password if needed. `<PageGrid doc count … />` shows the pages as buttons; each `PageThumb` is rendered only when it scrolls into view (IntersectionObserver plus a small render queue) and is cached as a JPEG until the document is closed, so 100+ page PDFs stay smooth. `renderThumbnail(doc, index, signal, width?)` and `pageSize(doc, index)` render one page at another size (`pdf-sign`'s large preview). pdf.js gets no cMap/font/wasm URLs, so it fetches nothing.
+- **Keep pdf-lib out of the page:** on the page, only `import type` from `src/lib/pdf.ts` and `@everything/pdf`, plus the pure values: `core/constants` (`LARGE_PDF_BYTES`, `PDF_MIME`), `isReordered`, the `/stamp` options and the pure subpaths (`@everything/pdf/compress/presets`, `/images/naming`, `/page-images`, `/sign/placement`, `/sign/signature`). Everything that loads or saves a PDF runs in the tool's worker, which already bundles pdf-lib.
+- **Previews (`pdfjs.ts`):** the one place that loads `pdfjs-dist` (lazily, on first use) and sets its worker (Vite's `?url` import), so pdf.js and its worker are bundled once. `usePdfPreview(file)` opens the file and asks for a password if needed. `<PageGrid doc count … />` shows the pages as buttons; each `PageThumb` is rendered only when it scrolls into view (IntersectionObserver plus a small render queue) and is cached as a JPEG until the document is closed, so 100+ page PDFs stay smooth. `renderThumbnail(doc, index, signal, width?)` and `pageSize(doc, index)` render one page at another size (`pdf-sign`'s large preview). `renderPageImage(doc, index, { maxWidth, mime, quality, signal })` renders one full-size page to a JPEG/PNG Blob (not cached; `pdf-to-images` calls it one page at a time, sizes from `@everything/pdf/page-images`). pdf.js gets no cMap/font/wasm URLs, so it fetches nothing.
 - **UI:** `PasswordPrompt` (inline, with a wrong-password state; key it on `wrongPassword` to clear the field), `PreviewStatus` (loading / password / error for `usePdfPreview`), `LargePdfNote` (above `LARGE_PDF_BYTES`), `JobProgress` (label, progress bar, optional Cancel), `PdfResult` (download buttons for a `PdfFilesResult`, plus "Download all as zip" for several files), `DownloadCard` (one finished file with a title, details and a download button) and `BlobImage` (an `<img>` of a local File/Blob).
 
 ### Privacy rule
 
 - No uploads: files and text are processed in the page or a worker and handed back with `downloadBlob`/copy.
 - No network unless the tool inherently needs it (e.g. currency rates), and then list it on the privacy page.
-- No analytics, no third-party scripts. Nothing is stored except on the device, in `localStorage` via `src/lib/storage.ts` (saved currency rates, QR scan history), with a way to clear it; list it on the privacy page.
+- No analytics, no third-party scripts. Nothing is stored except on the device, in `localStorage` via `src/lib/storage.ts` (saved currency rates, QR scan history) or IndexedDB (`voice-recorder`'s recordings, `src/tools/voice-recorder/lib/store.ts`), with a way to clear it; list it on the privacy page.
+- New open-source dependencies shipped to the browser go on the licences page (`src/routes/licenses.tsx`).

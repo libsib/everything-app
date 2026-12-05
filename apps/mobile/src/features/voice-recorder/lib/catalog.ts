@@ -55,8 +55,4 @@ export function reconcile(
   return { recordings, index: pruned, changed };
 }
 
-/** Recorder metering (dBFS, about -160..0) -> 0..1 for a level meter. */
-export function meteringToLevel(db: number | undefined, floorDb = -60): number {
-  if (db === undefined || !Number.isFinite(db)) return 0;
-  return Math.min(1, Math.max(0, (db - floorDb) / -floorDb));
-}
+export { meteringToLevel } from '@everything/media/audio/recording';
