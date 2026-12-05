@@ -8,19 +8,16 @@ import {
   type PickedFile,
 } from '@/core/media';
 import { PdfError, renderPdfPage } from '@/core/pdf';
+import {
+  FORMAT_OPTIONS,
+  pageImageName,
+  RES_OPTIONS,
+  resolutionOption,
+  type PageImageFormat,
+  type PageResolution,
+} from '@everything/pdf/page-images';
 
-export type PageResolution = 'standard' | 'high';
-export type PageImageFormat = 'jpeg' | 'png';
-
-export const RES_OPTIONS = [
-  { value: 'standard', label: 'Standard', hint: '1200px', maxWidth: 1200, quality: 85 },
-  { value: 'high', label: 'High', hint: '2400px', maxWidth: 2400, quality: 92 },
-] as const;
-
-export const FORMAT_OPTIONS = [
-  { value: 'jpeg', label: 'JPEG', hint: 'Smaller files' },
-  { value: 'png', label: 'PNG', hint: 'Max quality' },
-] as const satisfies readonly { value: PageImageFormat; label: string; hint: string }[];
+export { FORMAT_OPTIONS, RES_OPTIONS, type PageImageFormat, type PageResolution };
 
 export async function exportPdfPages(
   file: PickedFile,
@@ -32,9 +29,8 @@ export async function exportPdfPages(
     throw new PdfError('Select at least one page.');
   }
 
-  const res = RES_OPTIONS.find((r) => r.value === resolution) ?? RES_OPTIONS[0];
+  const res = resolutionOption(resolution);
   const base = baseName(file.name);
-  const ext = format === 'png' ? '.png' : '.jpg';
   const sorted = [...indices].sort((a, b) => a - b);
   const files: OutputFile[] = [];
 
@@ -53,7 +49,7 @@ export async function exportPdfPages(
         convertedUri = png.uri;
         sourceUri = png.uri;
       }
-      files.push(await copyToOutput(sourceUri, `${base}-page-${pageIdx + 1}${ext}`));
+      files.push(await copyToOutput(sourceUri, pageImageName(base, pageIdx, format)));
     } finally {
       deleteFile(rendered.uri);
       if (convertedUri) deleteFile(convertedUri);

@@ -1,6 +1,7 @@
+import { RECORDING_QUALITIES, type RecordingQualityId } from '@everything/media/audio/recording';
 import { AudioQuality, IOSOutputFormat, RecordingPresets, type RecordingOptions } from 'expo-audio';
 
-export type QualityId = 'voice' | 'standard' | 'high';
+export type QualityId = RecordingQualityId;
 
 type Quality = { id: QualityId; label: string; hint: string; options: RecordingOptions };
 
@@ -18,26 +19,16 @@ function aac(channels: number, bitRate: number, iosQuality: AudioQuality): Recor
   };
 }
 
-export const QUALITIES: readonly Quality[] = [
-  {
-    id: 'voice',
-    label: 'Voice',
-    hint: 'Mono · 64 kbps',
-    options: aac(1, 64000, AudioQuality.MEDIUM),
-  },
-  {
-    id: 'standard',
-    label: 'Standard',
-    hint: 'Mono · 128 kbps',
-    options: aac(1, 128000, AudioQuality.HIGH),
-  },
-  {
-    id: 'high',
-    label: 'High',
-    hint: 'Stereo · 128 kbps',
-    options: { ...RecordingPresets.HIGH_QUALITY, isMeteringEnabled: true },
-  },
-];
+/** The shared presets (labels, channels, bitrate; also used by the website) as expo-audio options. */
+export const QUALITIES: readonly Quality[] = RECORDING_QUALITIES.map((q) => ({
+  id: q.id,
+  label: q.label,
+  hint: q.hint,
+  options:
+    q.id === 'high'
+      ? { ...RecordingPresets.HIGH_QUALITY, isMeteringEnabled: true }
+      : aac(q.channels, q.bitRate, q.id === 'voice' ? AudioQuality.MEDIUM : AudioQuality.HIGH),
+}));
 
 export function qualityOptions(id: QualityId): RecordingOptions {
   return (QUALITIES.find((q) => q.id === id) ?? QUALITIES[0]).options;

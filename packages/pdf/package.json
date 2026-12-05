@@ -16,12 +16,13 @@
     "./text": "./src/text/index.ts",
     "./compress/presets": "./src/compress/presets.ts",
     "./images/naming": "./src/images/naming.ts",
+    "./page-images": "./src/page-images.ts",
     "./sign/placement": "./src/sign/placement.ts",
     "./sign/signature": "./src/sign/signature.ts"
   },
   "scripts": {
     "typecheck": "tsc --noEmit -p .",
-    "test": "bun test/pdf.check.ts && bun test/extract-images.check.ts"
+    "test": "bun test/pdf.check.ts && bun test/extract-images.check.ts && bun test/page-images.check.ts"
   },
   "dependencies": {
     "@cantoo/pdf-lib": "^2.11.1",
