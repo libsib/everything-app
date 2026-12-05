@@ -18,6 +18,7 @@ export const webTools = {
   'audio-convert': lazy(() => import('./audio-convert')),
   'audio-cut': lazy(() => import('./audio-cut')),
   'audio-extract': lazy(() => import('./audio-extract')),
+  'audio-volume': lazy(() => import('./audio-volume')),
   calculators: lazy(() => import('./calculators')),
   'compress-hub': lazy(() => import('./compress-hub')),
   'compress-target': lazy(() => import('./compress-target')),

@@ -9,6 +9,7 @@ import { manifest as audioCompress } from './audio-compress';
 import { manifest as audioConvert } from './audio-convert';
 import { manifest as audioCut } from './audio-cut';
 import { manifest as audioExtract } from './audio-extract';
+import { manifest as audioVolume } from './audio-volume';
 import { manifest as calculators } from './calculators';
 import { manifest as compressHub } from './compress-hub';
 import { manifest as compressTarget } from './compress-target';
@@ -99,4 +100,5 @@ export const TOOLS: readonly ToolManifest[] = [
   audioCompress,
   audioCut,
   audioConvert,
+  audioVolume,
 ];

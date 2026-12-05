@@ -668,6 +668,30 @@ const TOOL_LIST = [
     ],
     platforms: ['android', 'web'],
   },
+  {
+    id: 'audio-volume',
+    title: 'Volume booster',
+    description: 'Make audio or a video’s sound louder, quieter or even (normalize)',
+    category: 'audio',
+    icon: 'volume-high',
+    keywords: [
+      'volume',
+      'louder',
+      'boost',
+      'amplify',
+      'increase volume',
+      'quieter',
+      'normalize',
+      'loudness',
+      'lufs',
+      'gain',
+      'db',
+      'fade',
+      'video sound',
+      'mp3',
+    ],
+    platforms: ['android', 'web'],
+  },
 ] as const satisfies readonly ToolInfo[];
 
 /** Union of every catalog tool id. */

@@ -20,6 +20,7 @@
     "./ffmpeg/video-crop": "./src/ffmpeg/video-crop.ts",
     "./ffmpeg/video-speed": "./src/ffmpeg/video-speed.ts",
     "./ffmpeg/video-to-mp3": "./src/ffmpeg/video-to-mp3.ts",
+    "./ffmpeg/volume": "./src/ffmpeg/volume.ts",
     "./audio/compress": "./src/audio/compress.ts",
     "./audio/cut-selection": "./src/audio/cut-selection.ts",
     "./audio/recording": "./src/audio/recording.ts",
