@@ -76,6 +76,12 @@ function PrivacyPage() {
           only: the currency converter saves the last rates so it works offline, and the QR code
           tool keeps your scan history (clear it from its History tab).
         </p>
+        <p>
+          The video and audio tools run FFmpeg (ffmpeg.wasm) inside the page. The first time you
+          start one, your browser downloads the FFmpeg engine (about 32 MB of program code, not your
+          files) from this website, then keeps it in its cache. Your videos and audio are read and
+          processed on your device and are never uploaded.
+        </p>
       </Section>
 
       <Section title="Check it yourself">

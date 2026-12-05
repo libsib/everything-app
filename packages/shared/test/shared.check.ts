@@ -9,6 +9,7 @@ import {
   formatDuration,
   formatTimestamp,
   fromBase64,
+  parseTimestamp,
   percentSaved,
   toBase64,
   utf8Decode,
@@ -46,6 +47,18 @@ check(
 check('formatBytes', formatBytes(0) === '0 B' && formatBytes(1536) === '1.5 KB');
 check('formatDuration', formatDuration(61_000) === '1:01');
 check('formatTimestamp', formatTimestamp(12_400) === '0:12.4');
+check(
+  'parseTimestamp',
+  parseTimestamp('75') === 75_000 &&
+    parseTimestamp(' 1:15.5 ') === 75_500 &&
+    parseTimestamp('1:01:15') === 3_675_000 &&
+    parseTimestamp('0,5') === 500 &&
+    parseTimestamp(formatTimestamp(12_400)) === 12_400,
+);
+check(
+  'parseTimestamp rejects junk',
+  ['', 'abc', '1:75', '-3', '1::2', '1.5:00', '1:2:3:4'].every((t) => parseTimestamp(t) === null),
+);
 check('percentSaved', percentSaved(120, 18) === 85 && percentSaved(0, 1) === 0);
 
 console.log(`${passed} checks passed`);

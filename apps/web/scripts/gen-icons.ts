@@ -66,6 +66,7 @@ const EXTRA_ICONS = [
   'memory',
   'open-in-new',
   'percent-outline',
+  'play',
   'plus-minus-variant',
   'pound',
   'receipt-text-outline',

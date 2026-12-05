@@ -14,4 +14,7 @@ export default defineConfig({
   // Tool workers (`new Worker(new URL('./worker.ts', import.meta.url), { type: 'module' })`)
   // are built as ES modules, so they can share chunks with the page.
   worker: { format: 'es' },
+  // ffmpeg.wasm starts its worker with `new URL('./worker.js', import.meta.url)`; the dev
+  // server's dependency pre-bundling would move the file and break that URL.
+  optimizeDeps: { exclude: ['@ffmpeg/ffmpeg'] },
 });

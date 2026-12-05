@@ -21,6 +21,24 @@ export function formatTimestamp(ms: number): string {
   return `${m}:${s}`;
 }
 
+/**
+ * Parses a time typed by the user into milliseconds: "75", "75.5", "1:15", "1:15.5" or
+ * "1:01:15". Returns null when it isn't a valid, non-negative time.
+ */
+export function parseTimestamp(text: string): number | null {
+  const parts = text.trim().replace(',', '.').split(':');
+  if (parts.length > 3) return null;
+  let sec = 0;
+  for (let i = 0; i < parts.length; i++) {
+    const last = i === parts.length - 1;
+    if (!(last ? /^\d+(\.\d+)?$/ : /^\d+$/).test(parts[i])) return null;
+    const n = Number(parts[i]);
+    if (i > 0 && n >= 60) return null;
+    sec = sec * 60 + n;
+  }
+  return Math.round(sec * 1000);
+}
+
 /** Percentage saved, e.g. 120MB -> 18MB = 85 */
 export function percentSaved(before: number, after: number): number {
   if (before <= 0) return 0;
