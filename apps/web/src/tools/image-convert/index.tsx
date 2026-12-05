@@ -12,12 +12,12 @@ import { percentSaved } from '@everything/shared';
 import { useState } from 'react';
 
 import { HeicNote, ImageResults } from '../../components/image/ImageResults';
-import { BusyCard } from '../../components/pdf-preview/JobCards';
+import { JobProgress } from '../../components/pdf';
 import { Button, Chips, ErrorNote, FileDrop, Note, Segmented } from '../../components/ui';
 import { useHandoff } from '../../lib/handoff';
 import { IMAGE_ACCEPT, isHeicFile, plural, sizeChange } from '../../lib/imageFiles';
 import { useWebpSupport } from '../../lib/useWebpSupport';
-import { useWorkerTask } from '../../lib/useWorkerTask';
+import { useWorkerJob } from '../../lib/useWorkerJob';
 import type { ConvertJob, ConvertResult } from './worker';
 
 const createWorker = () =>
@@ -30,14 +30,14 @@ export default function ImageConvertTool() {
   const [maxEdge, setMaxEdge] = useState<MaxEdgeOption>('orig');
   const [quality, setQuality] = useState<QualityOption>('balanced');
   const webp = useWebpSupport();
-  const task = useWorkerTask<ConvertJob, ConvertResult, number>(createWorker);
+  const task = useWorkerJob<ConvertJob, ConvertResult, number>(createWorker);
   const { busy, status } = task;
 
   const change =
     <T,>(set: (v: T) => void) =>
     (v: T) => {
       set(v);
-      task.reset();
+      task.cancel();
     };
 
   // Hide WebP where the browser can't encode it (Safari); fall back to JPEG if it was chosen.
@@ -117,7 +117,7 @@ export default function ImageConvertTool() {
           ) : null}
 
           {busy ? (
-            <BusyCard
+            <JobProgress
               label="Converting…"
               value={status.state === 'running' ? status.progress : null}
               onCancel={task.cancel}

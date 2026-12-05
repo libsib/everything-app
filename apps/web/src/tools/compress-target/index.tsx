@@ -11,8 +11,8 @@ import { useState } from 'react';
 
 import { Icon } from '../../components/Icon';
 import { HeicNote } from '../../components/image/ImageResults';
-import { BusyCard, DownloadCard } from '../../components/pdf-preview/JobCards';
-import { PdfPasswordPrompt } from '../../components/pdf-preview/PdfPasswordPrompt';
+import { JobProgress, DownloadCard } from '../../components/pdf';
+import { PasswordPrompt } from '../../components/pdf';
 import {
   Button,
   Card,
@@ -24,7 +24,7 @@ import {
   TextInput,
 } from '../../components/ui';
 import { isHeicFile } from '../../lib/imageFiles';
-import { useWorkerTask } from '../../lib/useWorkerTask';
+import { useWorkerJob } from '../../lib/useWorkerJob';
 import type { TargetJob, TargetResult } from './lib/types';
 
 const createImageWorker = () =>
@@ -48,8 +48,8 @@ export default function CompressTargetTool() {
   const [rawValue, setRawValue] = useState('500');
   const [unit, setUnit] = useState<SizeUnit>('KB');
   const [password, setPassword] = useState<string | undefined>(undefined);
-  const imageTask = useWorkerTask<TargetJob, TargetResult, number>(createImageWorker);
-  const pdfTask = useWorkerTask<TargetJob, TargetResult, number>(createPdfWorker);
+  const imageTask = useWorkerJob<TargetJob, TargetResult, number>(createImageWorker);
+  const pdfTask = useWorkerJob<TargetJob, TargetResult, number>(createPdfWorker);
 
   const kind = file ? detectTargetKind(file.name, file.type) : null;
   const task = kind === 'pdf' ? pdfTask : imageTask;
@@ -60,8 +60,8 @@ export default function CompressTargetTool() {
   const supported = kind === 'image' || kind === 'pdf';
 
   const reset = () => {
-    imageTask.reset();
-    pdfTask.reset();
+    imageTask.cancel();
+    pdfTask.cancel();
   };
 
   const run = (pw = password) => {
@@ -182,12 +182,12 @@ export default function CompressTargetTool() {
           ) : null}
 
           {busy ? (
-            <BusyCard
+            <JobProgress
               label={`Compressing ${KIND_LABEL[kind].toLowerCase()}…`}
               value={status.state === 'running' ? status.progress : null}
               onCancel={task.cancel}
             />
-          ) : result?.kind !== 'locked' ? (
+          ) : result?.kind !== 'needs-password' ? (
             <Button
               block
               icon="gauge"
@@ -202,8 +202,8 @@ export default function CompressTargetTool() {
         </>
       ) : null}
 
-      {result?.kind === 'locked' && file ? (
-        <PdfPasswordPrompt
+      {result?.kind === 'needs-password' && file ? (
+        <PasswordPrompt
           key={String(result.wrongPassword)}
           fileName={file.name}
           wrongPassword={result.wrongPassword}

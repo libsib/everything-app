@@ -9,15 +9,23 @@ import {
 import { formatSignDate, signatureBounds, type Signature } from '@everything/pdf/sign/signature';
 import { useEffect, useState } from 'react';
 
-import { BusyCard, DownloadCard } from '../../components/pdf-preview/JobCards';
-import { PdfPasswordPrompt } from '../../components/pdf-preview/PdfPasswordPrompt';
-import { renderThumbnails, type PageThumb } from '../../components/pdf-preview/thumbnails';
+import {
+  closePreview,
+  DownloadCard,
+  JobProgress,
+  openPreview,
+  PageGrid,
+  pageSize,
+  PasswordPrompt,
+  renderThumbnail,
+  type PdfPreviewDoc,
+} from '../../components/pdf';
 import { Button, ErrorNote, FileDrop, formatBytes, Segmented, Toggle } from '../../components/ui';
 import { baseName, PDF_ACCEPT, plural } from '../../lib/pdfFiles';
-import { useWorkerTask } from '../../lib/useWorkerTask';
+import { useWorkerJob } from '../../lib/useWorkerJob';
 import { nudged } from './lib/pad';
 import { SignaturePad } from './SignaturePad';
-import { SignaturePreview } from './SignaturePreview';
+import { SignaturePreview, type PageImage } from './SignaturePreview';
 import type { SignJob, SignResult } from './worker';
 
 const createWorker = () =>
@@ -37,16 +45,64 @@ const NUDGES = [
   { icon: 'arrow-right', label: 'Move right', dx: 1, dy: 0 },
 ] as const;
 
-/** Thumbnail width in px: sharp enough for the preview on most screens. */
-const THUMB_WIDTH = 480;
+/** Width of the large page preview in CSS px (its box is `max-w-sm`). */
+const PREVIEW_WIDTH = 384;
 
 type Doc = { file: File; password?: string; pages: number };
+
+/**
+ * The open document in pdf.js, for page images. `null` while it opens, or if pdf.js can't
+ * read it (the tool still works, with blank A4 pages). Closed when `doc` changes.
+ */
+function usePreviewDoc(doc: Doc | null): PdfPreviewDoc | null {
+  const [opened, setOpened] = useState<{ for: Doc; preview: PdfPreviewDoc } | null>(null);
+  useEffect(() => {
+    if (!doc) return;
+    let active = true;
+    openPreview(doc.file, doc.password).then(
+      (preview) => {
+        if (active) setOpened({ for: doc, preview });
+        else closePreview(preview);
+      },
+      (e: unknown) => console.warn('Page previews unavailable', e),
+    );
+    return () => {
+      active = false;
+    };
+  }, [doc]);
+  const preview = opened?.for === doc ? opened.preview : null;
+  useEffect(() => (preview ? () => closePreview(preview) : undefined), [preview]);
+  return preview;
+}
+
+/** Size and image of page `index`, rendered (and cached) by the shared pdf.js renderer. */
+function usePageImage(preview: PdfPreviewDoc | null, index: number): PageImage | undefined {
+  const [image, setImage] = useState<{
+    preview: PdfPreviewDoc;
+    index: number;
+    page: PageImage;
+  } | null>(null);
+  useEffect(() => {
+    if (!preview) return;
+    const controller = new AbortController();
+    void (async () => {
+      const size = await pageSize(preview, index);
+      if (controller.signal.aborted) return;
+      setImage({ preview, index, page: size });
+      const url = await renderThumbnail(preview, index, controller.signal, PREVIEW_WIDTH);
+      if (!controller.signal.aborted) setImage({ preview, index, page: { ...size, url } });
+    })().catch((e: unknown) => {
+      if (!controller.signal.aborted) console.warn('Page preview unavailable', e);
+    });
+    return () => controller.abort();
+  }, [preview, index]);
+  return image?.preview === preview && image.index === index ? image.page : undefined;
+}
 
 export default function PdfSignTool() {
   const [date] = useState(() => formatSignDate(new Date()));
   const [file, setFile] = useState<File | null>(null);
   const [doc, setDoc] = useState<Doc | null>(null);
-  const [thumbs, setThumbs] = useState<(PageThumb | undefined)[]>([]);
   const [signature, setSignature] = useState<Signature | null>(null);
   const [padOpen, setPadOpen] = useState(false);
   const [pageIndex, setPageIndex] = useState(0);
@@ -57,38 +113,15 @@ export default function PdfSignTool() {
     custom: { x: 0.5, y: 0.5 },
     withDate: false,
   });
-  const open = useWorkerTask<SignJob, SignResult>(createWorker);
-  const sign = useWorkerTask<SignJob, SignResult>(createWorker);
+  const open = useWorkerJob<SignJob, SignResult>(createWorker);
+  const sign = useWorkerJob<SignJob, SignResult>(createWorker);
   const busy = sign.busy;
-
-  // Page thumbnails (pdf.js) for the open document; blank A4 pages if they can't render.
-  useEffect(() => {
-    if (!doc) return;
-    const controller = new AbortController();
-    const urls: string[] = [];
-    renderThumbnails(doc.file, {
-      password: doc.password,
-      width: THUMB_WIDTH,
-      signal: controller.signal,
-      onThumb: (i, thumb) => {
-        urls.push(thumb.url);
-        setThumbs((prev) => {
-          const next = [...prev];
-          next[i] = thumb;
-          return next;
-        });
-      },
-    }).catch((e: unknown) => console.warn('Page previews unavailable', e));
-    return () => {
-      controller.abort();
-      urls.forEach((u) => URL.revokeObjectURL(u));
-    };
-  }, [doc]);
+  // Page images (pdf.js) for the open document; blank A4 pages if they can't render.
+  const preview = usePreviewDoc(doc);
 
   const load = async (target: File, password?: string) => {
     setFile(target);
     setDoc(null);
-    setThumbs([]);
     setPageIndex(0);
     sign.reset();
     const result = await open.run({ kind: 'inspect', file: target, password });
@@ -101,7 +134,7 @@ export default function PdfSignTool() {
   };
 
   const bounds = signature ? signatureBounds(signature.strokes) : null;
-  const thumb = thumbs[pageIndex];
+  const thumb = usePageImage(preview, pageIndex);
 
   /** Moves the signature from wherever it is now on the selected page; switches to custom. */
   const nudge = (dx: number, dy: number) => {
@@ -126,7 +159,7 @@ export default function PdfSignTool() {
   };
 
   const locked =
-    open.status.state === 'done' && open.status.result.kind === 'locked'
+    open.status.state === 'done' && open.status.result.kind === 'needs-password'
       ? open.status.result
       : null;
   const signed =
@@ -155,10 +188,10 @@ export default function PdfSignTool() {
         describe={() => (doc ? plural(doc.pages, 'page') : '')}
       />
 
-      {open.busy ? <BusyCard label="Reading pages…" value={null} /> : null}
+      {open.busy ? <JobProgress label="Reading pages…" value={null} /> : null}
 
       {locked && file ? (
-        <PdfPasswordPrompt
+        <PasswordPrompt
           key={String(locked.wrongPassword)}
           fileName={file.name}
           wrongPassword={locked.wrongPassword}
@@ -214,16 +247,18 @@ export default function PdfSignTool() {
                     ? 'Signs every page in the same spot. Pick a page to preview it.'
                     : 'Pick the page to sign.'}
                 </p>
-                <PageGrid
-                  count={doc.pages}
-                  thumbs={thumbs}
-                  selected={pageIndex}
-                  disabled={busy}
-                  onSelect={(i) => {
-                    sign.reset();
-                    setPageIndex(i);
-                  }}
-                />
+                <div className="max-h-96 overflow-y-auto p-1">
+                  <PageGrid
+                    doc={preview}
+                    count={doc.pages}
+                    isSelected={(i) => i === pageIndex}
+                    disabled={busy}
+                    onActivate={(i) => {
+                      sign.reset();
+                      setPageIndex(i);
+                    }}
+                  />
+                </div>
               </section>
 
               <div className="grid gap-5 md:grid-cols-2">
@@ -293,7 +328,7 @@ export default function PdfSignTool() {
               </div>
 
               {busy ? (
-                <BusyCard label="Signing…" value={null} onCancel={sign.cancel} />
+                <JobProgress label="Signing…" value={null} onCancel={sign.cancel} />
               ) : (
                 <Button block icon="draw-pen" onClick={run}>
                   {scope === 'all'
@@ -316,52 +351,5 @@ export default function PdfSignTool() {
         </>
       ) : null}
     </div>
-  );
-}
-
-function PageGrid({
-  count,
-  thumbs,
-  selected,
-  disabled,
-  onSelect,
-}: {
-  count: number;
-  thumbs: readonly (PageThumb | undefined)[];
-  selected: number;
-  disabled?: boolean;
-  onSelect: (index: number) => void;
-}) {
-  return (
-    <ul className="grid max-h-80 grid-cols-4 gap-2 overflow-y-auto p-1 sm:grid-cols-6 md:grid-cols-8">
-      {Array.from({ length: count }, (_, i) => {
-        const t = thumbs[i];
-        const active = i === selected;
-        return (
-          <li key={i}>
-            <button
-              type="button"
-              aria-pressed={active}
-              aria-label={`Page ${i + 1}`}
-              disabled={disabled}
-              onClick={() => onSelect(i)}
-              className={`flex w-full flex-col items-center gap-1 rounded-lg p-1 outline-none focus-visible:ring-2 focus-visible:ring-indigo-500/60 disabled:opacity-60 ${
-                active ? 'bg-indigo-50 dark:bg-indigo-500/15' : ''
-              }`}
-            >
-              <span
-                className={`block w-full overflow-hidden border-2 bg-white ${
-                  active ? 'border-indigo-500' : 'border-zinc-200 dark:border-zinc-700'
-                }`}
-                style={{ aspectRatio: t ? `${t.width} / ${t.height}` : '210 / 297' }}
-              >
-                {t ? <img src={t.url} alt="" className="size-full" draggable={false} /> : null}
-              </span>
-              <span className="text-xs text-zinc-500 dark:text-zinc-400">{i + 1}</span>
-            </button>
-          </li>
-        );
-      })}
-    </ul>
   );
 }

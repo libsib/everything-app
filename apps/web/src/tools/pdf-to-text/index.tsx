@@ -1,7 +1,6 @@
 import { useRef, useState } from 'react';
 
-import { BusyCard } from '../../components/pdf-preview/JobCards';
-import { PdfPasswordPrompt } from '../../components/pdf-preview/PdfPasswordPrompt';
+import { JobProgress, PasswordPrompt } from '../../components/pdf';
 import {
   Button,
   Card,
@@ -13,7 +12,7 @@ import {
   TextArea,
 } from '../../components/ui';
 import { baseName, PDF_ACCEPT, plural } from '../../lib/pdfFiles';
-import { useWorkerTask } from '../../lib/useWorkerTask';
+import { useWorkerJob } from '../../lib/useWorkerJob';
 import { summarizePages, textStats, type TextSummary } from './lib/summary';
 import type { PageProgress, TextJob, TextResult } from './worker';
 
@@ -29,7 +28,7 @@ export default function PdfToTextTool() {
   const [text, setText] = useState('');
   const pages = useRef<string[]>([]);
   const total = useRef(0);
-  const task = useWorkerTask<TextJob, TextResult, PageProgress>(createWorker);
+  const task = useWorkerJob<TextJob, TextResult, PageProgress>(createWorker);
   const { busy, status } = task;
 
   const finish = (pageCount: number, cancelled: boolean) => {
@@ -72,7 +71,8 @@ export default function PdfToTextTool() {
     }
   };
 
-  const locked = status.state === 'done' && status.result.kind === 'locked' ? status.result : null;
+  const locked =
+    status.state === 'done' && status.result.kind === 'needs-password' ? status.result : null;
   const progress = status.state === 'running' ? status.progress : null;
 
   return (
@@ -93,7 +93,7 @@ export default function PdfToTextTool() {
       />
 
       {busy ? (
-        <BusyCard
+        <JobProgress
           label={
             progress ? `Reading page ${progress.page} of ${progress.totalPages}…` : 'Opening PDF…'
           }
@@ -103,7 +103,7 @@ export default function PdfToTextTool() {
       ) : null}
 
       {locked && file ? (
-        <PdfPasswordPrompt
+        <PasswordPrompt
           key={String(locked.wrongPassword)}
           fileName={file.name}
           wrongPassword={locked.wrongPassword}

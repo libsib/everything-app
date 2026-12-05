@@ -17,10 +17,10 @@ import { formatBytes } from '@everything/shared';
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 
 import { HeicNote, ImageResults } from '../../components/image/ImageResults';
-import { BusyCard } from '../../components/pdf-preview/JobCards';
+import { JobProgress } from '../../components/pdf';
 import { Button, Chips, ErrorNote, FileDrop, Note, Segmented } from '../../components/ui';
 import { IMAGE_ACCEPT, isHeicFile, type ImageOutput } from '../../lib/imageFiles';
-import { useWorkerTask } from '../../lib/useWorkerTask';
+import { useWorkerJob } from '../../lib/useWorkerJob';
 import { collageRects, drawCollage, type CollagePhoto } from './lib/draw';
 import { usePreviews } from './usePreviews';
 import type { CollageJob } from './worker';
@@ -40,7 +40,7 @@ export default function ImageCollageTool() {
   const [background, setBackground] = useState<string>(BACKGROUNDS[0].value);
   const [selected, setSelected] = useState<number | null>(null);
   const previews = usePreviews(files);
-  const task = useWorkerTask<CollageJob, ImageOutput, number>(createWorker);
+  const task = useWorkerJob<CollageJob, ImageOutput, number>(createWorker);
   const { busy, status } = task;
 
   const layouts = layoutsFor(files.length);
@@ -55,14 +55,14 @@ export default function ImageCollageTool() {
     <T,>(set: (v: T) => void) =>
     (v: T) => {
       set(v);
-      task.reset();
+      task.cancel();
     };
 
   const setPhotos = (next: File[]) => {
     setTrimmed(next.length > MAX_PHOTOS);
     setFiles(next.slice(0, MAX_PHOTOS));
     setSelected(null);
-    task.reset();
+    task.cancel();
   };
 
   const onCell = (i: number) => {
@@ -70,7 +70,7 @@ export default function ImageCollageTool() {
     else {
       if (selected !== i) {
         setFiles(swap(files, selected, i));
-        task.reset();
+        task.cancel();
       }
       setSelected(null);
     }
@@ -186,7 +186,7 @@ export default function ImageCollageTool() {
           </div>
 
           {busy ? (
-            <BusyCard
+            <JobProgress
               label="Creating collage…"
               value={status.state === 'running' ? status.progress : null}
               onCancel={task.cancel}

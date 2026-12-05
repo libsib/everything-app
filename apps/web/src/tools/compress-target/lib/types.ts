@@ -1,5 +1,5 @@
 /** Job and result shapes shared by the page and the two compress-target workers. */
-import type { PdfLocked } from '../../../lib/pdfFiles';
+import type { NeedsPassword } from '../../../lib/pdf';
 
 export type TargetJob = { file: File; targetBytes: number; password?: string };
 
@@ -15,4 +15,4 @@ export type TargetDone = {
   note?: string;
 };
 
-export type TargetResult = TargetDone | PdfLocked;
+export type TargetResult = TargetDone | NeedsPassword;

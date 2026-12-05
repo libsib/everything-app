@@ -2,7 +2,7 @@ import type { ReactNode } from 'react';
 
 import type { ImageOutputs } from '../../lib/imageFiles';
 import { Icon } from '../Icon';
-import { BlobImage } from '../pdf-preview/BlobImage';
+import { BlobImage } from '../pdf';
 import { Button, Card, downloadBlob, formatBytes, Note } from '../ui';
 
 type Props = {

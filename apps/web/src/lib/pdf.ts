@@ -1,6 +1,8 @@
 /**
  * Glue between picked files and `@everything/pdf`, shared by the PDF tools' workers.
  * No DOM APIs (Blob is fine), so the bun tests run the same code as the workers.
+ * It pulls in pdf-lib: import values from it in workers only (pages use `import type`).
+ * The page-safe helpers are in `./pdfFiles`.
  */
 import {
   loadPdfBytes,
@@ -37,6 +39,15 @@ export async function readPdf(input: PdfInput): Promise<PDFDocument> {
   return loadPdfBytes(bytes, input.password === undefined ? {} : { password: input.password });
 }
 
+/**
+ * Loads a PDF from a File/Blob, or returns `NeedsPassword` (input 0) when it needs a
+ * password or the one given was wrong. Other errors (e.g. a damaged file) are thrown.
+ */
+export function openPdf(file: Blob, password?: string): Promise<PDFDocument | NeedsPassword> {
+  return orNeedsPassword(() => readPdf({ file, name: '', password }));
+}
+
+/** Wraps saved PDF bytes for download. */
 export function pdfBlob(bytes: Uint8Array): Blob {
   return new Blob([bytes as Uint8Array<ArrayBuffer>], { type: PDF_MIME });
 }

@@ -5,7 +5,8 @@ import { PageThumb } from './PageThumb';
 import type { PdfPreviewDoc } from './pdfjs';
 
 type Props = {
-  doc: PdfPreviewDoc;
+  /** The open document, or null while it opens / if it can't render (blank pages). */
+  doc: PdfPreviewDoc | null;
   /** Number of tiles. */
   count: number;
   /** Source page (0-based) shown in tile `i`. Defaults to `i` (organize maps it). */

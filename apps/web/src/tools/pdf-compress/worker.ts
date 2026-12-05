@@ -7,18 +7,19 @@ import {
   type CompressStats,
 } from '@everything/pdf';
 
-import { isLocked, type PdfLocked } from '../../lib/pdfFiles';
-import { openPdf, pdfBlob } from '../../lib/pdfJob';
+import { openPdf, pdfBlob, type NeedsPassword } from '../../lib/pdf';
+import { needsPassword } from '../../lib/pdfFiles';
 import { serveWorkerJob } from '../../lib/workerJob';
 import { reencodePdfJpeg } from './lib/reencode';
 
 export type CompressJob = { file: File; password?: string; level: CompressLevel };
 /** `blob` is null when the PDF couldn't be made smaller. */
-export type CompressResult = PdfLocked | { kind: 'done'; stats: CompressStats; blob: Blob | null };
+export type CompressResult =
+  NeedsPassword | { kind: 'done'; stats: CompressStats; blob: Blob | null };
 
 serveWorkerJob<CompressJob, CompressResult, number>(async ({ file, password, level }, progress) => {
   const doc = await openPdf(file, password);
-  if (isLocked(doc)) return doc;
+  if (needsPassword(doc)) return doc;
   const stats = await compressPdfImages(doc, LEVELS[level], reencodePdfJpeg, progress);
   if (stats.recompressed === 0) return { kind: 'done', stats, blob: null };
   const blob = pdfBlob(await savePdfBytes(doc));

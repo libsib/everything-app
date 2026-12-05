@@ -6,8 +6,8 @@
 import { PDF_TARGET_PASSES } from '@everything/media/compress-target';
 import { compressPdfImages, savePdfBytes, type ReencodeJpeg } from '@everything/pdf';
 
-import { isLocked } from '../../../lib/pdfFiles';
-import { openPdf, pdfBlob } from '../../../lib/pdfJob';
+import { needsPassword } from '../../../lib/pdfFiles';
+import { openPdf, pdfBlob } from '../../../lib/pdf';
 import { stem } from '../../../lib/imageFiles';
 import type { TargetJob, TargetResult } from './types';
 
@@ -34,7 +34,7 @@ export async function compressPdfToTarget(
   for (const [i, pass] of PDF_TARGET_PASSES.entries()) {
     // Each pass starts from the original, so quality loss never stacks up.
     const doc = await openPdf(file, password);
-    if (isLocked(doc)) return doc;
+    if (needsPassword(doc)) return doc;
     const stats = await compressPdfImages(doc, pass, reencode, (f) =>
       progress((i + f) / PDF_TARGET_PASSES.length),
     );

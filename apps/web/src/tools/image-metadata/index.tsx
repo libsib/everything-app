@@ -10,11 +10,11 @@ import { useEffect, useState } from 'react';
 
 import { Icon } from '../../components/Icon';
 import { ImageResults } from '../../components/image/ImageResults';
-import { BusyCard } from '../../components/pdf-preview/JobCards';
-import { BlobImage } from '../../components/pdf-preview/BlobImage';
+import { JobProgress } from '../../components/pdf';
+import { BlobImage } from '../../components/pdf';
 import { Button, Card, ErrorNote, FileDrop, fileKey, Note } from '../../components/ui';
 import { IMAGE_ACCEPT, plural } from '../../lib/imageFiles';
-import { useWorkerTask } from '../../lib/useWorkerTask';
+import { useWorkerJob } from '../../lib/useWorkerJob';
 import { HEAD_BYTES, KIND_LABEL, photoInfo, type PhotoInfo } from './lib/info';
 import type { CleanJob, CleanResult } from './worker';
 
@@ -46,7 +46,7 @@ function usePhotoInfos(files: readonly File[]): Read[] | null {
 export default function ImageMetadataTool() {
   const [files, setFiles] = useState<File[]>([]);
   const reads = usePhotoInfos(files);
-  const task = useWorkerTask<CleanJob, CleanResult, number>(createWorker);
+  const task = useWorkerJob<CleanJob, CleanResult, number>(createWorker);
   const { busy, status } = task;
 
   const withLocation = reads?.filter((r) => r.info.exif.gps).length ?? 0;
@@ -71,7 +71,7 @@ export default function ImageMetadataTool() {
         files={files}
         onChange={(next) => {
           setFiles(next);
-          task.reset();
+          task.cancel();
         }}
         accept={IMAGE_ACCEPT}
         multiple
@@ -96,7 +96,7 @@ export default function ImageMetadataTool() {
 
       {files.length > 0 ? (
         busy ? (
-          <BusyCard
+          <JobProgress
             label="Removing…"
             value={status.state === 'running' ? status.progress : null}
             onCancel={task.cancel}

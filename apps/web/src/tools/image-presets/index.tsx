@@ -9,7 +9,7 @@ import {
 import { useState } from 'react';
 
 import { HeicNote, ImageResults } from '../../components/image/ImageResults';
-import { BusyCard } from '../../components/pdf-preview/JobCards';
+import { JobProgress } from '../../components/pdf';
 import {
   Button,
   Chips,
@@ -20,7 +20,7 @@ import {
   TextInput,
 } from '../../components/ui';
 import { IMAGE_ACCEPT, isHeicFile, plural } from '../../lib/imageFiles';
-import { useWorkerTask } from '../../lib/useWorkerTask';
+import { useWorkerJob } from '../../lib/useWorkerJob';
 import { presetsSummary, targetKbFor } from './lib/summary';
 import type { PresetsJob, PresetsResult } from './worker';
 
@@ -38,14 +38,14 @@ export default function ImagePresetsTool() {
   const [presetId, setPresetId] = useState<DimensionPresetId>('passport');
   const [kbOption, setKbOption] = useState<KbTargetOption>('50');
   const [customKb, setCustomKb] = useState('');
-  const task = useWorkerTask<PresetsJob, PresetsResult, number>(createWorker);
+  const task = useWorkerJob<PresetsJob, PresetsResult, number>(createWorker);
   const { busy, status } = task;
 
   const change =
     <T,>(set: (v: T) => void) =>
     (v: T) => {
       set(v);
-      task.reset();
+      task.cancel();
     };
 
   const targetKb = targetKbFor(kbOption, customKb);
@@ -147,7 +147,7 @@ export default function ImagePresetsTool() {
           )}
 
           {busy ? (
-            <BusyCard
+            <JobProgress
               label={mode === 'kb' ? 'Finding the best quality…' : 'Resizing…'}
               value={status.state === 'running' ? status.progress : null}
               onCancel={task.cancel}

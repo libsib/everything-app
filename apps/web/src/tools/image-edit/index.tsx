@@ -10,11 +10,11 @@ import { formatBytes } from '@everything/shared';
 import { useState } from 'react';
 
 import { HeicNote, ImageResults } from '../../components/image/ImageResults';
-import { BusyCard } from '../../components/pdf-preview/JobCards';
+import { JobProgress } from '../../components/pdf';
 import { Button, Chips, ErrorNote, FileDrop, TextInput, Toggle } from '../../components/ui';
 import { IMAGE_ACCEPT, isHeicFile, type ImageOutput } from '../../lib/imageFiles';
 import { usePreviewBitmap, type PreviewBitmap } from '../../lib/usePreviewBitmap';
-import { useWorkerTask } from '../../lib/useWorkerTask';
+import { useWorkerJob } from '../../lib/useWorkerJob';
 import { CropCanvas } from './CropCanvas';
 import {
   CROP_OPTIONS,
@@ -74,7 +74,7 @@ function Editor({ file, preview }: { file: File; preview: PreviewBitmap }) {
   const [mode, setMode] = useState<CropMode>('original');
   const [crop, setCrop] = useState<CropRect>(() => centeredCrop(preview.width, preview.height));
   const [resize, setResize] = useState<ResizeState>(INITIAL_RESIZE);
-  const task = useWorkerTask<EditJob, ImageOutput, number>(createWorker);
+  const task = useWorkerJob<EditJob, ImageOutput, number>(createWorker);
   const { busy, status } = task;
 
   const ratio = cropRatio(mode);
@@ -83,7 +83,7 @@ function Editor({ file, preview }: { file: File; preview: PreviewBitmap }) {
 
   /** Any edit clears the last result; a new crop also resets the typed size to match it. */
   const apply = (next: { transform?: Transform; mode?: CropMode; crop?: CropRect }) => {
-    task.reset();
+    task.cancel();
     const t = next.transform ?? transform;
     const m = next.mode ?? mode;
     let c = next.crop;
@@ -191,7 +191,7 @@ function Editor({ file, preview }: { file: File; preview: PreviewBitmap }) {
           checked={resize.on}
           disabled={busy}
           onChange={(on) => {
-            task.reset();
+            task.cancel();
             setResize({ ...resize, on, width: String(crop.width), height: String(crop.height) });
           }}
         />
@@ -204,7 +204,7 @@ function Editor({ file, preview }: { file: File; preview: PreviewBitmap }) {
                 value={resize.width}
                 disabled={busy}
                 onChange={(v) => {
-                  task.reset();
+                  task.cancel();
                   setResize(typeDimension(resize, crop, 'width', v));
                 }}
               />
@@ -214,7 +214,7 @@ function Editor({ file, preview }: { file: File; preview: PreviewBitmap }) {
                 value={resize.height}
                 disabled={busy}
                 onChange={(v) => {
-                  task.reset();
+                  task.cancel();
                   setResize(typeDimension(resize, crop, 'height', v));
                 }}
               />
@@ -235,7 +235,7 @@ function Editor({ file, preview }: { file: File; preview: PreviewBitmap }) {
       </div>
 
       {busy ? (
-        <BusyCard label="Saving…" value={null} onCancel={task.cancel} />
+        <JobProgress label="Saving…" value={null} onCancel={task.cancel} />
       ) : (
         <div className="flex flex-col gap-2 sm:flex-row">
           <Button block icon="content-save-outline" disabled={!size} onClick={save}>

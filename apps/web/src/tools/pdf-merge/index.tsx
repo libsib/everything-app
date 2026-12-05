@@ -18,7 +18,7 @@ export default function PdfMergeTool() {
   const total = files.reduce((sum, f) => sum + f.size, 0);
 
   const merge = (pw = passwords) =>
-    job.run({
+    void job.run({
       inputs: files.map((file) => ({ file, name: file.name, password: pw[fileKey(file)] })),
     });
 
@@ -51,7 +51,7 @@ export default function PdfMergeTool() {
 
       {busy ? (
         <JobProgress
-          label="Merging"
+          label="Merging…"
           value={status.state === 'running' ? status.progress : null}
           onCancel={job.cancel}
         />

@@ -2,12 +2,11 @@ import { LEVEL_OPTIONS, type CompressLevel } from '@everything/pdf/compress/pres
 import { percentSaved } from '@everything/shared';
 import { useState } from 'react';
 
-import { BusyCard, DownloadCard } from '../../components/pdf-preview/JobCards';
-import { PdfPasswordPrompt } from '../../components/pdf-preview/PdfPasswordPrompt';
+import { DownloadCard, JobProgress, PasswordPrompt } from '../../components/pdf';
 import { Button, Card, ErrorNote, FileDrop, formatBytes, Segmented } from '../../components/ui';
 import { useHandoff } from '../../lib/handoff';
 import { baseName, PDF_ACCEPT } from '../../lib/pdfFiles';
-import { useWorkerTask } from '../../lib/useWorkerTask';
+import { useWorkerJob } from '../../lib/useWorkerJob';
 import type { CompressJob, CompressResult } from './worker';
 
 const createWorker = () =>
@@ -19,7 +18,7 @@ export default function PdfCompressTool() {
   const [file, setFile] = useState<File | null>(handed[0] ?? null);
   const [password, setPassword] = useState<string | undefined>(undefined);
   const [level, setLevel] = useState<CompressLevel>('balanced');
-  const task = useWorkerTask<CompressJob, CompressResult, number>(createWorker);
+  const task = useWorkerJob<CompressJob, CompressResult, number>(createWorker);
   const { busy, status } = task;
 
   const run = (pw = password) => {
@@ -61,19 +60,20 @@ export default function PdfCompressTool() {
               value={level}
               onChange={(l) => {
                 setLevel(l);
-                if (status.state !== 'done' || status.result.kind !== 'locked') task.reset();
+                if (status.state !== 'done' || status.result.kind !== 'needs-password')
+                  task.reset();
               }}
               disabled={busy}
             />
           </div>
 
           {busy ? (
-            <BusyCard
+            <JobProgress
               label="Compressing images…"
               value={status.state === 'running' ? status.progress : null}
               onCancel={task.cancel}
             />
-          ) : result?.kind !== 'locked' ? (
+          ) : result?.kind !== 'needs-password' ? (
             <Button block icon="file-download-outline" onClick={() => run()}>
               Compress
             </Button>
@@ -81,8 +81,8 @@ export default function PdfCompressTool() {
         </>
       ) : null}
 
-      {result?.kind === 'locked' && file ? (
-        <PdfPasswordPrompt
+      {result?.kind === 'needs-password' && file ? (
+        <PasswordPrompt
           key={String(result.wrongPassword)}
           fileName={file.name}
           wrongPassword={result.wrongPassword}
