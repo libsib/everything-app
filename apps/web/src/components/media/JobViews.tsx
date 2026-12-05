@@ -37,6 +37,7 @@ export function SizeNote({ bytes }: { bytes: number }) {
 const STAGE_LABEL: Record<EngineStage, string> = {
   engine: `Loading video engine (~${ENGINE_MB} MB, once)…`,
   probe: 'Reading the file…',
+  measure: 'Measuring loudness…',
   work: '',
 };
 
