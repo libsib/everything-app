@@ -42,6 +42,14 @@ Legend: ✅ shipped · 🔀 PR open · 🛠 next up · 💡 idea
 | ✅     | **Photo info & privacy**          | Image     | See a photo's hidden details (camera, date, location) and remove them before sharing.             |
 | ✅     | **Currency converter**            | Utilities | 30+ currencies from European Central Bank daily rates; last rates cached for offline use.         |
 
+## v0.12.0 — monorepo, shared packages, website (shipped)
+
+| Status | Item                                                                                                                                  | What                                                                                                                                                                                     |
+| ------ | ------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| ✅     | **Monorepo**                                                                                                                          | bun workspaces: `apps/mobile`, `apps/web`, `packages/*`.                                                                                                                                 |
+| ✅     | **Shared packages** ([#38](https://github.com/libsib/everything-app/pull/38)–[#43](https://github.com/libsib/everything-app/pull/43)) | `shared`, `catalog`, `crypto`, `calc`, `pdf`, `media`, `qr`, `zip`: all platform-independent logic, used by both app and website.                                                        |
+| ✅     | **Website** ([#44](https://github.com/libsib/everything-app/pull/44)–[#52](https://github.com/libsib/everything-app/pull/52))         | Landing, tool list, and 41 tools running in the browser (PDF via pdf-lib/pdf.js, video/audio via self-hosted ffmpeg.wasm). Still app-only: image to text, scan document, download video. |
+
 ## v0.11.0 — quick wins (shipped)
 
 Small tools built on engines the app already ships.

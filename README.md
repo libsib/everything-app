@@ -1,14 +1,18 @@
 <p align="center">
-  <img src="assets/icon.png" width="96" alt="Everything app icon" />
+  <img src="apps/mobile/assets/icon.png" width="96" alt="Everything app icon" />
 </p>
 
 # Everything
 
-A minimal, privacy-first mobile toolbox: video, PDF, image, and audio tools that run **entirely on the phone** — no uploads, no accounts.
+A minimal, privacy-first toolbox: video, PDF, image, and audio tools that run **entirely on your device**, with no uploads and no accounts. It comes as an Android app (`apps/mobile`) and a website (`apps/web`), where 41 of the 44 tools run right in the browser. Both share their logic through `packages/*`.
 
-Built with Expo (SDK 58) + React Native 0.88 + TypeScript, Expo Router, bun.
+Built with:
 
-Current version: **0.11.0** · **[Download Android APK (Releases)](https://github.com/libsib/everything-app/releases/latest)**
+- **App:** Expo (SDK 58), React Native 0.88, Expo Router.
+- **Website:** React 19, Vite, TanStack Router, ffmpeg.wasm.
+- **Shared:** TypeScript, bun workspaces.
+
+Current version: **0.12.0** · **[Download Android APK (Releases)](https://github.com/libsib/everything-app/releases/latest)**
 
 ---
 
