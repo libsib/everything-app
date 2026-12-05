@@ -34,12 +34,18 @@ export function splitInputs(log: string, count: number): string[] {
 
 /** True when the header lists an audio stream ("Stream #0:1(und): Audio: aac ..."). */
 export function hasAudioStream(log: string): boolean {
-  return /Stream #\d+:\d+.*?: Audio:/.test(log);
+  return streamLines(log).some((l) => l.includes(': Audio:'));
 }
 
 /** True when the header lists a real video stream (cover art is an attached picture). */
 export function hasVideoStream(log: string): boolean {
-  return log
-    .split('\n')
-    .some((l) => /Stream #\d+:\d+.*?: Video:/.test(l) && !l.includes('(attached pic)'));
+  return streamLines(log).some((l) => l.includes(': Video:') && !l.includes('(attached pic)'));
+}
+
+/**
+ * Header lines describing a stream ("    Stream #0:1(und): ..."). Plain string checks, no
+ * backtracking regex: FFmpeg output is untrusted input (file names and metadata end up in it).
+ */
+function streamLines(log: string): string[] {
+  return log.split('\n').filter((l) => /^\s*Stream #\d/.test(l));
 }
