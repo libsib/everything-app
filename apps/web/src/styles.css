@@ -1,5 +1,7 @@
 @import 'tailwindcss';
 
+@custom-variant dark (&:where(.dark, .dark *));
+
 /*
  * One accent colour for primary buttons, selected controls and focus rings:
  * near-black on light, near-white on dark. Everything else is zinc grays.
@@ -12,20 +14,19 @@
   --color-accent-fg: var(--accent-fg);
 }
 
-/* Light and dark follow the OS setting (Tailwind's `dark:` uses prefers-color-scheme). */
+/* Light and dark follow either `.dark` class or OS preference synced by `lib/theme.ts`. */
 :root {
-  color-scheme: light dark;
+  color-scheme: light;
   --accent: #18181b; /* zinc-900 */
   --accent-hover: #3f3f46; /* zinc-700 */
   --accent-fg: #ffffff;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --accent: #f4f4f5; /* zinc-100 */
-    --accent-hover: #d4d4d8; /* zinc-300 */
-    --accent-fg: #18181b; /* zinc-900 */
-  }
+:root.dark {
+  color-scheme: dark;
+  --accent: #f4f4f5; /* zinc-100 */
+  --accent-hover: #d4d4d8; /* zinc-300 */
+  --accent-fg: #18181b; /* zinc-900 */
 }
 
 body {

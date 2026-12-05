@@ -2,11 +2,14 @@ import { categories, toolsByCategory, type ToolCategory, type ToolInfo } from '@
 import { Link, useNavigate, useRouterState } from '@tanstack/react-router';
 import { useEffect, useId, useRef, useState, type KeyboardEvent, type Ref } from 'react';
 
+import { loadWebOutputHistory, subscribeWebHistory } from '../lib/history';
+import { recordRecentWebTool } from '../lib/prefs';
 import { matchesTitleOrKeywords, queryWords } from '../lib/search';
 import { RELEASES_URL, REPO_URL, worksInBrowser } from '../lib/site';
 import { browserStore } from '../lib/storage';
+import { useThemeMode, type WebThemeMode } from '../lib/theme';
 import { useLatestRelease } from '../lib/useLatestRelease';
-import { Icon } from './Icon';
+import { Icon, type IconName } from './Icon';
 
 const GROUPS = toolsByCategory();
 const COLLAPSED_KEY = 'everything.sidebar.collapsed';
@@ -219,7 +222,10 @@ function ToolLink({
       params={{ toolId: tool.id }}
       data-tool={tool.id}
       aria-current={active ? 'page' : undefined}
-      onClick={onClick}
+      onClick={() => {
+        recordRecentWebTool(tool.id);
+        onClick();
+      }}
       className={`flex items-center gap-2.5 rounded-md px-2 py-1.5 text-sm ${tone} ${focusRing}`}
     >
       <Icon
@@ -241,13 +247,63 @@ function ToolLink({
   );
 }
 
+const THEME_OPTIONS: readonly { mode: WebThemeMode; label: string; icon: IconName }[] = [
+  { mode: 'system', label: 'System', icon: 'monitor' },
+  { mode: 'light', label: 'Light', icon: 'white-balance-sunny' },
+  { mode: 'dark', label: 'Dark', icon: 'weather-night' },
+];
+
 function SidebarFooter({ onNavigate }: { onNavigate: () => void }) {
   const release = useLatestRelease();
+  const [themeMode, setThemeMode] = useThemeMode();
+  const [historyCount, setHistoryCount] = useState(0);
+
+  useEffect(() => {
+    let active = true;
+    const refresh = () => {
+      void loadWebOutputHistory().then((items) => {
+        if (active) setHistoryCount(items.length);
+      });
+    };
+    refresh();
+    const unsub = subscribeWebHistory(refresh);
+    return () => {
+      active = false;
+      unsub();
+    };
+  }, []);
+
   const base = `flex items-center gap-2.5 rounded-md px-2 py-1.5 text-sm hover:bg-zinc-50 hover:text-zinc-900 dark:hover:bg-zinc-900 dark:hover:text-white ${focusRing}`;
   const idle = 'text-zinc-600 dark:text-zinc-400';
   const active = 'font-medium text-zinc-900 dark:text-white';
   return (
-    <div className="flex flex-col gap-px border-t border-zinc-200 px-3 py-3 dark:border-zinc-800">
+    <div className="flex flex-col gap-1 border-t border-zinc-200 px-3 py-3 dark:border-zinc-800">
+      <div
+        role="group"
+        aria-label="Color theme"
+        className="mb-1 grid grid-cols-3 gap-0.5 rounded-md border border-zinc-200 bg-zinc-100/70 p-0.5 dark:border-zinc-800 dark:bg-zinc-900"
+      >
+        {THEME_OPTIONS.map((opt) => {
+          const selected = themeMode === opt.mode;
+          return (
+            <button
+              key={opt.mode}
+              type="button"
+              aria-pressed={selected}
+              onClick={() => setThemeMode(opt.mode)}
+              className={`flex items-center justify-center gap-1 rounded px-1.5 py-1 text-xs font-medium transition-colors outline-none focus-visible:outline-2 focus-visible:outline-accent ${
+                selected
+                  ? 'bg-white text-zinc-900 shadow-xs dark:bg-zinc-800 dark:text-zinc-100'
+                  : 'text-zinc-500 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-zinc-100'
+              }`}
+            >
+              <Icon name={opt.icon} size={13} />
+              <span>{opt.label}</span>
+            </button>
+          );
+        })}
+      </div>
+
       <Link
         to="/tools"
         onClick={onNavigate}
@@ -257,6 +313,20 @@ function SidebarFooter({ onNavigate }: { onNavigate: () => void }) {
         activeProps={{ className: active, 'aria-current': 'page' }}
       >
         All tools
+      </Link>
+      <Link
+        to="/history"
+        onClick={onNavigate}
+        className={base}
+        inactiveProps={{ className: idle }}
+        activeProps={{ className: active, 'aria-current': 'page' }}
+      >
+        <span className="flex-1">Recent outputs</span>
+        {historyCount > 0 ? (
+          <span className="rounded bg-zinc-100 px-1.5 py-0.5 text-[11px] font-medium text-zinc-600 dark:bg-zinc-800 dark:text-zinc-300">
+            {historyCount}
+          </span>
+        ) : null}
       </Link>
       <Link
         to="/privacy"
@@ -277,7 +347,8 @@ function SidebarFooter({ onNavigate }: { onNavigate: () => void }) {
         Licences
       </Link>
       <a href={REPO_URL} className={`${base} ${idle}`} target="_blank" rel="noreferrer">
-        GitHub
+        <Icon name="github" size={16} className="shrink-0" />
+        <span className="flex-1">GitHub</span>
         <Icon name="open-in-new" size={14} className="text-zinc-400 dark:text-zinc-500" />
       </a>
       <a

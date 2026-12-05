@@ -10,6 +10,7 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as HistoryRouteImport } from './routes/history'
 import { Route as LicensesRouteImport } from './routes/licenses'
 import { Route as PrivacyRouteImport } from './routes/privacy'
 import { Route as ToolsIndexRouteImport } from './routes/tools/index'
@@ -18,6 +19,11 @@ import { Route as ToolsToolIdRouteImport } from './routes/tools/$toolId'
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const HistoryRoute = HistoryRouteImport.update({
+  id: '/history',
+  path: '/history',
   getParentRoute: () => rootRouteImport,
 } as any)
 const LicensesRoute = LicensesRouteImport.update({
@@ -43,6 +49,7 @@ const ToolsToolIdRoute = ToolsToolIdRouteImport.update({
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/history': typeof HistoryRoute
   '/licenses': typeof LicensesRoute
   '/privacy': typeof PrivacyRoute
   '/tools/$toolId': typeof ToolsToolIdRoute
@@ -50,6 +57,7 @@ export interface FileRoutesByFullPath {
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/history': typeof HistoryRoute
   '/licenses': typeof LicensesRoute
   '/privacy': typeof PrivacyRoute
   '/tools/$toolId': typeof ToolsToolIdRoute
@@ -58,6 +66,7 @@ export interface FileRoutesByTo {
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/history': typeof HistoryRoute
   '/licenses': typeof LicensesRoute
   '/privacy': typeof PrivacyRoute
   '/tools/$toolId': typeof ToolsToolIdRoute
@@ -65,14 +74,23 @@ export interface FileRoutesById {
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/licenses' | '/privacy' | '/tools/$toolId' | '/tools/'
+  fullPaths:
+    '/' | '/history' | '/licenses' | '/privacy' | '/tools/$toolId' | '/tools/'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/licenses' | '/privacy' | '/tools/$toolId' | '/tools'
-  id: '__root__' | '/' | '/licenses' | '/privacy' | '/tools/$toolId' | '/tools/'
+  to: '/' | '/history' | '/licenses' | '/privacy' | '/tools/$toolId' | '/tools'
+  id:
+    | '__root__'
+    | '/'
+    | '/history'
+    | '/licenses'
+    | '/privacy'
+    | '/tools/$toolId'
+    | '/tools/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  HistoryRoute: typeof HistoryRoute
   LicensesRoute: typeof LicensesRoute
   PrivacyRoute: typeof PrivacyRoute
   ToolsToolIdRoute: typeof ToolsToolIdRoute
@@ -86,6 +104,13 @@ declare module '@tanstack/react-router' {
       path: '/'
       fullPath: '/'
       preLoaderRoute: typeof IndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/history': {
+      id: '/history'
+      path: '/history'
+      fullPath: '/history'
+      preLoaderRoute: typeof HistoryRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/licenses': {
@@ -121,6 +146,7 @@ declare module '@tanstack/react-router' {
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  HistoryRoute: HistoryRoute,
   LicensesRoute: LicensesRoute,
   PrivacyRoute: PrivacyRoute,
   ToolsToolIdRoute: ToolsToolIdRoute,

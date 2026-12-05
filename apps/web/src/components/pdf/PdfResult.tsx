@@ -1,5 +1,7 @@
-import type { ReactNode } from 'react';
+import { useRouterState } from '@tanstack/react-router';
+import { useEffect, useRef, type ReactNode } from 'react';
 
+import { recordWebOutput, toolIdFromWebPath } from '../../lib/history';
 import type { PdfFilesResult } from '../../lib/pdf';
 import { Icon } from '../Icon';
 import { Button, Card, downloadBlob, formatBytes } from '../ui';
@@ -39,6 +41,19 @@ export function DownloadCard({
   name: string;
   children?: ReactNode;
 }) {
+  const pathname = useRouterState({ select: (s) => s.location.pathname });
+  const recordedRef = useRef<WeakSet<Blob>>(new WeakSet());
+
+  useEffect(() => {
+    if (recordedRef.current.has(blob)) return;
+    recordedRef.current.add(blob);
+    void recordWebOutput({
+      blob,
+      name,
+      toolId: toolIdFromWebPath(pathname),
+    });
+  }, [blob, name, pathname]);
+
   return (
     <Card aria-live="polite">
       <ResultHeader title={title} subtitle={subtitle} />
@@ -58,6 +73,19 @@ export function DownloadCard({
  */
 export function PdfResult({ title, result }: { title: string; result: PdfFilesResult }) {
   const { files, zip } = result;
+  const pathname = useRouterState({ select: (s) => s.location.pathname });
+  const recordedRef = useRef<WeakSet<Blob>>(new WeakSet());
+
+  useEffect(() => {
+    if (files.length <= 1) return;
+    const toolId = toolIdFromWebPath(pathname);
+    for (const file of files) {
+      if (recordedRef.current.has(file.blob)) continue;
+      recordedRef.current.add(file.blob);
+      void recordWebOutput({ blob: file.blob, name: file.name, toolId });
+    }
+  }, [files, pathname]);
+
   const single = files.length === 1 ? files[0] : null;
   if (single) {
     return (

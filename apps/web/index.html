@@ -10,6 +10,24 @@
       content="Everything is a privacy-first toolbox for your phone: PDF, video, audio, image and everyday utilities. Everything runs on your phone — files never leave your device."
     />
     <title>Everything — every file tool, on your phone</title>
+    <script>
+      (function () {
+        try {
+          var mode = localStorage.getItem('everything.web.theme') || 'system';
+          var dark =
+            mode === 'dark' ||
+            (mode === 'system' &&
+              window.matchMedia &&
+              window.matchMedia('(prefers-color-scheme: dark)').matches);
+          if (dark) {
+            document.documentElement.classList.add('dark');
+            document.documentElement.style.colorScheme = 'dark';
+          } else {
+            document.documentElement.style.colorScheme = 'light';
+          }
+        } catch (e) {}
+      })();
+    </script>
   </head>
   <body>
     <div id="root"></div>
