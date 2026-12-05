@@ -9,6 +9,7 @@
  * `bg-accent`, `text-accent-fg`, `ring-accent`, `outline-accent`… come from these.
  */
 @theme inline {
+  --font-sans: 'Plus Jakarta Sans', ui-sans-serif, system-ui, -apple-system, sans-serif;
   --color-accent: var(--accent);
   --color-accent-hover: var(--accent-hover);
   --color-accent-fg: var(--accent-fg);
