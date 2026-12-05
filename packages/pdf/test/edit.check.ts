@@ -19,7 +19,10 @@ import {
   addAnnotation,
   applyEdits,
   canUndo,
+  createAnnotation,
   emptyHistory,
+  isDrag,
+  placementRect,
   redactedPages,
   redactPages,
   removeAnnotation,
@@ -144,6 +147,46 @@ await check('undo history: add, move, remove, undo back to empty', () => {
   eq(undo(h), h, 'undo on empty is a no-op');
 });
 
+await check('placing: taps give default boxes, drags follow the pointer, text and images', () => {
+  const page = { width: 600, height: 900 };
+  const tap = { x: 0.5, y: 0.5 };
+  eq(isDrag(tap, { x: 0.505, y: 0.5 }), false);
+  eq(isDrag(tap, { x: 0.52, y: 0.5 }), true);
+  const box = placementRect({ tool: 'redact', start: tap, end: tap, page })!;
+  assert(near(box.width, 0.3) && near(box.height, 0.04) && near(box.x, 0.35), 'default box');
+  const drag = placementRect({
+    tool: 'highlight',
+    start: { x: 0.2, y: 0.2 },
+    end: { x: 0.1, y: 0.3 },
+    page,
+  })!;
+  assert(near(drag.x, 0.1) && near(drag.width, 0.1) && near(drag.height, 0.1), 'drag box');
+  // A drag that is wide but flat still counts as a tap for the box size.
+  const flat = placementRect({ tool: 'whiteout', start: tap, end: { x: 0.8, y: 0.5 }, page })!;
+  assert(near(flat.height, 0.04), 'flat drag');
+  eq(
+    placementRect({ tool: 'text', start: tap, end: tap, page, text: { text: '  ', size: 12 } }),
+    null,
+  );
+  const text = placementRect({
+    tool: 'text',
+    start: { x: 0.99, y: 0.2 },
+    end: tap,
+    page,
+    text: { text: 'Hi', size: 12 },
+  })!;
+  assert(near(text.x + text.width, 1) && near(text.y, 0.2), 'text kept on the page');
+  eq(placementRect({ tool: 'image', start: tap, end: tap, page }), null);
+  // Square image, tapped: 30% of the width, as tall as it is wide on the page.
+  const img = placementRect({ tool: 'image', start: tap, end: tap, page, imageAspect: 1 })!;
+  assert(near(img.width, 0.3) && near(img.height * 1.5, 0.3), 'tapped image');
+  const tall = placementRect({ tool: 'image', start: tap, end: tap, page, imageAspect: 10 })!;
+  assert(near(tall.height, 0.5), 'very tall images are capped');
+  const a = createAnnotation('text', 2, text, { text: 'Hi', size: 16, color: 'red' });
+  eq([a.kind, a.page, a.kind === 'text' && a.color], ['text', 2, 'red']);
+  assert(createAnnotation('redact', 0, box).id !== a.id, 'ids are unique');
+});
+
 // ---- Drawing --------------------------------------------------------------------------------
 
 async function twoPages(): Promise<PDFDocument> {
@@ -261,10 +304,13 @@ function addCrossLinks(doc: PDFDocument) {
   const uri = doc.context.obj({ S: 'URI', URI: PDFString.of('https://example.com') });
   const web = doc.context.obj({ Type: 'Annot', Subtype: 'Link', Rect: [0, 0, 9, 9], A: uri });
   p1.node.addAnnot(doc.context.register(web));
-  const field = doc.getForm().createTextField('shared');
-  field.setText('fieldvalue');
-  field.addToPage(p0, { x: 50, y: 500, width: 200, height: 20 });
-  field.addToPage(p1, { x: 50, y: 500, width: 200, height: 20 });
+  const shared = doc.getForm().createTextField('shared');
+  shared.setText('sharedvalue');
+  shared.addToPage(p0, { x: 50, y: 500, width: 200, height: 20 });
+  shared.addToPage(p1, { x: 50, y: 500, width: 200, height: 20 });
+  const secret = doc.getForm().createTextField('secret');
+  secret.setText('FIELDSECRET');
+  secret.addToPage(p0, { x: 50, y: 400, width: 200, height: 20 });
 }
 
 await check('redaction: the redacted page has no text and the old content is gone', async () => {
@@ -273,6 +319,10 @@ await check('redaction: the redacted page has no text and the old content is gon
   await applyEdits(src, [
     { id: 'r', page: 0, kind: 'redact', rect: { x: 0.05, y: 0.1, width: 0.6, height: 0.05 } },
   ]);
+  // Form fields are flattened and the redacted page loses its annotations, so nothing a
+  // viewer draws above the content can show through the box when it is rendered.
+  eq(src.getPage(0).node.lookup(PDFName.of('Annots')), undefined, 'no annotations on page 1');
+  assert(src.getPage(1).node.lookupMaybe(PDFName.of('Annots'), PDFArray), 'page 2 keeps its links');
   // The black box alone is not enough: the text is still there before rasterizing.
   const covered = await PDFDocument.load(await savePdfBytes(src));
   assert(extractPageTextLayer(covered.getPage(0)).includes('TOPSECRET'), 'box alone leaves text');
@@ -286,7 +336,7 @@ await check('redaction: the redacted page has no text and the old content is gon
   eq([width, height], [600, 800], 'same page size');
 
   const all = everything(reloaded);
-  for (const leaked of ['TOPSECRET', 'Also on page one', 'fieldvalue']) {
+  for (const leaked of ['TOPSECRET', 'Also on page one', 'FIELDSECRET']) {
     assert(!all.includes(leaked), `"${leaked}" is still in the file`);
   }
   assert(all.includes('https://example.com'), 'web links survive');

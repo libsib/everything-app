@@ -40,6 +40,7 @@ const TOOL_IDS_BY_KIND: Record<ShareKind, readonly string[]> = {
     'pdf-compress',
     'compress-target',
     'pdf-stamp',
+    'pdf-edit',
     'pdf-sign',
     'pdf-forms',
     'pdf-protect',

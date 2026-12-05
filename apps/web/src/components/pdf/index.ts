@@ -29,4 +29,5 @@ export {
   type PageSize,
   type PdfPreviewDoc,
 } from './pdfjs';
+export { usePageImage, usePreviewDoc, type OpenedPdf, type PageImage } from './usePageImage';
 export { usePdfPreview } from './usePdfPreview';

@@ -9,10 +9,7 @@ import {
 } from '@everything/pdf/sign/signature';
 import { useRef, type PointerEvent } from 'react';
 
-import type { PageSize } from '../../components/pdf';
-
-/** The selected page: its size in points and, once rendered, its image. */
-export type PageImage = PageSize & { url?: string };
+import type { PageImage } from '../../components/pdf';
 
 type Props = {
   thumb: PageImage | undefined;

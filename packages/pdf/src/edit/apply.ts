@@ -5,13 +5,17 @@
  *
  * Redactions are drawn here as solid black boxes too; that alone is NOT secure (the text is
  * still underneath). The app then renders those pages to images and `redactPages` swaps
- * them in, which is what actually removes the text.
+ * them in, which is what actually removes the text. So that the boxes end up on top of
+ * everything in that render, form fields are flattened into the page content first and the
+ * remaining annotations (comments, stamps…) are removed from redacted pages: viewers draw
+ * annotations above the content, so they would show through a box.
  */
 import { embedImageBytes } from '../core/embed';
 import { PdfError } from '../core/errors';
 import { frameOf } from '../core/frame';
 import {
   degrees,
+  PDFName,
   rgb,
   StandardFonts,
   type PDFDocument,
@@ -20,12 +24,33 @@ import {
 } from '../core/pdfLib';
 import { visualRectToPage, visualToPage, type PageFrame, type Rect } from '../placement';
 import { sanitize } from '../text-to-pdf/layout';
-import { HIGHLIGHT, TEXT_COLORS, TEXT_LINE_HEIGHT, type Annotation } from './annotations';
+import {
+  HIGHLIGHT,
+  redactedPages,
+  TEXT_COLORS,
+  TEXT_LINE_HEIGHT,
+  type Annotation,
+} from './annotations';
 
 /** Image bytes (PNG or JPEG) by `ImageAnnotation.imageId`. */
 export type EditImages = Readonly<Record<string, Uint8Array>>;
 
-export type ApplyResult = { replaced: number };
+export type ApplyResult = {
+  /** Characters the standard font can't draw (they became '?'). */
+  replaced: number;
+  /** Pages with redactions, to rasterize and pass to `redactPages`. */
+  redacted: number[];
+};
+
+/** Puts form fields into the page content and drops other annotations on redacted pages. */
+function prepareRedactedPages(doc: PDFDocument, pages: readonly number[]) {
+  try {
+    doc.getForm().flatten();
+  } catch {
+    // Unusual fields can fail to flatten; their widgets are removed below instead.
+  }
+  for (const i of pages) doc.getPage(i).node.delete(PDFName.of('Annots'));
+}
 
 /** A rect in page fractions → points in visual space. */
 function toVisual(f: PageFrame, r: Rect): Rect {
@@ -52,6 +77,11 @@ export async function applyEdits(
     if (!Number.isInteger(a.page) || a.page < 0 || a.page >= count) {
       throw new PdfError(`Page ${a.page + 1} is not in this PDF.`);
     }
+  }
+  const redacted = redactedPages(annotations);
+  if (redacted.length) prepareRedactedPages(doc, redacted);
+
+  for (const a of annotations) {
     const page = doc.getPage(a.page);
     const f = frameOf(page);
     const v = toVisual(f, a.rect);
@@ -119,5 +149,5 @@ export async function applyEdits(
       }
     }
   }
-  return { replaced };
+  return { replaced, redacted };
 }

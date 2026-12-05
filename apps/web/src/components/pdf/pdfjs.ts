@@ -189,6 +189,8 @@ export type PageImageOptions = {
   /** JPEG quality 0..1 (ignored for PNG). */
   quality?: number;
   signal?: AbortSignal;
+  /** Draws on top of the rendered page before it is encoded (e.g. burned-in redactions). */
+  overlay?: (ctx: CanvasRenderingContext2D, width: number, height: number) => void;
 };
 
 /**
@@ -199,7 +201,7 @@ export type PageImageOptions = {
 export async function renderPageImage(
   doc: PdfPreviewDoc,
   index: number,
-  { maxWidth, mime, quality, signal }: PageImageOptions,
+  { maxWidth, mime, quality, signal, overlay }: PageImageOptions,
 ): Promise<Blob> {
   if (signal?.aborted) throw abortError();
   const page = await doc.getPage(index + 1);
@@ -222,6 +224,11 @@ export async function renderPageImage(
       signal?.removeEventListener('abort', onAbort);
     }
     if (signal?.aborted) throw abortError();
+    if (overlay) {
+      const ctx = canvas.getContext('2d');
+      if (!ctx) throw new Error(`Could not draw page ${index + 1}.`);
+      overlay(ctx, canvas.width, canvas.height);
+    }
     const blob = await new Promise<Blob | null>((r) => canvas.toBlob(r, mime, quality));
     if (!blob) throw new Error(`Could not draw page ${index + 1}. It may be too large.`);
     return blob;

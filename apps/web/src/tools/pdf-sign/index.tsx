@@ -7,25 +7,22 @@ import {
   type Placement,
 } from '@everything/pdf/sign/placement';
 import { formatSignDate, signatureBounds, type Signature } from '@everything/pdf/sign/signature';
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 
 import {
-  closePreview,
   DownloadCard,
   JobProgress,
-  openPreview,
   PageGrid,
-  pageSize,
   PasswordPrompt,
-  renderThumbnail,
-  type PdfPreviewDoc,
+  usePageImage,
+  usePreviewDoc,
 } from '../../components/pdf';
 import { Button, ErrorNote, FileDrop, formatBytes, Segmented, Toggle } from '../../components/ui';
 import { baseName, PDF_ACCEPT, plural } from '../../lib/pdfFiles';
 import { useWorkerJob } from '../../lib/useWorkerJob';
 import { nudged } from './lib/pad';
 import { SignaturePad } from './SignaturePad';
-import { SignaturePreview, type PageImage } from './SignaturePreview';
+import { SignaturePreview } from './SignaturePreview';
 import type { SignJob, SignResult } from './worker';
 
 const createWorker = () =>
@@ -49,55 +46,6 @@ const NUDGES = [
 const PREVIEW_WIDTH = 384;
 
 type Doc = { file: File; password?: string; pages: number };
-
-/**
- * The open document in pdf.js, for page images. `null` while it opens, or if pdf.js can't
- * read it (the tool still works, with blank A4 pages). Closed when `doc` changes.
- */
-function usePreviewDoc(doc: Doc | null): PdfPreviewDoc | null {
-  const [opened, setOpened] = useState<{ for: Doc; preview: PdfPreviewDoc } | null>(null);
-  useEffect(() => {
-    if (!doc) return;
-    let active = true;
-    openPreview(doc.file, doc.password).then(
-      (preview) => {
-        if (active) setOpened({ for: doc, preview });
-        else closePreview(preview);
-      },
-      (e: unknown) => console.warn('Page previews unavailable', e),
-    );
-    return () => {
-      active = false;
-    };
-  }, [doc]);
-  const preview = opened?.for === doc ? opened.preview : null;
-  useEffect(() => (preview ? () => closePreview(preview) : undefined), [preview]);
-  return preview;
-}
-
-/** Size and image of page `index`, rendered (and cached) by the shared pdf.js renderer. */
-function usePageImage(preview: PdfPreviewDoc | null, index: number): PageImage | undefined {
-  const [image, setImage] = useState<{
-    preview: PdfPreviewDoc;
-    index: number;
-    page: PageImage;
-  } | null>(null);
-  useEffect(() => {
-    if (!preview) return;
-    const controller = new AbortController();
-    void (async () => {
-      const size = await pageSize(preview, index);
-      if (controller.signal.aborted) return;
-      setImage({ preview, index, page: size });
-      const url = await renderThumbnail(preview, index, controller.signal, PREVIEW_WIDTH);
-      if (!controller.signal.aborted) setImage({ preview, index, page: { ...size, url } });
-    })().catch((e: unknown) => {
-      if (!controller.signal.aborted) console.warn('Page preview unavailable', e);
-    });
-    return () => controller.abort();
-  }, [preview, index]);
-  return image?.preview === preview && image.index === index ? image.page : undefined;
-}
 
 export default function PdfSignTool() {
   const [date] = useState(() => formatSignDate(new Date()));
@@ -134,7 +82,7 @@ export default function PdfSignTool() {
   };
 
   const bounds = signature ? signatureBounds(signature.strokes) : null;
-  const thumb = usePageImage(preview, pageIndex);
+  const thumb = usePageImage(preview, pageIndex, PREVIEW_WIDTH);
 
   /** Moves the signature from wherever it is now on the selected page; switches to custom. */
   const nudge = (dx: number, dy: number) => {

@@ -5,7 +5,7 @@
  * Every position is a `Rect` in page fractions of the page as displayed (see
  * `@everything/pdf/placement`), so previews of any size and the PDF agree.
  */
-import type { Rect } from '../placement';
+import { fitAspect, moveRect, rectAround, rectFromDrag, type Point, type Rect } from '../placement';
 
 export type EditTool = 'text' | 'image' | 'highlight' | 'whiteout' | 'redact';
 export type TextColor = 'black' | 'gray' | 'red' | 'blue';
@@ -125,6 +125,104 @@ export function annotationLabel(a: Annotation): string {
       return 'White-out';
     case 'redact':
       return 'Redaction';
+  }
+}
+
+// ---- Placing a new annotation ---------------------------------------------------------------
+
+/** True if the pointer moved far enough from `start` to count as a drag (not a tap). */
+export function isDrag(start: Point, end: Point): boolean {
+  return Math.abs(end.x - start.x) >= MIN_DRAG || Math.abs(end.y - start.y) >= MIN_DRAG;
+}
+
+export type PlaceInput = {
+  tool: EditTool;
+  /** Where the pointer went down and came up, in page fractions. */
+  start: Point;
+  end: Point;
+  /** The page's displayed size in points. */
+  page: { width: number; height: number };
+  /** For text: what to place and how big. */
+  text?: { text: string; size: number };
+  /** For images: height / width. */
+  imageAspect?: number;
+};
+
+/**
+ * Where a tap or drag puts a new annotation. Boxes follow the drag (a tap gives a default
+ * box); text starts at the tap; images fill the dragged box keeping their shape (a tap gives
+ * a default width). Everything stays on the page. Null when there is nothing to place.
+ */
+export function placementRect({
+  tool,
+  start,
+  end,
+  page,
+  text,
+  imageAspect,
+}: PlaceInput): Rect | null {
+  const dragged = isDrag(start, end);
+  const pageAspect = page.height / page.width;
+  if (tool === 'text') {
+    if (!text || !text.text.trim()) return null;
+    const box = textBoxSize(text.text, text.size, page);
+    return moveRect({ x: start.x, y: start.y, ...box }, 0, 0);
+  }
+  if (tool === 'image') {
+    if (!imageAspect || !(imageAspect > 0)) return null;
+    if (dragged) return fitAspect(rectFromDrag(start, end), imageAspect, pageAspect);
+    let w = DEFAULT_IMAGE_WIDTH;
+    let h = (w * imageAspect) / pageAspect;
+    if (h > 0.5) {
+      w *= 0.5 / h;
+      h = 0.5;
+    }
+    return rectAround(start, w, h);
+  }
+  const drag = rectFromDrag(start, end);
+  return dragged && drag.width >= MIN_DRAG && drag.height >= MIN_DRAG
+    ? drag
+    : rectAround(start, DEFAULT_BOX.width, DEFAULT_BOX.height);
+}
+
+export type NewAnnotationOptions = {
+  text?: string;
+  size?: number;
+  color?: TextColor;
+  imageId?: string;
+  imageAspect?: number;
+};
+
+/** A new annotation of `tool` on `page` at `rect`, with a fresh id. */
+export function createAnnotation(
+  tool: EditTool,
+  page: number,
+  rect: Rect,
+  o: NewAnnotationOptions = {},
+): Annotation {
+  const id = newAnnotationId();
+  switch (tool) {
+    case 'text':
+      return {
+        id,
+        page,
+        rect,
+        kind: 'text',
+        text: o.text ?? '',
+        size: o.size ?? 12,
+        color: o.color ?? 'black',
+      };
+    case 'image':
+      return {
+        id,
+        page,
+        rect,
+        kind: 'image',
+        imageId: o.imageId ?? '',
+        aspect: o.imageAspect ?? 1,
+      };
+    default:
+      return { id, page, rect, kind: tool };
   }
 }
 
