@@ -97,7 +97,7 @@ export function EmiPanel() {
 function Amortization({ years }: { years: readonly AmortizationYear[] }) {
   return (
     <details className="group border-t border-zinc-200 pt-2 dark:border-zinc-800">
-      <summary className="flex cursor-pointer list-none items-center justify-between py-2 font-semibold text-indigo-600 dark:text-indigo-400 [&::-webkit-details-marker]:hidden">
+      <summary className="flex cursor-pointer list-none items-center justify-between py-2 font-semibold text-zinc-900 dark:text-zinc-100 [&::-webkit-details-marker]:hidden">
         Year-by-year breakdown
         <span aria-hidden="true" className="transition group-open:rotate-180">
           ▾

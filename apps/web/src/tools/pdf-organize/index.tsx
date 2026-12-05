@@ -23,7 +23,7 @@ const createWorker = () =>
   new Worker(new URL('./worker.ts', import.meta.url), { type: 'module', name: 'pdf-organize' });
 
 const toolButton =
-  'flex size-10 items-center justify-center rounded-lg text-zinc-600 hover:bg-zinc-100 hover:text-zinc-900 focus-visible:ring-2 focus-visible:ring-indigo-500/60 focus-visible:outline-none disabled:opacity-30 disabled:hover:bg-transparent dark:text-zinc-300 dark:hover:bg-zinc-800 dark:hover:text-white';
+  'flex size-10 items-center justify-center rounded-lg text-zinc-600 hover:bg-zinc-100 hover:text-zinc-900 focus-visible:ring-2 focus-visible:ring-accent focus-visible:outline-none disabled:opacity-30 disabled:hover:bg-transparent dark:text-zinc-300 dark:hover:bg-zinc-800 dark:hover:text-white';
 
 type Edit = { doc: PdfPreviewDoc; order: number[]; selected: number | null };
 
@@ -92,7 +92,7 @@ export default function PdfOrganizeTool() {
           <div
             role="toolbar"
             aria-label="Selected page"
-            className="sticky top-2 z-10 flex items-center gap-1 rounded-xl border border-zinc-200 bg-white/95 px-3 py-1.5 shadow-sm backdrop-blur dark:border-zinc-800 dark:bg-zinc-900/95"
+            className="sticky top-2 z-10 flex items-center gap-1 rounded-lg border border-zinc-200 bg-white/95 px-3 py-1.5 shadow-sm backdrop-blur dark:border-zinc-800 dark:bg-zinc-900/95"
           >
             <p className="min-w-0 flex-1 truncate text-sm" aria-live="polite">
               {selected === null

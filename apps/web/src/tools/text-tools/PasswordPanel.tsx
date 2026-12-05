@@ -63,9 +63,9 @@ const DEFAULT_PASSPHRASE: PhraseOptions = { words: 5, separator: '-', capitalize
 const LEVEL: Record<Strength, number> = { Weak: 1, Okay: 2, Strong: 3, 'Very strong': 4 };
 const COLOR: Record<Strength, { text: string; bar: string }> = {
   Weak: { text: 'text-red-600 dark:text-red-400', bar: 'bg-red-500' },
-  Okay: { text: 'text-amber-600 dark:text-amber-400', bar: 'bg-amber-500' },
-  Strong: { text: 'text-emerald-600 dark:text-emerald-400', bar: 'bg-emerald-500' },
-  'Very strong': { text: 'text-emerald-600 dark:text-emerald-400', bar: 'bg-emerald-500' },
+  Okay: { text: 'text-zinc-700 dark:text-zinc-300', bar: 'bg-accent' },
+  Strong: { text: 'text-zinc-700 dark:text-zinc-300', bar: 'bg-accent' },
+  'Very strong': { text: 'text-zinc-700 dark:text-zinc-300', bar: 'bg-accent' },
 };
 
 function Slider({
@@ -97,7 +97,7 @@ function Slider({
         max={max}
         value={value}
         onChange={(e) => onChange(Number(e.target.value))}
-        className="w-full accent-indigo-600"
+        className="w-full accent-accent"
       />
     </div>
   );

@@ -6,6 +6,7 @@
  * Keep these generic (no tool-specific logic); tool-only components live in the tool's folder.
  */
 export { Button, type ButtonVariant } from './Button';
+export { buttonClass, focusRing } from './buttonStyles';
 export { Card } from './Card';
 export { Chips, type ChipOption } from './Chips';
 export { CopyButton } from './CopyButton';

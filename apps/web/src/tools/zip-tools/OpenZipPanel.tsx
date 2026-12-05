@@ -126,12 +126,12 @@ export function OpenZipPanel() {
                     </p>
                   ) : null}
                   <div
-                    className={`flex items-center gap-3 rounded-xl bg-zinc-50 px-3 py-2 dark:bg-zinc-900 ${item.folder ? 'ml-4' : ''}`}
+                    className={`flex items-center gap-3 rounded-lg bg-zinc-50 px-3 py-2 dark:bg-zinc-900 ${item.folder ? 'ml-4' : ''}`}
                   >
                     <Icon
                       name={item.encrypted ? 'lock-outline' : 'file-outline'}
                       size={20}
-                      className={`shrink-0 ${item.encrypted ? 'text-red-500' : 'text-indigo-600 dark:text-indigo-400'}`}
+                      className={`shrink-0 ${item.encrypted ? 'text-red-500' : 'text-zinc-900 dark:text-zinc-100'}`}
                     />
                     <span className="min-w-0 flex-1 truncate" title={item.path}>
                       {item.name}
@@ -233,7 +233,7 @@ export function OpenZipPanel() {
               downloads.
             </p>
             {saveState === 'saved' ? (
-              <p className="font-semibold text-emerald-600 dark:text-emerald-400" role="status">
+              <p className="font-semibold text-zinc-700 dark:text-zinc-300" role="status">
                 Saved.
               </p>
             ) : null}

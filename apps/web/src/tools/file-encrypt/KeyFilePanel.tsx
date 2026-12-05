@@ -80,11 +80,11 @@ export function KeyFilePanel({ canGenerate, cipher, value, onChange, disabled }:
   return (
     <div className="flex flex-col gap-3">
       {value ? (
-        <div className="flex items-center gap-3 rounded-xl border border-zinc-200 p-3 dark:border-zinc-800">
+        <div className="flex items-center gap-3 rounded-lg border border-zinc-200 p-3 dark:border-zinc-800">
           <Icon
             name="key-variant"
             size={22}
-            className="shrink-0 text-indigo-600 dark:text-indigo-400"
+            className="shrink-0 text-zinc-900 dark:text-zinc-100"
           />
           <div className="min-w-0 flex-1">
             <p className="truncate font-medium">{value.label}</p>

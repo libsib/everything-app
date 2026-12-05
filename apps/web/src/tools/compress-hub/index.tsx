@@ -72,7 +72,7 @@ export default function CompressHubTool() {
               <span
                 className={`shrink-0 rounded-full px-2.5 py-1 text-xs font-semibold ${
                   WEB_COMPRESSOR[kind]
-                    ? 'bg-emerald-50 text-emerald-700 dark:bg-emerald-500/10 dark:text-emerald-300'
+                    ? 'bg-zinc-100 text-zinc-700 dark:bg-zinc-800 dark:text-zinc-300'
                     : 'bg-zinc-100 text-zinc-600 dark:bg-zinc-800 dark:text-zinc-400'
                 }`}
               >

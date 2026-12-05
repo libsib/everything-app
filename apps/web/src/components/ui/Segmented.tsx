@@ -42,7 +42,7 @@ export function Segmented<T extends string>({
     <div
       role="radiogroup"
       aria-label={label}
-      className="flex w-full gap-1 rounded-xl bg-zinc-100 p-1 dark:bg-zinc-800/70"
+      className="flex w-full gap-0.5 rounded-lg bg-zinc-100 p-0.5 dark:bg-zinc-900"
     >
       {options.map((option, i) => {
         const active = option.value === value;
@@ -59,9 +59,9 @@ export function Segmented<T extends string>({
             disabled={disabled}
             onClick={() => onChange(option.value)}
             onKeyDown={(e) => onKeyDown(e, i)}
-            className={`flex min-h-10 flex-1 flex-col items-center justify-center rounded-lg px-2 py-1.5 text-sm font-semibold transition outline-none focus-visible:ring-2 focus-visible:ring-indigo-500/60 disabled:cursor-not-allowed disabled:opacity-60 ${
+            className={`flex min-h-9 flex-1 flex-col items-center justify-center rounded-md px-2 py-1 text-sm font-medium transition-colors outline-none focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-accent disabled:cursor-not-allowed disabled:opacity-60 ${
               active
-                ? 'bg-white text-zinc-900 shadow-sm dark:bg-zinc-950 dark:text-white'
+                ? 'bg-white text-zinc-900 ring-1 ring-zinc-200 dark:bg-zinc-800 dark:text-white dark:ring-zinc-700'
                 : 'text-zinc-600 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-white'
             }`}
           >

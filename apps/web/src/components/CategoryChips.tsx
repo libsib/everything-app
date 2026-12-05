@@ -5,10 +5,12 @@ type Props = {
   onSelect: (id: ToolCategory | undefined) => void;
 };
 
-const chip = 'rounded-full border px-3.5 py-1.5 text-sm font-medium transition';
-const on = 'border-indigo-600 bg-indigo-600 text-white';
-const off =
-  'border-zinc-300 text-zinc-700 hover:border-zinc-400 dark:border-zinc-700 dark:text-zinc-300 dark:hover:border-zinc-500';
+export const filterChip =
+  'inline-flex min-h-8 items-center gap-1.5 rounded-md border px-3 py-1 text-sm font-medium transition-colors outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent';
+export const filterOn =
+  'border-zinc-400 bg-zinc-100 text-zinc-900 dark:border-zinc-500 dark:bg-zinc-800 dark:text-white';
+export const filterOff =
+  'border-zinc-200 text-zinc-600 hover:bg-zinc-50 hover:text-zinc-900 dark:border-zinc-800 dark:text-zinc-400 dark:hover:bg-zinc-900 dark:hover:text-white';
 
 export function CategoryChips({ selected, onSelect }: Props) {
   const options = [{ id: undefined, label: 'All' }, ...categories];
@@ -21,7 +23,7 @@ export function CategoryChips({ selected, onSelect }: Props) {
             key={option.id ?? 'all'}
             type="button"
             aria-pressed={active}
-            className={`${chip} ${active ? on : off}`}
+            className={`${filterChip} ${active ? filterOn : filterOff}`}
             onClick={() => onSelect(option.id)}
           >
             {option.label}

@@ -1,153 +1,81 @@
-import { categories, getTool, tools, toolsByCategory } from '@everything/catalog';
+import { categories, tools, toolsByCategory } from '@everything/catalog';
 import { createFileRoute, Link } from '@tanstack/react-router';
 
-import { CategoryCard } from '../components/CategoryCard';
 import { DownloadButton } from '../components/DownloadButton';
 import { Icon } from '../components/Icon';
-import { ToolCard } from '../components/ToolCard';
+import { Page } from '../components/Page';
+import { buttonClass } from '../components/ui/buttonStyles';
 import { worksInBrowser } from '../lib/site';
 
 export const Route = createFileRoute('/')({
   component: Home,
 });
 
-const HIGHLIGHTS = [
-  getTool('pdf-merge'),
-  getTool('compress-target'),
-  getTool('doc-scan'),
-  getTool('video-compress'),
-  getTool('image-metadata'),
-  getTool('file-encrypt'),
-];
+const GROUPS = toolsByCategory();
+const BROWSER_COUNT = tools.filter(worksInBrowser).length;
 
-const BROWSER_TOOLS = tools.filter(worksInBrowser);
-
-const PRIVACY_POINTS = [
-  {
-    icon: 'shield-lock-outline',
-    title: 'Files stay on your phone',
-    text: 'PDFs, videos, photos and audio are processed on the device. Nothing is uploaded.',
-  },
-  {
-    icon: 'incognito',
-    title: 'No account, no tracking',
-    text: 'No sign-up and no analytics. Open the app and use it.',
-  },
-  {
-    icon: 'wifi-off',
-    title: 'Works offline',
-    text: 'Almost every tool works without a connection. The exceptions are listed on the privacy page.',
-  },
-];
+const plural = (n: number) => `${n} ${n === 1 ? 'tool' : 'tools'}`;
 
 function Home() {
-  const counts = toolsByCategory();
   return (
-    <>
-      <section className="mx-auto max-w-5xl px-4 pt-16 pb-12 sm:pt-24">
-        <p className="mb-4 text-sm font-semibold text-indigo-600 dark:text-indigo-400">
-          {tools.length} tools · one app · free
-        </p>
-        <h1 className="max-w-3xl text-4xl font-bold tracking-tight sm:text-5xl">
+    <Page>
+      <section className="md:pt-6">
+        <h1 className="text-3xl font-semibold tracking-tight sm:text-4xl">
           Every file tool you need, in one private app.
         </h1>
-        <p className="mt-5 max-w-2xl text-lg text-zinc-600 dark:text-zinc-400">
-          Everything merges PDFs, compresses video, converts images, cuts audio and much more.
-          Everything runs on your phone — files never leave your device.
+        <p className="mt-4 max-w-xl text-zinc-600 dark:text-zinc-400">
+          {tools.length} tools for PDFs, video, audio, images and everyday tasks. Everything runs on
+          your device, so your files are never uploaded.
         </p>
-        <div className="mt-8 flex flex-wrap items-start gap-4">
+        <div className="mt-8 flex flex-wrap items-start gap-3">
           <DownloadButton />
-          <Link
-            to="/tools"
-            className="inline-flex items-center gap-2 rounded-xl border border-zinc-300 px-5 py-3 font-semibold hover:bg-zinc-50 dark:border-zinc-700 dark:hover:bg-zinc-900"
-          >
-            <Icon name="magnify" size={20} />
-            Browse all tools
+          <Link to="/tools" search={{ web: true }} className={buttonClass('secondary')}>
+            Try {BROWSER_COUNT} in your browser
           </Link>
         </div>
       </section>
 
-      {BROWSER_TOOLS.length > 0 ? (
-        <section className="mx-auto max-w-5xl px-4 py-10">
-          <div className="rounded-3xl border border-emerald-200 bg-emerald-50/50 p-6 sm:p-8 dark:border-emerald-500/20 dark:bg-emerald-500/5">
-            <div className="mb-5 flex flex-wrap items-baseline justify-between gap-x-4 gap-y-2">
-              <div>
-                <h2 className="text-2xl font-bold tracking-tight">Try in your browser</h2>
-                <p className="mt-1 text-zinc-600 dark:text-zinc-400">
-                  No install. These run right on this page — files never leave your device.
-                </p>
-              </div>
-              <Link
-                to="/tools"
-                search={{ web: true }}
-                className="text-sm font-medium text-emerald-700 hover:underline dark:text-emerald-400"
-              >
-                All browser tools →
-              </Link>
-            </div>
-            <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-              {BROWSER_TOOLS.map((tool) => (
-                <ToolCard key={tool.id} tool={tool} />
-              ))}
-            </div>
-          </div>
-        </section>
-      ) : null}
-
-      <section className="mx-auto max-w-5xl px-4 py-10">
-        <h2 className="mb-5 text-2xl font-bold tracking-tight">Categories</h2>
-        <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
-          {categories.map((category) => (
-            <CategoryCard
-              key={category.id}
-              category={category}
-              count={counts[category.id].length}
-            />
-          ))}
-        </div>
+      <section className="mt-16" aria-labelledby="categories">
+        <h2 id="categories" className="text-sm font-medium text-zinc-500 dark:text-zinc-400">
+          Categories
+        </h2>
+        <ul className="mt-3 divide-y divide-zinc-200 overflow-hidden rounded-lg border border-zinc-200 dark:divide-zinc-800 dark:border-zinc-800">
+          {categories.map((category) => {
+            const items = GROUPS[category.id];
+            const inBrowser = items.filter(worksInBrowser).length;
+            return (
+              <li key={category.id}>
+                <Link
+                  to="/tools"
+                  search={{ category: category.id }}
+                  className="flex h-full items-center gap-3 px-4 py-3.5 transition-colors outline-none hover:bg-zinc-50 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-accent dark:hover:bg-zinc-900"
+                >
+                  <Icon
+                    name={category.icon}
+                    size={18}
+                    className="shrink-0 text-zinc-500 dark:text-zinc-400"
+                  />
+                  <span className="flex-1 font-medium">{category.label}</span>
+                  <span className="text-sm text-zinc-500 dark:text-zinc-400">
+                    {plural(items.length)}
+                    {inBrowser > 0 ? ` · ${inBrowser} on the web` : ''}
+                  </span>
+                </Link>
+              </li>
+            );
+          })}
+        </ul>
       </section>
 
-      <section className="mx-auto max-w-5xl px-4 py-10">
-        <div className="mb-5 flex items-baseline justify-between gap-4">
-          <h2 className="text-2xl font-bold tracking-tight">Popular tools</h2>
-          <Link
-            to="/tools"
-            className="text-sm font-medium text-indigo-600 hover:underline dark:text-indigo-400"
-          >
-            See all {tools.length} →
-          </Link>
-        </div>
-        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-          {HIGHLIGHTS.map((tool) => (
-            <ToolCard key={tool.id} tool={tool} />
-          ))}
-        </div>
-      </section>
-
-      <section className="mx-auto max-w-5xl px-4 py-10">
-        <div className="rounded-3xl bg-zinc-50 p-6 sm:p-10 dark:bg-zinc-900">
-          <h2 className="text-2xl font-bold tracking-tight">Private by design</h2>
-          <div className="mt-6 grid gap-6 sm:grid-cols-3">
-            {PRIVACY_POINTS.map((point) => (
-              <div key={point.title} className="flex flex-col gap-2">
-                <Icon
-                  name={point.icon}
-                  size={28}
-                  className="text-indigo-600 dark:text-indigo-400"
-                />
-                <h3 className="font-semibold">{point.title}</h3>
-                <p className="text-sm text-zinc-600 dark:text-zinc-400">{point.text}</p>
-              </div>
-            ))}
-          </div>
-          <Link
-            to="/privacy"
-            className="mt-6 inline-block text-sm font-medium text-indigo-600 hover:underline dark:text-indigo-400"
-          >
-            Read the privacy details →
-          </Link>
-        </div>
-      </section>
-    </>
+      <p className="mt-10 text-sm text-zinc-500 dark:text-zinc-400">
+        No account, no tracking, and almost every tool works offline.{' '}
+        <Link
+          to="/privacy"
+          className="text-zinc-900 underline underline-offset-2 dark:text-zinc-100"
+        >
+          How your files are handled
+        </Link>
+      </p>
+    </Page>
   );
 }

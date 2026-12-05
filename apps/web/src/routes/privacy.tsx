@@ -7,10 +7,12 @@ export const Route = createFileRoute('/privacy')({
   component: PrivacyPage,
 });
 
+const linkClass = 'underline underline-offset-2 hover:text-zinc-900 dark:hover:text-white';
+
 function Section({ title, children }: { title: string; children: ReactNode }) {
   return (
     <section className="mt-10">
-      <h2 className="text-xl font-semibold">{title}</h2>
+      <h2 className="font-semibold">{title}</h2>
       <div className="mt-3 flex flex-col gap-3 text-zinc-700 dark:text-zinc-300">{children}</div>
     </section>
   );
@@ -18,9 +20,9 @@ function Section({ title, children }: { title: string; children: ReactNode }) {
 
 function PrivacyPage() {
   return (
-    <article className="mx-auto max-w-2xl px-4 py-12">
-      <h1 className="text-3xl font-bold tracking-tight">Privacy</h1>
-      <p className="mt-3 text-lg text-zinc-600 dark:text-zinc-400">
+    <article className="mx-auto w-full max-w-2xl px-5 py-8 md:px-10 md:py-14">
+      <h1 className="text-2xl font-semibold tracking-tight">Privacy</h1>
+      <p className="mt-2 text-zinc-600 dark:text-zinc-400">
         Short version: your files are processed on your phone and are not uploaded anywhere.
       </p>
 
@@ -43,7 +45,7 @@ function PrivacyPage() {
         <ul className="list-disc space-y-2 pl-5">
           <li>
             <strong>Currency converter</strong> downloads exchange rates from the{' '}
-            <a className="underline" href="https://frankfurter.dev">
+            <a className={linkClass} href="https://frankfurter.dev">
               Frankfurter API
             </a>
             , which publishes European Central Bank (ECB) reference rates. The request contains no
@@ -65,9 +67,9 @@ function PrivacyPage() {
           button.
         </p>
         <p>
-          Tools marked “Works in browser” run inside this page with your browser’s own engine. The
-          files and text you give them are read on your device and the results are saved straight to
-          it. Nothing is uploaded.
+          The tools that work in your browser run inside this page with your browser’s own engine.
+          The files and text you give them are read on your device and the results are saved
+          straight to it. Nothing is uploaded.
         </p>
         <p>
           The one browser tool that goes online is the <strong>Currency converter</strong>: it
@@ -89,6 +91,10 @@ function PrivacyPage() {
           asks you for permission, and releases it when you stop.
         </p>
         <p>
+          The sidebar remembers which tool groups you collapsed (local storage, on your device
+          only).
+        </p>
+        <p>
           The video and audio tools run FFmpeg (ffmpeg.wasm) inside the page. The first time you
           start one, your browser downloads the FFmpeg engine (about 32 MB of program code, not your
           files) from this website, then keeps it in its cache. Your videos and audio are read and
@@ -96,7 +102,7 @@ function PrivacyPage() {
         </p>
         <p>
           The open-source components these tools use, and their licences, are listed on the{' '}
-          <Link to="/licenses" className="underline">
+          <Link to="/licenses" className={linkClass}>
             licences page
           </Link>
           .
@@ -106,7 +112,7 @@ function PrivacyPage() {
       <Section title="Check it yourself">
         <p>
           The app is open source. You can read the code on{' '}
-          <a className="underline" href={REPO_URL}>
+          <a className={linkClass} href={REPO_URL}>
             GitHub
           </a>
           .

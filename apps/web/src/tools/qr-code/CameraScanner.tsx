@@ -92,7 +92,7 @@ export function CameraScanner({ onHit, onClose }: Props) {
       {error ? (
         <ErrorNote>{error}</ErrorNote>
       ) : (
-        <div className="relative overflow-hidden rounded-2xl bg-black">
+        <div className="relative overflow-hidden rounded-lg bg-black">
           <video
             ref={video}
             muted
@@ -102,7 +102,7 @@ export function CameraScanner({ onHit, onClose }: Props) {
           />
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute inset-[15%] rounded-2xl border-2 border-white/80"
+            className="pointer-events-none absolute inset-[15%] rounded-lg border-2 border-white/80"
           />
           <p
             role="status"

@@ -143,10 +143,10 @@ export default function CurrencyConvertTool() {
 
             <div
               aria-live="polite"
-              className="flex items-center gap-3 rounded-xl bg-indigo-50 p-4 dark:bg-indigo-500/10"
+              className="flex items-center gap-3 rounded-lg border border-zinc-200 bg-zinc-50 p-4 dark:border-zinc-800 dark:bg-zinc-900"
             >
               <div className="min-w-0 flex-1">
-                <p className="text-3xl font-bold tracking-tight break-all text-indigo-700 dark:text-indigo-300">
+                <p className="text-3xl font-bold tracking-tight break-all text-zinc-900 dark:text-zinc-100">
                   {resultText ?? '—'}
                 </p>
                 <p className="truncate text-zinc-600 dark:text-zinc-400">
@@ -182,7 +182,7 @@ export default function CurrencyConvertTool() {
         </>
       ) : loading ? (
         <Card role="status" className="items-center py-8 text-zinc-500 dark:text-zinc-400">
-          <span className="size-6 animate-spin rounded-full border-2 border-zinc-300 border-t-indigo-600 dark:border-zinc-700 dark:border-t-indigo-400" />
+          <span className="size-6 animate-spin rounded-full border-2 border-zinc-300 border-t-accent dark:border-zinc-700" />
           Fetching today’s rates…
         </Card>
       ) : (

@@ -1,10 +1,11 @@
 import { categories, tools, type ToolCategory } from '@everything/catalog';
 import { createFileRoute } from '@tanstack/react-router';
 
-import { CategoryChips } from '../../components/CategoryChips';
+import { CategoryChips, filterChip, filterOff, filterOn } from '../../components/CategoryChips';
 import { Icon } from '../../components/Icon';
 import { SearchBox } from '../../components/SearchBox';
-import { ToolCard } from '../../components/ToolCard';
+import { Page, PageHeader } from '../../components/Page';
+import { ToolList } from '../../components/ToolList';
 import { filterTools, isCategory } from '../../lib/search';
 
 type ToolsSearch = {
@@ -39,34 +40,33 @@ function ToolsPage() {
     navigate({ search: (prev) => ({ ...prev, web: web ? undefined : true }), replace: true });
 
   return (
-    <section className="mx-auto max-w-5xl px-4 py-12">
-      <h1 className="text-3xl font-bold tracking-tight">All tools</h1>
-      <p className="mt-2 text-zinc-600 dark:text-zinc-400">
-        {tools.length} tools that run entirely on your phone. Some also work right here in your
-        browser.
-      </p>
+    <Page>
+      <PageHeader
+        title="All tools"
+        description={`${tools.length} tools that run on your phone. Some also work right here in your browser.`}
+      />
 
-      <div className="mt-8 flex flex-col gap-4">
+      <div className="flex flex-col gap-3">
         <SearchBox value={q} onChange={setQuery} />
-        <CategoryChips selected={category} onSelect={setCategory} />
-        <div>
+        <div className="flex flex-wrap items-center gap-2">
+          <CategoryChips selected={category} onSelect={setCategory} />
+          <span
+            aria-hidden="true"
+            className="mx-1 hidden h-5 w-px bg-zinc-200 sm:block dark:bg-zinc-800"
+          />
           <button
             type="button"
             aria-pressed={web}
             onClick={toggleWeb}
-            className={`inline-flex items-center gap-1.5 rounded-full border px-3.5 py-1.5 text-sm font-medium transition ${
-              web
-                ? 'border-emerald-600 bg-emerald-600 text-white'
-                : 'border-zinc-300 text-zinc-700 hover:border-zinc-400 dark:border-zinc-700 dark:text-zinc-300 dark:hover:border-zinc-500'
-            }`}
+            className={`${filterChip} ${web ? filterOn : filterOff}`}
           >
-            <Icon name={web ? 'check' : 'web'} size={18} />
+            <Icon name={web ? 'check' : 'web'} size={16} />
             Works in browser
           </button>
         </div>
       </div>
 
-      <p className="mt-6 text-sm text-zinc-500 dark:text-zinc-400" aria-live="polite">
+      <p className="mt-6 mb-3 text-sm text-zinc-500 dark:text-zinc-400" aria-live="polite">
         {results.length} {results.length === 1 ? 'tool' : 'tools'}
         {label ? ` in ${label}` : ''}
         {web ? ' that work in your browser' : ''}
@@ -74,17 +74,13 @@ function ToolsPage() {
       </p>
 
       {results.length > 0 ? (
-        <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-          {results.map((tool) => (
-            <ToolCard key={tool.id} tool={tool} />
-          ))}
-        </div>
+        <ToolList tools={results} />
       ) : (
-        <div className="mt-4 rounded-2xl border border-dashed border-zinc-300 p-10 text-center text-zinc-500 dark:border-zinc-700 dark:text-zinc-400">
+        <div className="rounded-lg border border-dashed border-zinc-300 p-10 text-center text-sm text-zinc-500 dark:border-zinc-700 dark:text-zinc-400">
           No tools match. Try another word or{' '}
           <button
             type="button"
-            className="font-medium text-indigo-600 hover:underline dark:text-indigo-400"
+            className="text-zinc-900 underline underline-offset-2 dark:text-zinc-100"
             onClick={() => navigate({ search: {}, replace: true })}
           >
             clear the filters
@@ -92,6 +88,6 @@ function ToolsPage() {
           .
         </div>
       )}
-    </section>
+    </Page>
   );
 }
