@@ -8,10 +8,13 @@ import {
 } from '@everything/pdf/sign/signature';
 import { useRef, type PointerEvent } from 'react';
 
-import type { PageThumb } from '../../components/pdf-preview/thumbnails';
+import type { PageSize } from '../../components/pdf';
+
+/** The selected page: its size in points and, once rendered, its image. */
+export type PageImage = PageSize & { url?: string };
 
 type Props = {
-  thumb: PageThumb | undefined;
+  thumb: PageImage | undefined;
   signature: Signature;
   bounds: Box;
   placement: Placement;
@@ -69,7 +72,7 @@ export function SignaturePreview({
         onPointerUp={() => (dragging.current = false)}
         onPointerCancel={() => (dragging.current = false)}
       >
-        {thumb ? (
+        {thumb?.url ? (
           <img
             src={thumb.url}
             alt=""

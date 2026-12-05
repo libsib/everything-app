@@ -1,7 +1,7 @@
 import type { FontSize, PageSize } from '@everything/pdf/text-to-pdf';
 import { useRef, useState } from 'react';
 
-import { BusyCard, DownloadCard } from '../../components/pdf-preview/JobCards';
+import { DownloadCard, JobProgress } from '../../components/pdf';
 import {
   Button,
   ErrorNote,
@@ -11,7 +11,7 @@ import {
   TextInput,
 } from '../../components/ui';
 import { baseName, plural } from '../../lib/pdfFiles';
-import { useWorkerTask } from '../../lib/useWorkerTask';
+import { useWorkerJob } from '../../lib/useWorkerJob';
 import type { TextJob, TextResult } from './worker';
 
 const PAGE_SIZES = [
@@ -38,7 +38,7 @@ export default function TextToPdfTool() {
   const [fontSize, setFontSize] = useState<FontSize>('medium');
   const [importError, setImportError] = useState<string | null>(null);
   const fileInput = useRef<HTMLInputElement>(null);
-  const task = useWorkerTask<TextJob, TextResult>(createWorker);
+  const task = useWorkerJob<TextJob, TextResult>(createWorker);
   const { busy, status } = task;
 
   const change =
@@ -139,7 +139,7 @@ export default function TextToPdfTool() {
       </div>
 
       {busy ? (
-        <BusyCard label="Creating PDF…" value={null} onCancel={task.cancel} />
+        <JobProgress label="Creating PDF…" value={null} onCancel={task.cancel} />
       ) : (
         <Button type="submit" block icon="file-document-edit-outline" disabled={!canCreate}>
           Create PDF

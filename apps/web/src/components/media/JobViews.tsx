@@ -4,8 +4,9 @@ import type { ReactNode } from 'react';
 import { checkInputSize, ENGINE_MB } from '../../lib/ffmpeg/paths';
 import type { EngineStage, MediaOutput } from '../../lib/ffmpeg/types';
 import type { FfmpegStatus } from '../../lib/ffmpeg/useFfmpegJob';
-import { BlobImage } from '../pdf-preview/BlobImage';
-import { BusyCard, DownloadCard } from '../pdf-preview/JobCards';
+import { BlobImage } from '../pdf/BlobImage';
+import { JobProgress } from '../pdf/JobProgress';
+import { DownloadCard } from '../pdf/PdfResult';
 import { ErrorNote, formatBytes, Note } from '../ui';
 import { BlobMedia } from './MediaPlayer';
 
@@ -51,7 +52,7 @@ export function FfmpegBusy<R>({
 }) {
   if (status.state !== 'running') return null;
   return (
-    <BusyCard
+    <JobProgress
       label={status.stage === 'work' ? label : STAGE_LABEL[status.stage]}
       value={status.progress}
       onCancel={onCancel}

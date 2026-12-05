@@ -5,7 +5,13 @@
  * Exits non-zero on the first failure.
  */
 import { AUDIO_PRESETS } from '../src/audio/compress';
-import { detectTargetKind, parseTargetBytes, TARGET_PRESETS } from '../src/compress-target';
+import { detectCompressKind } from '../src/compress-hub';
+import {
+  detectTargetKind,
+  parseTargetBytes,
+  PDF_TARGET_PASSES,
+  TARGET_PRESETS,
+} from '../src/compress-target';
 import { DEFAULT_PRESET, estimateOutputBytes, PRESETS } from '../src/video/compress';
 import { estimateGifBytes } from '../src/video/gif';
 
@@ -42,6 +48,21 @@ check('custom target sizes parse to bytes', () => {
   eq(parseTargetBytes('-1', 'KB'), null);
   eq(parseTargetBytes('1e3', 'KB'), null);
   eq(TARGET_PRESETS[0].bytes, 100 * 1024);
+});
+
+check('compress hub picks a compressor by MIME type, then extension', () => {
+  eq(detectCompressKind('a.bin', 'audio/mpeg'), 'audio');
+  eq(detectCompressKind('scan.PDF'), 'pdf');
+  eq(detectCompressKind('voice.m4a', ''), 'audio');
+  eq(detectCompressKind('photo.heic'), 'image');
+  eq(detectCompressKind('notes.txt'), null);
+});
+
+check('PDF target passes get smaller and lower quality', () => {
+  for (let i = 1; i < PDF_TARGET_PASSES.length; i++) {
+    const [a, b] = [PDF_TARGET_PASSES[i - 1], PDF_TARGET_PASSES[i]];
+    if (!(b.maxEdge < a.maxEdge && b.quality < a.quality)) throw new Error(`pass ${i}`);
+  }
 });
 
 check('video compress estimate is capped at the input size', () => {

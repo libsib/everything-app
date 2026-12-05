@@ -16,7 +16,7 @@ import {
   type TransformImageResult,
 } from '@/core/media';
 import { loadPdf, PDF_MIME, PDFArray, PDFDict, PDFName, PDFNumber, PDFRawStream } from '@/core/pdf';
-import type { TargetKind } from '@everything/media/compress-target';
+import { PDF_TARGET_PASSES, type TargetKind } from '@everything/media/compress-target';
 
 export type TargetCompressInput = {
   uri: string;
@@ -56,13 +56,7 @@ const IMAGE_MAX_QUALITY = 0.92;
 const IMAGE_EDGE_STEPS = [2048, 1600, 1280, 960, 720, 480, 320, 240] as const;
 const IMAGE_BINARY_ITERS = 5;
 
-const PDF_PASSES: readonly { maxEdge: number; quality: number }[] = [
-  { maxEdge: 1800, quality: 0.72 },
-  { maxEdge: 1400, quality: 0.55 },
-  { maxEdge: 1000, quality: 0.4 },
-  { maxEdge: 720, quality: 0.28 },
-  { maxEdge: 480, quality: 0.18 },
-];
+const PDF_PASSES = PDF_TARGET_PASSES;
 
 const PDF_NAMES = {
   Subtype: PDFName.of('Subtype'),

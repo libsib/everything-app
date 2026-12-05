@@ -9,7 +9,7 @@ import {
 } from '@everything/pdf/images-to-pdf';
 
 import { encodeJpeg } from '../../lib/canvasJpeg';
-import { pdfBlob } from '../../lib/pdfJob';
+import { pdfBlob } from '../../lib/pdf';
 import { serveWorkerJob } from '../../lib/workerJob';
 
 export type ImagesJob = { images: File[]; pageSize: PageSize; margin: Margin };

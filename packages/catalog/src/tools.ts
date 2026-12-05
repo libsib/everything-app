@@ -27,7 +27,7 @@ const TOOL_LIST = [
       'pdf',
       'photo',
     ],
-    platforms: ['android', 'ios'],
+    platforms: ['android', 'ios', 'web'],
   },
   {
     id: 'compress-target',
@@ -48,7 +48,7 @@ const TOOL_LIST = [
       'shrink',
       'exact',
     ],
-    platforms: ['android', 'ios'],
+    platforms: ['android', 'ios', 'web'],
   },
   {
     id: 'qr-code',
@@ -460,7 +460,7 @@ const TOOL_LIST = [
     category: 'image',
     icon: 'image-edit-outline',
     keywords: ['jpg', 'jpeg', 'png', 'webp', 'heic', 'heif', 'photo', 'shrink', 'dimension'],
-    platforms: ['android', 'ios'],
+    platforms: ['android', 'ios', 'web'],
   },
   {
     id: 'image-presets',
@@ -482,7 +482,7 @@ const TOOL_LIST = [
       'photo',
       'resize',
     ],
-    platforms: ['android', 'ios'],
+    platforms: ['android', 'ios', 'web'],
   },
   {
     id: 'image-metadata',
@@ -500,7 +500,7 @@ const TOOL_LIST = [
       'photo info',
       'camera details',
     ],
-    platforms: ['android', 'ios'],
+    platforms: ['android', 'ios', 'web'],
   },
   {
     id: 'image-edit',
@@ -521,7 +521,7 @@ const TOOL_LIST = [
       'photo',
       'exif',
     ],
-    platforms: ['android', 'ios'],
+    platforms: ['android', 'ios', 'web'],
   },
   {
     id: 'image-collage',
@@ -530,7 +530,7 @@ const TOOL_LIST = [
     category: 'image',
     icon: 'view-dashboard-outline',
     keywords: ['collage', 'grid', 'combine photos', 'photo grid', 'layout', 'instagram'],
-    platforms: ['android', 'ios'],
+    platforms: ['android', 'ios', 'web'],
   },
   {
     id: 'image-to-text',

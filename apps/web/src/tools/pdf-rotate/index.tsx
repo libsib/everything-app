@@ -4,7 +4,6 @@ import {
   JobProgress,
   LargePdfNote,
   PageGrid,
-  pagesLabel,
   PasswordPrompt,
   PdfResult,
   PreviewStatus,
@@ -12,6 +11,7 @@ import {
 } from '../../components/pdf';
 import { Button, ErrorNote, FileDrop } from '../../components/ui';
 import type { PdfJobResult, PdfProgress } from '../../lib/pdf';
+import { plural } from '../../lib/pdfFiles';
 import { useWorkerJob } from '../../lib/useWorkerJob';
 import type { RotateJob } from './lib/jobs';
 import { addRotation } from './lib/rotations';
@@ -34,7 +34,7 @@ export default function PdfRotateTool() {
 
   const run = (password = preview.password) => {
     if (!file) return;
-    job.run({ input: { file, name: file.name, password }, rotations });
+    void job.run({ input: { file, name: file.name, password }, rotations });
   };
 
   const changed = Object.keys(rotations).length;
@@ -53,7 +53,7 @@ export default function PdfRotateTool() {
         disabled={busy}
         label="Drop a PDF to rotate"
         hint="PDF"
-        describe={() => (doc ? pagesLabel(pages) : preview.loading ? 'Reading…' : 'PDF')}
+        describe={() => (doc ? plural(pages, 'page') : preview.loading ? 'Reading…' : 'PDF')}
       />
       <PreviewStatus file={file} preview={preview} />
       {file ? <LargePdfNote bytes={file.size} /> : null}
@@ -108,10 +108,10 @@ export default function PdfRotateTool() {
           />
 
           {busy ? (
-            <JobProgress label="Saving" value={null} onCancel={job.cancel} />
+            <JobProgress label="Saving…" value={null} onCancel={job.cancel} />
           ) : (
             <Button block icon="rotate-right" disabled={changed === 0} onClick={() => run()}>
-              {changed > 0 ? `Save (${pagesLabel(changed)} rotated)` : 'Save rotated PDF'}
+              {changed > 0 ? `Save (${plural(changed, 'page')} rotated)` : 'Save rotated PDF'}
             </Button>
           )}
         </>

@@ -74,14 +74,16 @@ export function closePreview(doc: PdfPreviewDoc): void {
 /** Thumbnail width in CSS pixels (rendered at up to 2× for sharp screens). */
 export const THUMB_WIDTH = 160;
 
-/** Rendered thumbnails (JPEG object URLs) by document and 0-based page index. */
-const caches = new WeakMap<PdfPreviewDoc, Map<number, string>>();
+/** Rendered thumbnails (JPEG object URLs) by document, then by `${index}@${width}`. */
+const caches = new WeakMap<PdfPreviewDoc, Map<string, string>>();
+const cacheKey = (index: number, width: number) => `${index}@${width}`;
 /** Closed documents: a render that finishes after closing must not cache a new URL. */
 const closed = new WeakSet<PdfPreviewDoc>();
 
 type Request = {
   doc: PdfPreviewDoc;
   index: number;
+  width: number;
   signal: AbortSignal;
   resolve: (url: string) => void;
   reject: (e: unknown) => void;
@@ -95,12 +97,17 @@ let active = 0;
 const abortError = () => new DOMException('Thumbnail no longer needed', 'AbortError');
 
 /** The thumbnail if it has been rendered already. */
-export function cachedThumbnail(doc: PdfPreviewDoc, index: number): string | undefined {
-  return caches.get(doc)?.get(index);
+export function cachedThumbnail(
+  doc: PdfPreviewDoc,
+  index: number,
+  width = THUMB_WIDTH,
+): string | undefined {
+  return caches.get(doc)?.get(cacheKey(index, width));
 }
 
 /**
- * Renders page `index` (0-based) as a small JPEG and resolves with its object URL.
+ * Renders page `index` (0-based) as a small JPEG, `width` CSS pixels wide (default
+ * `THUMB_WIDTH`), and resolves with its object URL. It stays cached until `closePreview`.
  * Requests wait in a queue; the newest runs first (what's on screen now), and aborting a
  * request that hasn't started drops it, so scrolling past 500 pages doesn't render them all.
  */
@@ -108,12 +115,13 @@ export function renderThumbnail(
   doc: PdfPreviewDoc,
   index: number,
   signal: AbortSignal,
+  width = THUMB_WIDTH,
 ): Promise<string> {
-  const cached = cachedThumbnail(doc, index);
+  const cached = cachedThumbnail(doc, index, width);
   if (cached) return Promise.resolve(cached);
   if (signal.aborted || closed.has(doc)) return Promise.reject(abortError());
   return new Promise((resolve, reject) => {
-    queue.push({ doc, index, signal, resolve, reject });
+    queue.push({ doc, index, width, signal, resolve, reject });
     pump();
   });
 }
@@ -126,7 +134,7 @@ function pump() {
       continue;
     }
     active++;
-    draw(request.doc, request.index)
+    draw(request.doc, request.index, request.width)
       .then(request.resolve, request.reject)
       .finally(() => {
         active--;
@@ -135,8 +143,8 @@ function pump() {
   }
 }
 
-async function draw(doc: PdfPreviewDoc, index: number): Promise<string> {
-  const cached = cachedThumbnail(doc, index);
+async function draw(doc: PdfPreviewDoc, index: number, width: number): Promise<string> {
+  const cached = cachedThumbnail(doc, index, width);
   if (cached) return cached;
   const page = await doc.getPage(index + 1);
   try {
@@ -144,8 +152,8 @@ async function draw(doc: PdfPreviewDoc, index: number): Promise<string> {
     const pixelRatio = Math.min(2, globalThis.devicePixelRatio || 1);
     // Fit the width, but keep very tall pages (receipts) to a sane height.
     const scale = Math.min(
-      (THUMB_WIDTH * pixelRatio) / base.width,
-      (THUMB_WIDTH * 2 * pixelRatio) / base.height,
+      (width * pixelRatio) / base.width,
+      (width * 2 * pixelRatio) / base.height,
     );
     const viewport = page.getViewport({ scale });
     const canvas = document.createElement('canvas');
@@ -164,9 +172,21 @@ async function draw(doc: PdfPreviewDoc, index: number): Promise<string> {
       cache = new Map();
       caches.set(doc, cache);
     }
-    cache.set(index, url);
+    cache.set(cacheKey(index, width), url);
     return url;
   } finally {
     page.cleanup();
   }
+}
+
+// ---- Page size ----------------------------------------------------------------------------
+
+/** A page's displayed size in PDF points (after its /Rotate). */
+export type PageSize = { width: number; height: number };
+
+/** Size of page `index` (0-based) as displayed, e.g. to lay out an overlay on its image. */
+export async function pageSize(doc: PdfPreviewDoc, index: number): Promise<PageSize> {
+  const page = await doc.getPage(index + 1);
+  const { width, height } = page.getViewport({ scale: 1 });
+  return { width, height };
 }
