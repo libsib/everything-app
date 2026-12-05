@@ -94,7 +94,7 @@ export function SignaturePad({ initial, onDone, onCancel }: Props) {
           Sign inside the box with a mouse, pen or finger.
         </p>
       </div>
-      <div className="relative h-60 overflow-hidden rounded-xl border border-zinc-300 bg-white dark:border-zinc-700">
+      <div className="relative h-60 overflow-hidden rounded-lg border border-zinc-300 bg-white dark:border-zinc-700">
         <div
           aria-hidden="true"
           className="pointer-events-none absolute right-6 bottom-14 left-6 border-b border-dashed border-slate-300"

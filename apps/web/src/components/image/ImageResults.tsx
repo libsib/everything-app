@@ -27,7 +27,7 @@ export function ImageResults({ title, subtitle, result, children, describe }: Pr
         <Icon
           name="check-circle-outline"
           size={28}
-          className="shrink-0 text-emerald-600 dark:text-emerald-400"
+          className="shrink-0 text-zinc-700 dark:text-zinc-300"
         />
         <div className="min-w-0 flex-1">
           <h3 className="font-semibold">{title}</h3>
@@ -42,7 +42,7 @@ export function ImageResults({ title, subtitle, result, children, describe }: Pr
           </Button>
         </div>
       ) : null}
-      <ul className="flex max-h-[28rem] flex-col divide-y divide-zinc-200 overflow-auto rounded-xl border border-zinc-200 dark:divide-zinc-800 dark:border-zinc-800">
+      <ul className="flex max-h-[28rem] flex-col divide-y divide-zinc-200 overflow-auto rounded-lg border border-zinc-200 dark:divide-zinc-800 dark:border-zinc-800">
         {files.map((f, i) => (
           <li key={f.name} className="flex items-center gap-3 px-3 py-2">
             <BlobImage

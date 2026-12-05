@@ -187,7 +187,7 @@ export function HashPanel({ text, source, onSourceChange }: Props) {
             error={matches === false ? '✗ Mismatch: the hashes differ' : undefined}
           />
           {matches ? (
-            <p className="font-semibold text-emerald-600 dark:text-emerald-400" role="status">
+            <p className="font-semibold text-zinc-700 dark:text-zinc-300" role="status">
               ✓ Match
             </p>
           ) : null}

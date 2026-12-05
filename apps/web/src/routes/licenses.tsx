@@ -84,19 +84,19 @@ const FFMPEG_WASM_REPO = 'https://github.com/ffmpegwasm/ffmpeg.wasm';
 const FFMPEG_SOURCE = 'https://github.com/FFmpeg/FFmpeg/tree/n5.1.4';
 const FFMPEG_DOWNLOAD = 'https://ffmpeg.org/download.html';
 
-const linkClass = 'underline hover:text-zinc-900 dark:hover:text-white';
+const linkClass = 'underline underline-offset-2 hover:text-zinc-900 dark:hover:text-white';
 
 function LicensesPage() {
   return (
-    <article className="mx-auto max-w-2xl px-4 py-12">
-      <h1 className="text-3xl font-bold tracking-tight">Open-source licences</h1>
-      <p className="mt-3 text-lg text-zinc-600 dark:text-zinc-400">
+    <article className="mx-auto w-full max-w-2xl px-5 py-8 md:px-10 md:py-14">
+      <h1 className="text-2xl font-semibold tracking-tight">Open-source licences</h1>
+      <p className="mt-2 text-zinc-600 dark:text-zinc-400">
         The browser tools on this site are built on these open-source projects. Each is used under
         its own licence; follow the links for the licence text and the source code.
       </p>
 
       <section className="mt-10">
-        <h2 className="text-xl font-semibold">FFmpeg (ffmpeg.wasm)</h2>
+        <h2 className="font-semibold">FFmpeg (ffmpeg.wasm)</h2>
         <div className="mt-3 flex flex-col gap-3 text-zinc-700 dark:text-zinc-300">
           <p>
             The video and audio tools run <strong>FFmpeg 5.1.4</strong> compiled to WebAssembly by
@@ -143,12 +143,12 @@ function LicensesPage() {
       </section>
 
       <section className="mt-10">
-        <h2 className="text-xl font-semibold">Other components</h2>
-        <ul className="mt-3 flex flex-col divide-y divide-zinc-200 rounded-2xl border border-zinc-200 dark:divide-zinc-800 dark:border-zinc-800">
+        <h2 className="font-semibold">Other components</h2>
+        <ul className="mt-3 flex flex-col divide-y divide-zinc-200 rounded-lg border border-zinc-200 dark:divide-zinc-800 dark:border-zinc-800">
           {COMPONENTS.map((c) => (
             <li key={c.name} className="flex flex-col gap-0.5 px-4 py-3">
               <div className="flex flex-wrap items-baseline justify-between gap-x-3">
-                <a className="font-medium underline" href={c.source}>
+                <a className={`font-medium ${linkClass}`} href={c.source}>
                   {c.name}
                 </a>
                 <span className="text-sm text-zinc-600 dark:text-zinc-400">{c.license}</span>
@@ -162,7 +162,7 @@ function LicensesPage() {
         <p className="mt-4 text-sm text-zinc-500 dark:text-zinc-400">
           The site is built with Vite and styled with Tailwind CSS (both MIT). How your files are
           handled is described on the{' '}
-          <Link to="/privacy" className="underline">
+          <Link to="/privacy" className={linkClass}>
             privacy page
           </Link>
           .

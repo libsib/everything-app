@@ -18,18 +18,18 @@ type Props = {
 };
 
 const iconButton =
-  'flex size-9 items-center justify-center rounded-lg text-zinc-500 hover:bg-zinc-100 hover:text-zinc-900 focus-visible:ring-2 focus-visible:ring-indigo-500/60 focus-visible:outline-none disabled:opacity-30 disabled:hover:bg-transparent dark:text-zinc-400 dark:hover:bg-zinc-800 dark:hover:text-white';
+  'flex size-8 items-center justify-center rounded-md text-zinc-500 hover:bg-zinc-100 hover:text-zinc-900 outline-none focus-visible:outline-2 focus-visible:outline-accent disabled:opacity-30 disabled:hover:bg-transparent dark:text-zinc-400 dark:hover:bg-zinc-800 dark:hover:text-white';
 
 /** The chosen files with name and size; optionally removable and reorderable. */
 export function FileList({ files, onRemove, onMove, describe, disabled }: Props) {
   if (files.length === 0) return null;
   return (
-    <ul className="flex flex-col divide-y divide-zinc-200 rounded-xl border border-zinc-200 dark:divide-zinc-800 dark:border-zinc-800">
+    <ul className="flex flex-col divide-y divide-zinc-200 rounded-lg border border-zinc-200 dark:divide-zinc-800 dark:border-zinc-800">
       {files.map((file, i) => (
-        <li key={fileKey(file)} className="flex items-center gap-3 px-3 py-2.5">
-          <Icon name="file-outline" size={22} className="shrink-0 text-zinc-400" />
+        <li key={fileKey(file)} className="flex items-center gap-3 px-3 py-2">
+          <Icon name="file-outline" size={18} className="shrink-0 text-zinc-400" />
           <div className="min-w-0 flex-1">
-            <p className="truncate font-medium" title={file.name}>
+            <p className="truncate text-sm font-medium" title={file.name}>
               {file.name}
             </p>
             <p className="text-sm text-zinc-500 dark:text-zinc-400">
@@ -46,7 +46,7 @@ export function FileList({ files, onRemove, onMove, describe, disabled }: Props)
                 disabled={disabled || i === 0}
                 onClick={() => onMove(i, i - 1)}
               >
-                <Icon name="arrow-up" size={20} />
+                <Icon name="arrow-up" size={18} />
               </button>
               <button
                 type="button"
@@ -55,7 +55,7 @@ export function FileList({ files, onRemove, onMove, describe, disabled }: Props)
                 disabled={disabled || i === files.length - 1}
                 onClick={() => onMove(i, i + 1)}
               >
-                <Icon name="arrow-down" size={20} />
+                <Icon name="arrow-down" size={18} />
               </button>
             </>
           ) : null}
@@ -67,7 +67,7 @@ export function FileList({ files, onRemove, onMove, describe, disabled }: Props)
               disabled={disabled}
               onClick={() => onRemove(i)}
             >
-              <Icon name="close" size={20} />
+              <Icon name="close" size={18} />
             </button>
           ) : null}
         </li>

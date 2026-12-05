@@ -83,25 +83,27 @@ export function FileDrop({
         onDragEnter={onDragOver}
         onDragLeave={() => setDragging(false)}
         onDrop={onDrop}
-        className={`flex cursor-pointer flex-col items-center justify-center gap-1.5 rounded-2xl border-2 border-dashed px-4 text-center transition focus-within:ring-2 focus-within:ring-indigo-500/60 ${
-          chosen && !multiple ? 'py-5' : 'py-10'
+        className={`flex cursor-pointer flex-col items-center justify-center gap-1 rounded-lg border border-dashed px-4 text-center transition-colors focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-accent ${
+          chosen && !multiple ? 'py-5' : 'py-9'
         } ${
           dragging
-            ? 'border-indigo-500 bg-indigo-50 dark:bg-indigo-500/10'
-            : 'border-zinc-300 hover:border-indigo-400 hover:bg-zinc-50 dark:border-zinc-700 dark:hover:bg-zinc-900'
+            ? 'border-zinc-500 bg-zinc-100 dark:border-zinc-400 dark:bg-zinc-900'
+            : 'border-zinc-300 hover:border-zinc-400 hover:bg-zinc-50 dark:border-zinc-700 dark:hover:border-zinc-600 dark:hover:bg-zinc-900'
         } ${disabled ? 'pointer-events-none opacity-60' : ''}`}
       >
         <Icon
           name="file-upload-outline"
-          size={32}
-          className="text-indigo-600 dark:text-indigo-400"
+          size={24}
+          className="mb-1 text-zinc-400 dark:text-zinc-500"
         />
-        <span className="font-semibold">
+        <span className="text-sm font-medium">
           {chosen && !multiple ? 'Drop another file to replace it' : text}
         </span>
         <span className="text-sm text-zinc-500 dark:text-zinc-400">
           or{' '}
-          <span className="font-medium text-indigo-600 dark:text-indigo-400">click to choose</span>
+          <span className="text-zinc-900 underline underline-offset-2 dark:text-zinc-100">
+            click to choose
+          </span>
           {hint ? <> · {hint}</> : null}
         </span>
         <input

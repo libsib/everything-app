@@ -38,7 +38,7 @@ export function PasswordInput({ label, value, onChange, hint, error, ...rest }: 
           aria-label={visible ? 'Hide password' : 'Show password'}
           aria-pressed={visible}
           disabled={rest.disabled}
-          className="absolute top-1/2 right-1 flex size-10 -translate-y-1/2 items-center justify-center rounded-lg text-zinc-500 hover:text-zinc-900 focus-visible:ring-2 focus-visible:ring-indigo-500/60 focus-visible:outline-none dark:text-zinc-400 dark:hover:text-white"
+          className="absolute top-1/2 right-1 flex size-10 -translate-y-1/2 items-center justify-center rounded-md text-zinc-500 outline-none hover:text-zinc-900 focus-visible:outline-2 focus-visible:outline-accent dark:text-zinc-400 dark:hover:text-white"
         >
           <Icon name={visible ? 'eye-off-outline' : 'eye-outline'} size={20} />
         </button>

@@ -89,7 +89,7 @@ export function MediaResult({
       name={output.name}
     >
       {kind === 'image' ? (
-        <BlobImage blob={output.blob} alt="Result" className="max-h-[50vh] w-auto rounded-xl" />
+        <BlobImage blob={output.blob} alt="Result" className="max-h-[50vh] w-auto rounded-lg" />
       ) : (
         <BlobMedia blob={output.blob} kind={kind} />
       )}

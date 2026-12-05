@@ -159,7 +159,7 @@ export function CropCanvas({ preview, transform, crop, ratio, onCrop, disabled }
             onPointerUp={end}
             onPointerCancel={end}
             onKeyDown={onKeyDown}
-            className="absolute cursor-move border-2 border-white outline-none focus-visible:border-indigo-400"
+            className="absolute cursor-move border-2 border-white outline-none focus-visible:border-accent"
             style={{
               left: crop.originX * scale,
               top: crop.originY * scale,
@@ -184,7 +184,7 @@ export function CropCanvas({ preview, transform, crop, ratio, onCrop, disabled }
                   onPointerMove={move}
                   onPointerUp={end}
                   onPointerCancel={end}
-                  className="absolute size-5 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-indigo-600 bg-white shadow"
+                  className="absolute size-5 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-accent bg-white shadow"
                   style={{ left: s.left, top: s.top, cursor: s.cursor }}
                 />
               );

@@ -94,7 +94,7 @@ export default function VideoGifTool() {
             value={startMs}
             disabled={busy}
             onChange={(e) => setStart(Number(e.target.value))}
-            className="w-full accent-indigo-600"
+            className="w-full accent-accent"
           />
           <Labelled label="Length">
             <Segmented

@@ -258,7 +258,7 @@ function FieldEditor({
             <label key={`${i}:${opt}`} className="flex items-center gap-2.5">
               <input
                 type="checkbox"
-                className="size-4 accent-indigo-600"
+                className="size-4 accent-accent"
                 checked={selected.includes(opt)}
                 onChange={(e) =>
                   onChange(
@@ -310,7 +310,7 @@ function FieldEditor({
           <input
             type="radio"
             name={id}
-            className="size-4 accent-indigo-600"
+            className="size-4 accent-accent"
             checked={current === opt}
             onChange={() => onChange(opt)}
           />

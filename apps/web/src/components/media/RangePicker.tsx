@@ -76,13 +76,13 @@ export function RangePicker({ durationMs, value, onChange, mediaRef, currentMs, 
     <div className="flex flex-col gap-3">
       <div
         ref={track}
-        className={`relative h-12 rounded-xl bg-zinc-200 select-none dark:bg-zinc-800 ${disabled ? 'opacity-60' : 'cursor-pointer'}`}
+        className={`relative h-12 rounded-lg bg-zinc-200 select-none dark:bg-zinc-800 ${disabled ? 'opacity-60' : 'cursor-pointer'}`}
         onPointerDown={(e) => {
           if (!disabled) seek(msAt(e.clientX));
         }}
       >
         <div
-          className="absolute inset-y-0 border-y-4 border-indigo-600 bg-indigo-500/25 dark:border-indigo-400"
+          className="absolute inset-y-0 border-y-4 border-accent bg-accent/15"
           style={{ left: `${left}%`, width: `${right - left}%` }}
         />
         <div
@@ -166,7 +166,7 @@ function Handle({ label, valueMs, durationMs, leftPct, disabled, onDrag, onStep 
       aria-valuenow={valueMs}
       aria-valuetext={formatTimestamp(valueMs)}
       aria-disabled={disabled || undefined}
-      className="absolute top-0 bottom-0 z-10 w-4 -translate-x-1/2 cursor-ew-resize touch-none rounded-md bg-indigo-600 outline-none focus-visible:ring-4 focus-visible:ring-indigo-500/40 dark:bg-indigo-400"
+      className="absolute top-0 bottom-0 z-10 w-4 -translate-x-1/2 cursor-ew-resize touch-none rounded-md bg-accent outline-none focus-visible:ring-4 focus-visible:ring-accent/40"
       style={{ left: `${leftPct}%` }}
       onPointerDown={(e: PointerEvent<HTMLElement>) => {
         if (disabled) return;

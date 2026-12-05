@@ -2,10 +2,9 @@ import { barcodeLabel, parseScan, type ScanHit } from '@everything/qr';
 import type { ReactNode } from 'react';
 
 import { Icon } from '../../components/Icon';
-import { Card, CopyButton } from '../../components/ui';
+import { buttonClass, Card, CopyButton } from '../../components/ui';
 
-const linkButton =
-  'inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-indigo-600 px-4 py-2.5 text-sm font-semibold text-white transition outline-none hover:bg-indigo-500 focus-visible:ring-2 focus-visible:ring-indigo-500/60';
+const linkButton = buttonClass('primary');
 
 /** A decoded code: what it is, its fields (each copyable), the raw text and its action. */
 export function ScanResult({ hit, children }: { hit: ScanHit; children?: ReactNode }) {
@@ -15,7 +14,7 @@ export function ScanResult({ hit, children }: { hit: ScanHit; children?: ReactNo
     <Card aria-live="polite">
       <div className="flex items-center gap-3">
         <h3 className="flex-1 text-lg font-bold">{parsed.title}</h3>
-        <span className="rounded-full bg-indigo-50 px-2.5 py-0.5 text-sm font-semibold text-indigo-700 dark:bg-indigo-500/10 dark:text-indigo-300">
+        <span className="rounded-md border border-zinc-200 px-2 py-0.5 text-xs font-medium text-zinc-600 dark:border-zinc-800 dark:text-zinc-400">
           {barcodeLabel(hit.type)}
         </span>
       </div>
@@ -25,7 +24,7 @@ export function ScanResult({ hit, children }: { hit: ScanHit; children?: ReactNo
           {parsed.fields.map((f) => (
             <div
               key={f.label}
-              className="flex items-center gap-3 rounded-xl bg-zinc-50 p-3 dark:bg-zinc-900"
+              className="flex items-center gap-3 rounded-lg bg-zinc-50 p-3 dark:bg-zinc-900"
             >
               <div className="min-w-0 flex-1">
                 <dt className="text-sm text-zinc-500 dark:text-zinc-400">{f.label}</dt>
@@ -38,7 +37,7 @@ export function ScanResult({ hit, children }: { hit: ScanHit; children?: ReactNo
       ) : null}
 
       {parsed.kind !== 'url' ? (
-        <div className="rounded-xl bg-zinc-50 p-3 dark:bg-zinc-900">
+        <div className="rounded-lg bg-zinc-50 p-3 dark:bg-zinc-900">
           {parsed.fields.length ? (
             <p className="text-sm text-zinc-500 dark:text-zinc-400">Raw text</p>
           ) : null}

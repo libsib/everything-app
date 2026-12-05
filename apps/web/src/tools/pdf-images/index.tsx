@@ -197,10 +197,8 @@ function ImageTile({
   const label = `${formatLabel(item.format)} · ${item.width}×${item.height}`;
   return (
     <li
-      className={`flex flex-col overflow-hidden rounded-xl border-2 transition ${
-        selected
-          ? 'border-indigo-500 dark:border-indigo-400'
-          : 'border-zinc-200 dark:border-zinc-800'
+      className={`flex flex-col overflow-hidden rounded-lg border-2 transition ${
+        selected ? 'border-accent' : 'border-zinc-200 dark:border-zinc-800'
       }`}
     >
       <button
@@ -208,7 +206,7 @@ function ImageTile({
         aria-pressed={selected}
         aria-label={`${selected ? 'Deselect' : 'Select'} ${item.name} (${label}, ${pagesLabel(item.pages)})`}
         onClick={onToggle}
-        className="relative flex aspect-square items-center justify-center bg-[repeating-conic-gradient(#e4e4e7_0_25%,#fafafa_0_50%)] bg-[length:16px_16px] outline-none focus-visible:ring-2 focus-visible:ring-indigo-500/60 focus-visible:ring-inset dark:bg-[repeating-conic-gradient(#27272a_0_25%,#18181b_0_50%)]"
+        className="relative flex aspect-square items-center justify-center bg-[repeating-conic-gradient(#e4e4e7_0_25%,#fafafa_0_50%)] bg-[length:16px_16px] outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-inset dark:bg-[repeating-conic-gradient(#27272a_0_25%,#18181b_0_50%)]"
       >
         {item.format === 'jp2' ? (
           <span className="flex flex-col items-center gap-1 text-zinc-500">
@@ -222,7 +220,7 @@ function ImageTile({
           aria-hidden="true"
           className={`absolute top-2 right-2 flex size-6 items-center justify-center rounded-full border-2 ${
             selected
-              ? 'border-indigo-600 bg-indigo-600 text-white'
+              ? 'border-accent bg-accent text-accent-fg'
               : 'border-zinc-400 bg-white/90 dark:bg-zinc-900/90'
           }`}
         >
@@ -239,7 +237,7 @@ function ImageTile({
           aria-label={`Download ${item.name}`}
           title={`Download ${item.name}`}
           onClick={() => downloadBlob(item.blob, item.name)}
-          className="flex size-9 shrink-0 items-center justify-center rounded-lg text-zinc-500 hover:bg-zinc-100 hover:text-zinc-900 focus-visible:ring-2 focus-visible:ring-indigo-500/60 focus-visible:outline-none dark:text-zinc-400 dark:hover:bg-zinc-800 dark:hover:text-white"
+          className="flex size-9 shrink-0 items-center justify-center rounded-lg text-zinc-500 hover:bg-zinc-100 hover:text-zinc-900 focus-visible:ring-2 focus-visible:ring-accent focus-visible:outline-none dark:text-zinc-400 dark:hover:bg-zinc-800 dark:hover:text-white"
         >
           <Icon name="download" size={20} />
         </button>

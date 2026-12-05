@@ -32,7 +32,7 @@ export function ResultBox({
       </div>
       {value ? (
         <output
-          className={`block max-h-96 overflow-auto rounded-xl bg-zinc-50 p-3.5 break-words whitespace-pre-wrap select-all dark:bg-zinc-900 ${
+          className={`block max-h-96 overflow-auto rounded-lg bg-zinc-50 p-3.5 break-words whitespace-pre-wrap select-all dark:bg-zinc-900 ${
             mono ? 'font-mono text-sm break-all' : ''
           }`}
         >

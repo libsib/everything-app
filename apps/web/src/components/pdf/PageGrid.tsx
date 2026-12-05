@@ -86,11 +86,11 @@ export function PageGrid({
               aria-pressed={isSelected ? selected : undefined}
               aria-label={labelAt(i)}
               onClick={() => onActivate?.(i)}
-              className={`group relative flex w-full flex-col items-center gap-1.5 rounded-xl border-2 p-2 transition outline-none focus-visible:ring-2 focus-visible:ring-indigo-500/60 disabled:cursor-default ${
+              className={`group relative flex w-full flex-col items-center gap-1.5 rounded-lg border-2 p-2 transition outline-none focus-visible:ring-2 focus-visible:ring-accent disabled:cursor-default ${
                 selected
-                  ? 'border-indigo-500 bg-indigo-50 dark:bg-indigo-500/10'
+                  ? 'border-accent bg-zinc-100 dark:bg-zinc-800'
                   : dragOver === i
-                    ? 'border-indigo-300 border-dashed'
+                    ? 'border-zinc-400 dark:border-zinc-500 border-dashed'
                     : 'border-transparent enabled:hover:bg-zinc-100 dark:enabled:hover:bg-zinc-800/60'
               } ${dragFrom === i ? 'opacity-40' : ''} ${disabled && onActivate ? 'opacity-60' : ''}`}
             >
@@ -106,7 +106,7 @@ export function PageGrid({
                 </span>
               ) : null}
               {selected ? (
-                <span className="absolute top-1.5 right-1.5 flex size-6 items-center justify-center rounded-full bg-indigo-600 text-white">
+                <span className="absolute top-1.5 right-1.5 flex size-6 items-center justify-center rounded-full bg-accent text-accent-fg">
                   <Icon name="check" size={16} />
                 </span>
               ) : null}

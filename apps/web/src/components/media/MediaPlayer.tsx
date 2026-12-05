@@ -74,7 +74,7 @@ export function MediaPlayer({ kind, blob, mediaRef, onInfo, onTime, className = 
     <video
       ref={mediaRef as RefObject<HTMLVideoElement | null>}
       playsInline
-      className={`max-h-[60vh] w-full rounded-xl bg-black ${className}`}
+      className={`max-h-[60vh] w-full rounded-lg bg-black ${className}`}
       {...common}
     />
   ) : (

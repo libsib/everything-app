@@ -247,7 +247,7 @@ function PageImagesResult({ images, pdfBaseName }: { images: PageImage[]; pdfBas
         <Icon
           name="check-circle-outline"
           size={28}
-          className="shrink-0 text-emerald-600 dark:text-emerald-400"
+          className="shrink-0 text-zinc-700 dark:text-zinc-300"
         />
         <div className="min-w-0 flex-1">
           <h3 className="font-semibold">{images.length} images ready</h3>
@@ -260,7 +260,7 @@ function PageImagesResult({ images, pdfBaseName }: { images: PageImage[]; pdfBas
         </Button>
       </div>
       {zipError ? <ErrorNote>{zipError}</ErrorNote> : null}
-      <ul className="flex max-h-[28rem] flex-col divide-y divide-zinc-200 overflow-auto rounded-xl border border-zinc-200 dark:divide-zinc-800 dark:border-zinc-800">
+      <ul className="flex max-h-[28rem] flex-col divide-y divide-zinc-200 overflow-auto rounded-lg border border-zinc-200 dark:divide-zinc-800 dark:border-zinc-800">
         {images.map((img) => (
           <li key={img.name} className="flex items-center gap-3 px-3 py-2">
             {/* No previews here: decoding dozens of full-size pages would use a lot of memory. */}

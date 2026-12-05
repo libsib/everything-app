@@ -130,10 +130,10 @@ export default function UnitConvertTool() {
 
         <div
           aria-live="polite"
-          className="flex items-center gap-3 rounded-xl bg-indigo-50 p-4 dark:bg-indigo-500/10"
+          className="flex items-center gap-3 rounded-lg border border-zinc-200 bg-zinc-50 p-4 dark:border-zinc-800 dark:bg-zinc-900"
         >
           <div className="min-w-0 flex-1">
-            <p className="text-3xl font-bold tracking-tight break-all text-indigo-700 dark:text-indigo-300">
+            <p className="text-3xl font-bold tracking-tight break-all text-zinc-900 dark:text-zinc-100">
               {resultText ?? '—'}
             </p>
             <p className="truncate text-zinc-600 dark:text-zinc-400">

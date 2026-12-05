@@ -291,8 +291,8 @@ function CollagePreview({
             aria-label={`Photo ${i + 1}: ${files[i]?.name ?? ''}`}
             aria-pressed={selected === i}
             onClick={() => onCell(i)}
-            className={`absolute outline-none focus-visible:ring-4 focus-visible:ring-indigo-400 ${
-              selected === i ? 'ring-4 ring-indigo-500' : ''
+            className={`absolute outline-none focus-visible:ring-4 focus-visible:ring-accent ${
+              selected === i ? 'ring-4 ring-accent' : ''
             }`}
             style={{
               left: rect.left,
@@ -335,9 +335,9 @@ function LayoutPicker({
               title={l.label}
               disabled={disabled}
               onClick={() => onChange(l.id)}
-              className={`flex flex-col items-center gap-1 rounded-xl border p-2 text-xs font-medium transition outline-none focus-visible:ring-2 focus-visible:ring-indigo-500/60 disabled:opacity-60 ${
+              className={`flex flex-col items-center gap-1 rounded-lg border p-2 text-xs font-medium transition outline-none focus-visible:ring-2 focus-visible:ring-accent disabled:opacity-60 ${
                 active
-                  ? 'border-indigo-600 text-indigo-700 dark:text-indigo-300'
+                  ? 'border-accent text-zinc-900 dark:text-zinc-100'
                   : 'border-zinc-300 text-zinc-600 hover:border-zinc-400 dark:border-zinc-700 dark:text-zinc-400'
               }`}
             >
@@ -350,7 +350,7 @@ function LayoutPicker({
                     width={Math.max(0, c.w * 40 - 2)}
                     height={Math.max(0, c.h * 40 - 2)}
                     rx={2}
-                    className={active ? 'fill-indigo-500' : 'fill-zinc-400 dark:fill-zinc-600'}
+                    className={active ? 'fill-accent' : 'fill-zinc-400 dark:fill-zinc-600'}
                   />
                 ))}
               </svg>
@@ -388,8 +388,8 @@ function Swatches({
               title={b.label}
               disabled={disabled}
               onClick={() => onChange(b.value)}
-              className={`size-9 rounded-full border border-zinc-300 outline-none focus-visible:ring-2 focus-visible:ring-indigo-500/60 dark:border-zinc-600 ${
-                active ? 'ring-2 ring-indigo-600 ring-offset-2 dark:ring-offset-zinc-950' : ''
+              className={`size-9 rounded-full border border-zinc-300 outline-none focus-visible:ring-2 focus-visible:ring-accent dark:border-zinc-600 ${
+                active ? 'ring-2 ring-accent ring-offset-2 dark:ring-offset-zinc-950' : ''
               }`}
               style={{ backgroundColor: b.value }}
             />

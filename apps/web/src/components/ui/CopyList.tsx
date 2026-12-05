@@ -40,7 +40,7 @@ export function CopyList({ items, label }: Props) {
   return (
     <ul
       aria-label={label}
-      className="flex flex-col divide-y divide-zinc-200 rounded-2xl border border-zinc-200 bg-white dark:divide-zinc-800 dark:border-zinc-800 dark:bg-zinc-900/40"
+      className="flex flex-col divide-y divide-zinc-200 rounded-lg border border-zinc-200 dark:divide-zinc-800 dark:border-zinc-800"
     >
       {items.map((item) => {
         const isCopied = copied === item.key;
@@ -50,17 +50,19 @@ export function CopyList({ items, label }: Props) {
               type="button"
               disabled={item.value === null}
               onClick={() => item.value !== null && copy(item.key, item.value)}
-              className="flex w-full items-center gap-3 px-4 py-2.5 text-left transition outline-none hover:bg-zinc-50 focus-visible:ring-2 focus-visible:ring-indigo-500/60 disabled:cursor-default disabled:hover:bg-transparent dark:hover:bg-zinc-800/60"
+              className="flex w-full items-center gap-3 px-4 py-2.5 text-left transition-colors outline-none hover:bg-zinc-50 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-accent disabled:cursor-default disabled:hover:bg-transparent dark:hover:bg-zinc-900"
             >
               {item.leading ? <span className="shrink-0 text-xl">{item.leading}</span> : null}
               <span className="flex min-w-0 flex-1 flex-col">
-                <span className={`truncate ${item.strong ? 'font-bold' : ''}`}>{item.label}</span>
+                <span className={`truncate ${item.strong ? 'font-semibold' : ''}`}>
+                  {item.label}
+                </span>
                 {item.sublabel ? (
                   <span className="text-sm text-zinc-500 dark:text-zinc-400">{item.sublabel}</span>
                 ) : null}
               </span>
               <span
-                className={`shrink-0 text-right font-semibold break-all tabular-nums ${isCopied ? 'text-emerald-600 dark:text-emerald-400' : ''}`}
+                className={`shrink-0 text-right font-semibold break-all tabular-nums ${isCopied ? 'text-zinc-500 dark:text-zinc-400' : ''}`}
               >
                 {isCopied ? 'Copied' : (item.value ?? '—')}
               </span>

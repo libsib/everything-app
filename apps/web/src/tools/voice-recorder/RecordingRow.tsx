@@ -51,14 +51,14 @@ export function RecordingRow({
   };
 
   return (
-    <li className="flex flex-col gap-3 rounded-2xl border border-zinc-200 bg-white p-3 sm:p-4 dark:border-zinc-800 dark:bg-zinc-900/40">
+    <li className="flex flex-col gap-3 rounded-lg border border-zinc-200 bg-white p-3 sm:p-4 dark:border-zinc-800 dark:bg-zinc-900/40">
       <div className="flex items-center gap-3">
         <button
           type="button"
           aria-label={playing ? `Pause ${title}` : `Play ${title}`}
           onClick={onTogglePlay}
           disabled={disabled}
-          className="flex size-11 shrink-0 items-center justify-center rounded-full bg-indigo-50 text-indigo-600 transition outline-none hover:bg-indigo-100 focus-visible:ring-2 focus-visible:ring-indigo-500/60 disabled:opacity-40 dark:bg-indigo-500/10 dark:text-indigo-300 dark:hover:bg-indigo-500/20"
+          className="flex size-11 shrink-0 items-center justify-center rounded-full bg-zinc-100 dark:bg-zinc-800 text-zinc-900 dark:text-zinc-100 transition outline-none hover:bg-zinc-200 dark:hover:bg-zinc-700 focus-visible:ring-2 focus-visible:ring-accent disabled:opacity-40"
         >
           <Icon name={playing ? 'pause' : 'play'} size={24} />
         </button>

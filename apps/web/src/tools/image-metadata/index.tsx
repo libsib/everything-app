@@ -121,7 +121,7 @@ export default function ImageMetadataTool() {
           result={result}
         >
           {leftover.length === 0 ? (
-            <p className="flex items-center gap-2 text-sm font-semibold text-emerald-700 dark:text-emerald-400">
+            <p className="flex items-center gap-2 text-sm font-semibold text-zinc-700 dark:text-zinc-300">
               <Icon name="check" size={18} /> No hidden data left
             </p>
           ) : (
@@ -164,7 +164,7 @@ function PhotoCard({ file, info }: { file: File; info: PhotoInfo }) {
           className={`inline-flex shrink-0 items-center gap-1 rounded-full px-2.5 py-1 text-xs font-semibold ${
             exif.gps
               ? 'bg-red-50 text-red-700 dark:bg-red-500/10 dark:text-red-300'
-              : 'bg-emerald-50 text-emerald-700 dark:bg-emerald-500/10 dark:text-emerald-300'
+              : 'bg-zinc-100 text-zinc-700 dark:bg-zinc-800 dark:text-zinc-300'
           }`}
         >
           <Icon name={exif.gps ? 'map-marker-outline' : 'map-marker-off-outline'} size={14} />
@@ -223,7 +223,7 @@ function LocationSection({ gps }: { gps: GpsInfo }) {
         href={osmUrl(gps)}
         target="_blank"
         rel="noreferrer noopener"
-        className="inline-flex w-fit items-center gap-1 text-sm font-medium text-indigo-600 hover:underline dark:text-indigo-400"
+        className="inline-flex w-fit items-center gap-1 text-sm text-zinc-900 underline underline-offset-2 dark:text-zinc-100"
       >
         <Icon name="open-in-new" size={16} />
         Show on map (OpenStreetMap)

@@ -15,10 +15,10 @@ export function ProgressBar({ value, label }: Props) {
       aria-valuemin={0}
       aria-valuemax={100}
       aria-valuenow={pct ?? undefined}
-      className="h-2.5 w-full overflow-hidden rounded-full bg-zinc-200 dark:bg-zinc-800"
+      className="h-1.5 w-full overflow-hidden rounded-full bg-zinc-200 dark:bg-zinc-800"
     >
       <div
-        className={`h-full rounded-full bg-indigo-600 transition-[width] duration-200 ${pct === null ? 'w-1/3 animate-pulse' : ''}`}
+        className={`h-full rounded-full bg-accent transition-[width] duration-200 ${pct === null ? 'w-1/3 animate-pulse' : ''}`}
         style={pct === null ? undefined : { width: `${pct}%` }}
       />
     </div>

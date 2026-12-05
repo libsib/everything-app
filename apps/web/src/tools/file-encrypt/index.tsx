@@ -382,7 +382,7 @@ export default function FileEncryptTool() {
                   <span
                     className={
                       strength.level >= 3
-                        ? 'text-emerald-600 dark:text-emerald-400'
+                        ? 'text-zinc-700 dark:text-zinc-300'
                         : strength.level >= 2
                           ? ''
                           : 'text-red-600 dark:text-red-400'
@@ -466,7 +466,7 @@ function ResultView({ result, mode }: { result: EncryptJobResult; mode: Mode }) 
           <CopyButton text={result.text} />
         </div>
         <pre
-          className={`max-h-80 overflow-auto rounded-xl bg-zinc-50 p-3 text-sm break-all whitespace-pre-wrap dark:bg-zinc-950 ${mode === 'encrypt' ? 'font-mono' : 'font-sans'}`}
+          className={`max-h-80 overflow-auto rounded-lg bg-zinc-50 p-3 text-sm break-all whitespace-pre-wrap dark:bg-zinc-950 ${mode === 'encrypt' ? 'font-mono' : 'font-sans'}`}
         >
           {result.text}
         </pre>
@@ -479,7 +479,7 @@ function ResultView({ result, mode }: { result: EncryptJobResult; mode: Mode }) 
         <Icon
           name="check-circle-outline"
           size={28}
-          className="shrink-0 text-emerald-600 dark:text-emerald-400"
+          className="shrink-0 text-zinc-700 dark:text-zinc-300"
         />
         <div className="min-w-0 flex-1">
           <h3 className="font-semibold">

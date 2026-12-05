@@ -6,7 +6,7 @@ The website for Everything: a client-side SPA with the landing page, the full to
 
 - React 19.3.0 (pinned to the exact version the mobile app uses, so the hoisted `node_modules` has one React) + Vite.
 - [TanStack Router](https://tanstack.com/router) with file-based routing (`@tanstack/router-plugin/vite`). Routes live in `src/routes`; the plugin generates `src/routeTree.gen.ts`.
-- Tailwind CSS v4 (`@tailwindcss/vite`). Light and dark follow `prefers-color-scheme`.
+- Tailwind CSS v4 (`@tailwindcss/vite`). Light and dark follow `prefers-color-scheme`. Neutral zinc grays plus one accent colour (`--accent` in `src/styles.css`, used as `bg-accent`, `text-accent-fg`, `outline-accent`…) for primary buttons, selected controls and focus rings. Change it there, not per tool.
 - Icons: `@mdi/js` via `<Icon name="…">`, which takes the catalog's MaterialCommunityIcons names.
 - Data: `@everything/catalog` (tools, categories, platforms). Tools reuse the shared packages (`@everything/crypto`, `@everything/calc`, …).
 
@@ -26,9 +26,11 @@ bun run --cwd apps/web preview   # serve the build
 
 ## Pages
 
+Every page sits in an app shell (`src/components/AppShell.tsx`): a fixed sidebar on the left (`Sidebar.tsx`: quick search with `/` or Cmd+K, tools by category with collapsible groups remembered in localStorage, site links) and the page on the right. On phones the sidebar is a drawer behind a menu button.
+
 | Route            | What                                                                                                                                                |
 | ---------------- | --------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `/`              | Hero, "Download for Android" (latest GitHub release), "Try in your browser", categories, popular tools, privacy.                                    |
+| `/`              | Short intro, "Download for Android" (latest GitHub release), "Try in your browser" and the categories.                                              |
 | `/tools`         | Every tool with search (`?q=`), a category filter (`?category=`) and a "Works in browser" filter (`?web=true`), all in the URL.                     |
 | `/tools/$toolId` | Web tools run here (lazy-loaded, in `<Suspense>` + an error boundary). Others: icon, description, category, platforms and a "Get the app" CTA.      |
 | `/privacy`       | What runs on-device and the few features that use the network.                                                                                      |
@@ -62,7 +64,7 @@ Import from `../../components/ui`:
 
 | Component / helper                         | Use                                                                                                                                                                                                     |
 | ------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `Button`                                   | `variant` primary/secondary/danger/ghost, `icon`, `size`, `block`. Defaults to `type="button"`.                                                                                                         |
+| `Button`                                   | `variant` primary/secondary/danger/ghost, `icon`, `size`, `block`. Defaults to `type="button"`. `buttonClass(variant, size)` styles a link the same way.                                                |
 | `Card`, `Note`, `ErrorNote`                | Panels; info/warning notes; an error with `role="alert"`.                                                                                                                                               |
 | `TextInput`, `TextArea`, `Field`           | Labelled inputs with `hint`/`error` wired to `aria-describedby`. `onChange` gets the string.                                                                                                            |
 | `PasswordInput`                            | Password with a show/hide button.                                                                                                                                                                       |
