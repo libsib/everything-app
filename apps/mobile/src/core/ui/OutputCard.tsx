@@ -1,7 +1,14 @@
-import { useState } from 'react';
+import { usePathname } from 'expo-router';
+import { useEffect, useRef, useState } from 'react';
 import { Alert, Platform, StyleSheet, View } from 'react-native';
 
-import { saveToFolder, shareFile, type OutputFile } from '../media';
+import {
+  recordOutputHistory,
+  saveToFolder,
+  shareFile,
+  toolIdFromPathname,
+  type OutputFile,
+} from '../media';
 import { formatBytes } from '@everything/shared';
 import { Button } from './Button';
 import { Card } from './Card';
@@ -20,7 +27,24 @@ type Props = {
 /** Result card for generated files: share each, and (Android) save to a folder. */
 export function OutputCard({ title, files, mimeType, subtitle }: Props) {
   const t = useTheme();
+  const pathname = usePathname();
+  const recordedUrisRef = useRef<Set<string>>(new Set());
   const [saved, setSaved] = useState<Record<string, boolean>>({});
+
+  useEffect(() => {
+    const toolId = toolIdFromPathname(pathname);
+    for (const file of files) {
+      if (!file.uri || recordedUrisRef.current.has(file.uri)) continue;
+      recordedUrisRef.current.add(file.uri);
+      void recordOutputHistory({
+        uri: file.uri,
+        name: file.name,
+        size: file.size,
+        mimeType,
+        toolId,
+      });
+    }
+  }, [files, mimeType, pathname]);
 
   const fail = (what: string) => (e: unknown) =>
     Alert.alert(`Could not ${what}`, e instanceof Error ? e.message : String(e));

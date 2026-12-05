@@ -1,10 +1,11 @@
 import Constants from 'expo-constants';
-import { Link } from 'expo-router';
-import { useState } from 'react';
+import { Link, router, useFocusEffect } from 'expo-router';
+import { useCallback, useMemo, useState } from 'react';
 import { Alert, Pressable, ScrollView, StyleSheet, TextInput, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
-import { clearTempCache, tempCacheBytes } from '@/core/media';
+import { clearTempCache, outputHistoryStats, tempCacheBytes } from '@/core/media';
+import { useAppPrefs, type ThemeMode } from '@/core/prefs';
 import type { ToolCategory, ToolManifest } from '@/core/types/tool';
 import {
   cardShadow,
@@ -27,14 +28,26 @@ type SectionId = ToolCategory | 'all';
 // Labels/icons come from the catalog; the literal types make an unknown icon a type error here.
 const CATEGORIES: readonly { id: ToolCategory; label: string; icon: IconName }[] = categories;
 
+const THEME_LABELS: Record<ThemeMode, string> = {
+  system: 'System',
+  light: 'Light',
+  dark: 'Dark',
+};
+
 function ToolLink({
   tool,
   fill = false,
+  onOpen,
+  onLongPress,
+  accessibilityHint,
   children,
 }: {
   tool: ToolManifest;
   /** Stretch to the parent's height (grid tiles), so tiles in one row match. */
   fill?: boolean;
+  onOpen?: () => void;
+  onLongPress?: () => void;
+  accessibilityHint?: string;
   children: React.ReactNode;
 }) {
   if (!tool.href) return <>{children}</>;
@@ -42,6 +55,9 @@ function ToolLink({
     <Link href={tool.href} asChild>
       <Pressable
         accessibilityRole="button"
+        accessibilityHint={accessibilityHint}
+        onPress={onOpen}
+        onLongPress={onLongPress}
         style={({ pressed }) => ({
           flex: fill ? 1 : undefined,
           opacity: pressed ? 0.85 : 1,
@@ -54,20 +70,42 @@ function ToolLink({
   );
 }
 
-/** Tool card used in the All Tools Bento grid (2-column or full-width when trailing odd item). */
-function BentoTile({ tool, fullWidth = false }: { tool: ToolManifest; fullWidth?: boolean }) {
+/** Tool card used in the All Tools & Pinned Bento grids. */
+function BentoTile({
+  tool,
+  fullWidth = false,
+  pinned = false,
+  onTogglePin,
+  onOpen,
+}: {
+  tool: ToolManifest;
+  fullWidth?: boolean;
+  pinned?: boolean;
+  onTogglePin: () => void;
+  onOpen: () => void;
+}) {
   const t = useTheme();
   const tone = categoryTone(t, tool.category);
   const enabled = Boolean(tool.href);
 
   return (
     <View style={fullWidth ? styles.bentoFull : styles.bentoCol}>
-      <ToolLink tool={tool} fill>
+      <ToolLink
+        tool={tool}
+        fill
+        onOpen={onOpen}
+        onLongPress={enabled ? onTogglePin : undefined}
+        accessibilityHint={enabled ? 'Long press to pin or unpin tool' : undefined}
+      >
         <View
           style={[
             styles.bentoCard,
             fullWidth ? styles.bentoCardFull : null,
-            { backgroundColor: t.card, borderColor: t.border, opacity: enabled ? 1 : 0.55 },
+            {
+              backgroundColor: t.card,
+              borderColor: pinned ? t.accent : t.border,
+              opacity: enabled ? 1 : 0.55,
+            },
             cardShadow(t),
           ]}
         >
@@ -76,7 +114,26 @@ function BentoTile({ tool, fullWidth = false }: { tool: ToolManifest; fullWidth?
               <Icon name={tool.icon} size={22} color={tone.fg} />
             </View>
             {enabled ? (
-              <Icon name="arrow-top-right" size={16} color={t.muted} />
+              <Pressable
+                accessibilityRole="button"
+                accessibilityLabel={pinned ? 'Unpin tool' : 'Pin tool'}
+                hitSlop={8}
+                onPress={(e) => {
+                  e.stopPropagation();
+                  onTogglePin();
+                }}
+                style={({ pressed }) => [
+                  styles.pinBtn,
+                  pinned ? { backgroundColor: t.accentSoft } : null,
+                  { opacity: pressed ? 0.65 : 1 },
+                ]}
+              >
+                <Icon
+                  name={pinned ? 'star' : 'star-outline'}
+                  size={17}
+                  color={pinned ? t.accent : t.muted}
+                />
+              </Pressable>
             ) : (
               <Text variant="caption" muted>
                 Soon
@@ -98,17 +155,36 @@ function BentoTile({ tool, fullWidth = false }: { tool: ToolManifest; fullWidth?
 }
 
 /** Horizontal list card used for single-category views and search results. */
-function ToolRow({ tool }: { tool: ToolManifest }) {
+function ToolRow({
+  tool,
+  pinned = false,
+  onTogglePin,
+  onOpen,
+}: {
+  tool: ToolManifest;
+  pinned?: boolean;
+  onTogglePin: () => void;
+  onOpen: () => void;
+}) {
   const t = useTheme();
   const tone = categoryTone(t, tool.category);
   const enabled = Boolean(tool.href);
 
   return (
-    <ToolLink tool={tool}>
+    <ToolLink
+      tool={tool}
+      onOpen={onOpen}
+      onLongPress={enabled ? onTogglePin : undefined}
+      accessibilityHint={enabled ? 'Long press to pin or unpin tool' : undefined}
+    >
       <View
         style={[
           styles.row,
-          { backgroundColor: t.card, borderColor: t.border, opacity: enabled ? 1 : 0.55 },
+          {
+            backgroundColor: t.card,
+            borderColor: pinned ? t.accent : t.border,
+            opacity: enabled ? 1 : 0.55,
+          },
           cardShadow(t),
         ]}
       >
@@ -122,8 +198,30 @@ function ToolRow({ tool }: { tool: ToolManifest }) {
           </Text>
         </View>
         {enabled ? (
-          <View style={[styles.chevronPill, { backgroundColor: t.surface }]}>
-            <Icon name="chevron-right" size={18} color={t.muted} />
+          <View style={styles.rowRight}>
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel={pinned ? 'Unpin tool' : 'Pin tool'}
+              hitSlop={8}
+              onPress={(e) => {
+                e.stopPropagation();
+                onTogglePin();
+              }}
+              style={({ pressed }) => [
+                styles.pinBtn,
+                pinned ? { backgroundColor: t.accentSoft } : null,
+                { opacity: pressed ? 0.65 : 1 },
+              ]}
+            >
+              <Icon
+                name={pinned ? 'star' : 'star-outline'}
+                size={18}
+                color={pinned ? t.accent : t.muted}
+              />
+            </Pressable>
+            <View style={[styles.chevronPill, { backgroundColor: t.surface }]}>
+              <Icon name="chevron-right" size={18} color={t.muted} />
+            </View>
           </View>
         ) : (
           <Text variant="caption" muted>
@@ -132,6 +230,44 @@ function ToolRow({ tool }: { tool: ToolManifest }) {
         )}
       </View>
     </ToolLink>
+  );
+}
+
+function BentoSectionGrid({
+  tools,
+  isPinned,
+  onTogglePin,
+  onOpen,
+}: {
+  tools: readonly ToolManifest[];
+  isPinned: (id: string) => boolean;
+  onTogglePin: (id: string) => void;
+  onOpen: (id: string) => void;
+}) {
+  const pairCount = Math.floor(tools.length / 2) * 2;
+  const paired = tools.slice(0, pairCount);
+  const trailing = tools.length % 2 === 1 ? tools[tools.length - 1] : null;
+  return (
+    <View style={styles.bentoGrid}>
+      {paired.map((tool) => (
+        <BentoTile
+          key={tool.id}
+          tool={tool}
+          pinned={isPinned(tool.id)}
+          onTogglePin={() => onTogglePin(tool.id)}
+          onOpen={() => onOpen(tool.id)}
+        />
+      ))}
+      {trailing ? (
+        <BentoTile
+          tool={trailing}
+          fullWidth
+          pinned={isPinned(trailing.id)}
+          onTogglePin={() => onTogglePin(trailing.id)}
+          onOpen={() => onOpen(trailing.id)}
+        />
+      ) : null}
+    </View>
   );
 }
 
@@ -148,10 +284,61 @@ function matchesQuery(tool: ToolManifest, q: string): boolean {
 
 export default function Home() {
   const t = useTheme();
+  const { prefs, isPinned, togglePinnedTool, recordRecentTool, clearRecentTools } = useAppPrefs();
   const [section, setSection] = useState<SectionId>('all');
   const [query, setQuery] = useState('');
   const [menuOpen, setMenuOpen] = useState(false);
-  const [cacheBytes, setCacheBytes] = useState(0);
+  const [cacheBytes, setCacheBytes] = useState(() => tempCacheBytes());
+  const [historyStats, setHistoryStats] = useState({ count: 0, totalBytes: 0 });
+
+  const refreshStats = useCallback(() => {
+    void outputHistoryStats({
+      maxDays: prefs.historyMaxDays,
+      maxMb: prefs.historyMaxMb,
+    }).then((stats) => {
+      setHistoryStats(stats);
+      setCacheBytes(tempCacheBytes());
+    });
+  }, [prefs.historyMaxDays, prefs.historyMaxMb]);
+
+  useFocusEffect(
+    useCallback(() => {
+      let active = true;
+      void outputHistoryStats({
+        maxDays: prefs.historyMaxDays,
+        maxMb: prefs.historyMaxMb,
+      }).then((stats) => {
+        if (!active) return;
+        setHistoryStats(stats);
+        setCacheBytes(tempCacheBytes());
+      });
+      return () => {
+        active = false;
+      };
+    }, [prefs.historyMaxDays, prefs.historyMaxMb]),
+  );
+
+  const toolById = useMemo(() => {
+    const map = new Map<string, ToolManifest>();
+    for (const tool of TOOLS) map.set(tool.id, tool);
+    return map;
+  }, []);
+
+  const pinnedTools = useMemo(
+    () =>
+      prefs.pinnedToolIds
+        .map((id) => toolById.get(id))
+        .filter((tool): tool is ToolManifest => Boolean(tool?.href)),
+    [prefs.pinnedToolIds, toolById],
+  );
+
+  const recentTools = useMemo(
+    () =>
+      prefs.recentToolIds
+        .map((id) => toolById.get(id))
+        .filter((tool): tool is ToolManifest => Boolean(tool?.href)),
+    [prefs.recentToolIds, toolById],
+  );
 
   const normalizedQuery = query.trim().toLowerCase();
   const groups = CATEGORIES.map((c) => ({
@@ -171,14 +358,42 @@ export default function Home() {
 
   const openMenu = () => {
     setCacheBytes(tempCacheBytes());
+    refreshStats();
     setMenuOpen(true);
   };
 
   const drawerItems: SidebarItem[] = [
     {
+      id: 'recent-outputs',
+      label: 'Recent outputs',
+      description: 'Open, share, or save files you created',
+      icon: 'history',
+      badge:
+        historyStats.count > 0
+          ? `${historyStats.count} · ${formatBytes(historyStats.totalBytes)}`
+          : 'Empty',
+      tone: categoryTone(t, 'pdf'),
+      onPress: () => {
+        setMenuOpen(false);
+        router.push('/history');
+      },
+    },
+    {
+      id: 'settings',
+      label: 'Settings',
+      description: 'Theme, retention limits, storage & about',
+      icon: 'cog-outline',
+      badge: THEME_LABELS[prefs.themeMode],
+      tone: categoryTone(t, 'general'),
+      onPress: () => {
+        setMenuOpen(false);
+        router.push('/settings');
+      },
+    },
+    {
       id: 'clear-cache',
       label: 'Clear temporary cache',
-      description: 'Remove exported temp outputs and shared copies',
+      description: 'Remove shared imports and scanner temp files',
       icon: 'broom',
       badge: cacheBytes > 0 ? formatBytes(cacheBytes) : 'Empty',
       tone: categoryTone(t, 'image'),
@@ -209,9 +424,13 @@ export default function Home() {
     {
       id: 'licenses',
       label: 'Open-source engines',
-      description: 'Built with Expo, pdf-lib, Media3, react-native-compressor & yt-dlp',
+      description: 'Expo, pdf-lib, Media3, FFmpeg, ML Kit & yt-dlp',
       icon: 'code-braces',
       tone: categoryTone(t, 'video'),
+      onPress: () => {
+        setMenuOpen(false);
+        router.push('/settings');
+      },
     },
   ];
 
@@ -241,6 +460,26 @@ export default function Home() {
           <Text style={[styles.brandTitle, { color: t.text }]} numberOfLines={1}>
             Everything
           </Text>
+
+          <Link href="/history" asChild>
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel="Recent outputs"
+              hitSlop={6}
+              style={({ pressed }) => [
+                styles.historyPill,
+                { backgroundColor: t.card, borderColor: t.border, opacity: pressed ? 0.72 : 1 },
+                cardShadow(t),
+              ]}
+            >
+              <Icon name="history" size={16} color={t.accent} />
+              {historyStats.count > 0 ? (
+                <Text variant="caption" style={{ color: t.text, fontWeight: '700' }}>
+                  {historyStats.count}
+                </Text>
+              ) : null}
+            </Pressable>
+          </Link>
 
           <View
             style={[
@@ -360,7 +599,13 @@ export default function Home() {
                 MATCHES ({searchedTools.length})
               </Text>
               {searchedTools.map((tool) => (
-                <ToolRow key={tool.id} tool={tool} />
+                <ToolRow
+                  key={tool.id}
+                  tool={tool}
+                  pinned={isPinned(tool.id)}
+                  onTogglePin={() => togglePinnedTool(tool.id)}
+                  onOpen={() => recordRecentTool(tool.id)}
+                />
               ))}
             </View>
           ) : (
@@ -385,11 +630,81 @@ export default function Home() {
             </View>
           )
         ) : section === 'all' ? (
-          groups.map((g) => {
-            const pairCount = Math.floor(g.tools.length / 2) * 2;
-            const paired = g.tools.slice(0, pairCount);
-            const trailing = g.tools.length % 2 === 1 ? g.tools[g.tools.length - 1] : null;
-            return (
+          <>
+            {pinnedTools.length > 0 ? (
+              <View style={styles.section}>
+                <View style={styles.sectionHeader}>
+                  <Icon name="star" size={14} color={t.accent} />
+                  <Text variant="label" muted style={styles.sectionTitle}>
+                    PINNED
+                  </Text>
+                  <View style={[styles.sectionCount, { backgroundColor: t.surface }]}>
+                    <Text variant="caption" muted style={{ fontWeight: '600' }}>
+                      {pinnedTools.length}
+                    </Text>
+                  </View>
+                </View>
+
+                <BentoSectionGrid
+                  tools={pinnedTools}
+                  isPinned={isPinned}
+                  onTogglePin={togglePinnedTool}
+                  onOpen={recordRecentTool}
+                />
+              </View>
+            ) : null}
+
+            {recentTools.length > 0 ? (
+              <View style={styles.section}>
+                <View style={styles.sectionHeader}>
+                  <Icon name="clock-outline" size={14} color={t.muted} />
+                  <Text variant="label" muted style={styles.sectionTitle}>
+                    RECENTLY USED
+                  </Text>
+                  <Pressable
+                    accessibilityRole="button"
+                    accessibilityLabel="Clear recently used tools"
+                    hitSlop={8}
+                    onPress={clearRecentTools}
+                  >
+                    <Text variant="caption" style={{ color: t.accent, fontWeight: '600' }}>
+                      Clear
+                    </Text>
+                  </Pressable>
+                </View>
+
+                <ScrollView
+                  horizontal
+                  style={styles.chipsScroll}
+                  showsHorizontalScrollIndicator={false}
+                  contentContainerStyle={styles.recentsRow}
+                >
+                  {recentTools.map((tool) => {
+                    const tone = categoryTone(t, tool.category);
+                    return (
+                      <ToolLink key={tool.id} tool={tool} onOpen={() => recordRecentTool(tool.id)}>
+                        <View
+                          style={[
+                            styles.recentChip,
+                            { backgroundColor: t.card, borderColor: t.border },
+                            cardShadow(t),
+                          ]}
+                        >
+                          <View style={[styles.recentIcon, { backgroundColor: tone.bg }]}>
+                            <Icon name={tool.icon} size={16} color={tone.fg} />
+                          </View>
+                          <Text variant="caption" style={styles.recentTitle} numberOfLines={1}>
+                            {tool.title}
+                          </Text>
+                        </View>
+                      </ToolLink>
+                    );
+                  })}
+                </ScrollView>
+              </View>
+            ) : null}
+
+            {groups.map((g) => (
               <View key={g.id} style={styles.section}>
                 <View style={styles.sectionHeader}>
                   <View style={[styles.sectionDot, { backgroundColor: g.tone.fg }]} />
@@ -403,15 +718,15 @@ export default function Home() {
                   </View>
                 </View>
 
-                <View style={styles.bentoGrid}>
-                  {paired.map((tool) => (
-                    <BentoTile key={tool.id} tool={tool} />
-                  ))}
-                  {trailing ? <BentoTile tool={trailing} fullWidth /> : null}
-                </View>
+                <BentoSectionGrid
+                  tools={g.tools}
+                  isPinned={isPinned}
+                  onTogglePin={togglePinnedTool}
+                  onOpen={recordRecentTool}
+                />
               </View>
-            );
-          })
+            ))}
+          </>
         ) : activeGroup ? (
           <View style={styles.section}>
             <View style={styles.sectionHeader}>
@@ -426,7 +741,13 @@ export default function Home() {
               </View>
             </View>
             {activeGroup.tools.map((tool) => (
-              <ToolRow key={tool.id} tool={tool} />
+              <ToolRow
+                key={tool.id}
+                tool={tool}
+                pinned={isPinned(tool.id)}
+                onTogglePin={() => togglePinnedTool(tool.id)}
+                onOpen={() => recordRecentTool(tool.id)}
+              />
             ))}
           </View>
         ) : null}
@@ -437,10 +758,10 @@ export default function Home() {
         onClose={() => setMenuOpen(false)}
         title="Everything"
         subtitle={version ? `v${version}` : undefined}
-        sectionLabel="UTILITIES & ABOUT"
+        sectionLabel="WORKSPACE & UTILITIES"
         items={drawerItems}
         noteTitle="Zero cloud uploads"
-        noteBody="All conversions, edits, and downloads stay strictly local in temporary app storage until you share or save them."
+        noteBody="All conversions, edits, and downloads stay strictly local on your device until you share or save them."
         footer="MIT License · Open Source"
       />
     </SafeAreaView>
@@ -450,7 +771,7 @@ export default function Home() {
 const styles = StyleSheet.create({
   root: { flex: 1 },
   scrollContent: { padding: spacing.md, paddingBottom: spacing.xl, gap: spacing.md },
-  topBar: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm + 4 },
+  topBar: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
   menuBtn: {
     width: 42,
     height: 42,
@@ -460,6 +781,15 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   brandTitle: { flex: 1, fontSize: 24, lineHeight: 28, fontWeight: '800', letterSpacing: -0.5 },
+  historyPill: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 5,
+    borderWidth: 1,
+    borderRadius: radius.full,
+    paddingHorizontal: spacing.sm + 2,
+    height: 32,
+  },
   offlinePill: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -467,7 +797,7 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderRadius: radius.full,
     paddingHorizontal: spacing.sm + 2,
-    paddingVertical: 6,
+    height: 32,
   },
   searchBox: {
     flexDirection: 'row',
@@ -492,6 +822,25 @@ const styles = StyleSheet.create({
     paddingHorizontal: spacing.sm + 4,
     paddingVertical: 8,
   },
+  recentsRow: { gap: spacing.sm, paddingVertical: 2, paddingHorizontal: spacing.md },
+  recentChip: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.sm,
+    borderWidth: 1,
+    borderRadius: radius.lg,
+    paddingHorizontal: spacing.sm + 2,
+    paddingVertical: spacing.sm,
+    maxWidth: 185,
+  },
+  recentIcon: {
+    width: 28,
+    height: 28,
+    borderRadius: radius.sm,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  recentTitle: { fontWeight: '600', flexShrink: 1 },
   section: { gap: spacing.sm },
   sectionHeader: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, marginTop: 2 },
   sectionDot: { width: 8, height: 8, borderRadius: radius.full },
@@ -522,6 +871,13 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
+  pinBtn: {
+    width: 28,
+    height: 28,
+    borderRadius: radius.full,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
   row: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -538,6 +894,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   rowText: { flex: 1, gap: 2 },
+  rowRight: { flexDirection: 'row', alignItems: 'center', gap: spacing.xs },
   chevronPill: {
     width: 28,
     height: 28,

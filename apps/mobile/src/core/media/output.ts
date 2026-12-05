@@ -5,14 +5,14 @@ export type OutputFile = { uri: string; name: string; size: number };
 
 export const VIDEO_MIME = 'video/mp4';
 
-/** Temp folder for generated files. Cleared by the OS under storage pressure. */
+/** Persistent folder for generated files. Survives OS cache trims until auto-cleaned or deleted. */
 function outputDir(): Directory {
-  const dir = new Directory(Paths.cache, 'outputs');
+  const dir = new Directory(Paths.document, 'outputs');
   dir.create({ intermediates: true, idempotent: true });
   return dir;
 }
 
-/** URI of the shared cache outputs directory. */
+/** URI of the managed persistent outputs directory. */
 export function outputDirUri(): string {
   return outputDir().uri;
 }
@@ -64,9 +64,10 @@ export async function saveToFolder(file: OutputFile, mimeType: string): Promise<
   return true;
 }
 
+// Includes 'shared', 'doc-scan', and any stale cache 'outputs' from earlier versions.
 const TEMP_CACHE_DIRS = ['outputs', 'shared', 'doc-scan'] as const;
 
-/** Total size in bytes of temporary outputs and shared copies cached on device. */
+/** Total size in bytes of temporary shared copies and scanner cache files on device. */
 export function tempCacheBytes(): number {
   let total = 0;
   for (const name of TEMP_CACHE_DIRS) {

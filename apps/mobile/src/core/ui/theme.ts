@@ -1,5 +1,6 @@
 import { Platform, useColorScheme, type ViewStyle } from 'react-native';
 
+import { useThemeModeOverride } from '../prefs';
 import type { ToolCategory } from '../types/tool';
 
 const light = {
@@ -43,7 +44,10 @@ export const spacing = { xs: 4, sm: 8, md: 16, lg: 24, xl: 32 } as const;
 export const radius = { sm: 8, md: 12, lg: 16, xl: 20, full: 999 } as const;
 
 export function useTheme(): Theme {
-  return useColorScheme() === 'dark' ? dark : light;
+  const systemScheme = useColorScheme();
+  const mode = useThemeModeOverride();
+  const isDark = mode === 'dark' ? true : mode === 'light' ? false : systemScheme === 'dark';
+  return isDark ? dark : light;
 }
 
 /** Semantic accent pair for each media category badge. */

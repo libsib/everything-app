@@ -1,7 +1,14 @@
-import { useState } from 'react';
+import { usePathname } from 'expo-router';
+import { useEffect, useRef, useState } from 'react';
 import { Alert, StyleSheet, View } from 'react-native';
 
-import { saveVideoToGallery, shareFile } from '@/core/media';
+import {
+  recordOutputHistory,
+  saveVideoToGallery,
+  shareFile,
+  toolIdFromPathname,
+  VIDEO_MIME,
+} from '@/core/media';
 
 import {
   Button,
@@ -19,8 +26,24 @@ type Props = { inputSize: number; outputUri: string; outputSize: number };
 
 export function ResultCard({ inputSize, outputUri, outputSize }: Props) {
   const t = useTheme();
+  const pathname = usePathname();
+  const recordedUrisRef = useRef<Set<string>>(new Set());
   const [saving, setSaving] = useState(false);
   const [saved, setSaved] = useState(false);
+
+  useEffect(() => {
+    if (!outputUri || recordedUrisRef.current.has(outputUri)) return;
+    recordedUrisRef.current.add(outputUri);
+    const rawName = outputUri.split('/').pop() || 'compressed-video.mp4';
+    const name = rawName.toLowerCase().endsWith('.mp4') ? rawName : `${rawName}.mp4`;
+    void recordOutputHistory({
+      uri: outputUri,
+      name,
+      size: outputSize,
+      mimeType: VIDEO_MIME,
+      toolId: toolIdFromPathname(pathname),
+    });
+  }, [outputUri, outputSize, pathname]);
 
   const onSave = async () => {
     setSaving(true);
