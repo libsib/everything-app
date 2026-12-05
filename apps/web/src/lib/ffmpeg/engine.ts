@@ -100,8 +100,9 @@ async function runNow(run: EngineRun, { onProgress, signal }: Options): Promise<
     if (log.length > 400) log.splice(0, log.length - 200);
   };
   let durationSec = run.durationSec;
+  let stage: EngineStage = 'work';
   const onFfProgress = (e: { progress: number; time: number }) =>
-    report('work', progressFraction(e, durationSec));
+    report(stage, progressFraction(e, durationSec));
 
   let engine: FFmpeg | null = null;
   let mounted = false;
@@ -124,10 +125,23 @@ async function runNow(run: EngineRun, { onProgress, signal }: Options): Promise<
       probeLog = log.join('\n');
     }
 
-    const built = run.args(probeLog);
+    let measureLog = '';
+    const measureArgs = run.measure?.(probeLog) ?? null;
+    if (measureArgs) {
+      log.length = 0;
+      stage = 'measure';
+      report('measure', 0);
+      engine.on('progress', onFfProgress);
+      await engine.exec(measureArgs);
+      engine.off('progress', onFfProgress);
+      measureLog = log.join('\n');
+    }
+
+    const built = run.args(probeLog, measureLog);
     const args = Array.isArray(built) ? built : built.args;
     if (!Array.isArray(built) && built.durationSec) durationSec = built.durationSec;
     log.length = 0;
+    stage = 'work';
     report('work', 0);
     engine.on('progress', onFfProgress);
     const code = await engine.exec(args);

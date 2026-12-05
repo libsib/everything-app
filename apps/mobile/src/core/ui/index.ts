@@ -1,5 +1,6 @@
 export * from './Button';
 export * from './Card';
+export * from './Chips';
 export * from './Icon';
 export * from './IconButton';
 export * from './OutputCard';
