@@ -87,6 +87,14 @@ The PDF tools (`images-to-pdf`, `text-to-pdf`, `pdf-images`, `pdf-to-text`, `pdf
 
 Keep pdf-lib out of the page chunks: on the page, import only the pure subpaths (`@everything/pdf/compress/presets`, `/images/naming`, `/sign/placement`, `/sign/signature`, or `import type`). Everything that loads or saves a PDF runs in the tool's worker.
 
+### Video and audio tools (ffmpeg.wasm)
+
+`video-trim`, `video-gif`, `video-speed`, `video-crop`, `video-frame`, `video-merge`, `video-compress`, `video-to-mp3`, `audio-convert`, `audio-cut` and `audio-compress` run FFmpeg in the browser with the command lines from `@everything/media` (`/ffmpeg/*`, `/video/gif`), the same builders the app uses where it runs FFmpeg.
+
+- **Engine (`src/lib/ffmpeg/engine.ts`):** one shared `@ffmpeg/ffmpeg` instance with the **single-threaded** `@ffmpeg/core`. The multi-threaded core needs `SharedArrayBuffer`, i.e. COOP/COEP headers, which only apply on a full page load (not on client-side navigation to a tool) and would block cross-origin fetches without CORP (GitHub API, currency rates). `runFfmpeg` loads the engine on first use, mounts inputs read-only with WORKERFS at `/in/<n>.<ext>` (not copied into memory), runs the command in ffmpeg.wasm's own worker, reads `/out/…` back and cleans up. Cancel = `terminate()`; the next run reloads.
+- **Self-hosted core:** `@ffmpeg/core?url` and `@ffmpeg/core/wasm?url` make Vite emit `ffmpeg-core.js` and `ffmpeg-core.wasm` (~32 MB) as hashed files in `dist/assets`. Nothing is in git and nothing comes from a CDN; `vercel.json` caches `/assets/*` as immutable.
+- **Glue (`src/lib/ffmpeg/paths.ts`, `types.ts`):** virtual paths, size limits (warn > 200 MB, refuse > 1 GB), progress maths and error messages, all bun-tested (`test/media-tools.check.ts`). Each tool's `lib/plan.ts` maps its options to a package builder; `useFfmpegJob` is the React state; `src/components/media` has the player, `RangePicker` timeline, progress and result cards.
+
 ### Heavy work: Web Workers (`src/lib/workerJob.ts`)
 
 Anything slow (key derivation, chunk loops, PDF/zip/media processing) runs in a worker so the page never freezes:

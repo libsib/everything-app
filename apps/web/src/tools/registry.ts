@@ -14,6 +14,9 @@ import { lazy, type ComponentType, type LazyExoticComponent } from 'react';
 export type WebTool = LazyExoticComponent<ComponentType>;
 
 export const webTools = {
+  'audio-compress': lazy(() => import('./audio-compress')),
+  'audio-convert': lazy(() => import('./audio-convert')),
+  'audio-cut': lazy(() => import('./audio-cut')),
   calculators: lazy(() => import('./calculators')),
   'currency-convert': lazy(() => import('./currency-convert')),
   'file-encrypt': lazy(() => import('./file-encrypt')),
@@ -33,6 +36,14 @@ export const webTools = {
   'text-to-pdf': lazy(() => import('./text-to-pdf')),
   'text-tools': lazy(() => import('./text-tools')),
   'unit-convert': lazy(() => import('./unit-convert')),
+  'video-compress': lazy(() => import('./video-compress')),
+  'video-crop': lazy(() => import('./video-crop')),
+  'video-frame': lazy(() => import('./video-frame')),
+  'video-gif': lazy(() => import('./video-gif')),
+  'video-merge': lazy(() => import('./video-merge')),
+  'video-speed': lazy(() => import('./video-speed')),
+  'video-to-mp3': lazy(() => import('./video-to-mp3')),
+  'video-trim': lazy(() => import('./video-trim')),
   'zip-tools': lazy(() => import('./zip-tools')),
 } satisfies Partial<Record<ToolId, WebTool>>;
 
