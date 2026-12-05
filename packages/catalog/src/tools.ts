@@ -323,7 +323,7 @@ const TOOL_LIST = [
     category: 'pdf',
     icon: 'file-export-outline',
     keywords: ['jpg', 'jpeg', 'png', 'export', 'render', 'screenshot', 'pages'],
-    platforms: ['android', 'ios'],
+    platforms: ['android', 'ios', 'web'],
   },
   {
     id: 'pdf-images',
@@ -557,7 +557,7 @@ const TOOL_LIST = [
     category: 'audio',
     icon: 'microphone-outline',
     keywords: ['record', 'recorder', 'voice', 'memo', 'dictaphone', 'audio note', 'mic'],
-    platforms: ['android', 'ios'],
+    platforms: ['android', 'ios', 'web'],
   },
   {
     id: 'audio-extract',
@@ -567,7 +567,7 @@ const TOOL_LIST = [
     icon: 'music-note-outline',
     keywords: ['mp3', 'm4a', 'wav', 'aac', 'rip', 'soundtrack', 'video to audio'],
     // The audio-extract module has Swift code, but no iOS build has been made yet.
-    platforms: ['android'],
+    platforms: ['android', 'web'],
   },
   {
     id: 'video-to-mp3',

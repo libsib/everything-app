@@ -5,6 +5,7 @@
  * Privacy: the file is handed over as bytes. No cMap/font/wasm URLs are set, so pdf.js
  * fetches nothing; fonts that aren't embedded fall back to system fonts.
  */
+import { pageRenderSize } from '@everything/pdf/page-images';
 import type { PDFDocumentProxy } from 'pdfjs-dist';
 // Vite copies the worker into the build and gives back its URL.
 import workerUrl from 'pdfjs-dist/build/pdf.worker.min.mjs?url';
@@ -175,6 +176,58 @@ async function draw(doc: PdfPreviewDoc, index: number, width: number): Promise<s
     cache.set(cacheKey(index, width), url);
     return url;
   } finally {
+    page.cleanup();
+  }
+}
+
+// ---- Full-size page images -------------------------------------------------------------
+
+export type PageImageOptions = {
+  /** Output width in pixels (very tall pages get less, see `pageRenderSize`). */
+  maxWidth: number;
+  mime: 'image/jpeg' | 'image/png';
+  /** JPEG quality 0..1 (ignored for PNG). */
+  quality?: number;
+  signal?: AbortSignal;
+};
+
+/**
+ * Renders page `index` (0-based) as a full-size image (not cached, unlike thumbnails).
+ * One canvas per call, emptied right after encoding, so rendering pages one after another
+ * keeps only the encoded files in memory. Rejects with an AbortError when `signal` fires.
+ */
+export async function renderPageImage(
+  doc: PdfPreviewDoc,
+  index: number,
+  { maxWidth, mime, quality, signal }: PageImageOptions,
+): Promise<Blob> {
+  if (signal?.aborted) throw abortError();
+  const page = await doc.getPage(index + 1);
+  const canvas = document.createElement('canvas');
+  try {
+    const base = page.getViewport({ scale: 1 });
+    const size = pageRenderSize(base.width, base.height, maxWidth);
+    const viewport = page.getViewport({ scale: size.scale });
+    canvas.width = size.width;
+    canvas.height = size.height;
+    const task = page.render({ canvas, viewport });
+    const onAbort = () => task.cancel();
+    signal?.addEventListener('abort', onAbort);
+    try {
+      await task.promise;
+    } catch (e) {
+      if (signal?.aborted) throw abortError();
+      throw e;
+    } finally {
+      signal?.removeEventListener('abort', onAbort);
+    }
+    if (signal?.aborted) throw abortError();
+    const blob = await new Promise<Blob | null>((r) => canvas.toBlob(r, mime, quality));
+    if (!blob) throw new Error(`Could not draw page ${index + 1}. It may be too large.`);
+    return blob;
+  } finally {
+    canvas.width = 0;
+    canvas.height = 0;
     page.cleanup();
   }
 }
