@@ -23,7 +23,7 @@ function check(name: string, ok: boolean) {
   passed++;
 }
 
-const CATEGORY_IDS: readonly ToolCategory[] = ['general', 'video', 'audio', 'pdf', 'image'];
+const CATEGORY_IDS: readonly ToolCategory[] = ['general', 'docs', 'video', 'audio', 'pdf', 'image'];
 const PLATFORMS = ['android', 'ios', 'web'];
 const KEBAB = /^[a-z0-9]+(-[a-z0-9]+)*$/;
 

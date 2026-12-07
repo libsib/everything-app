@@ -1,0 +1,26 @@
+{
+  "name": "@everything/docs",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Document reading and conversion: EPUB, Word (.docx), Markdown, HTML, text and comic (CBZ) files into one simple block model (never rendered as HTML), spreadsheets via SheetJS, and laying both out as PDFs with pdf-lib.",
+  "main": "src/index.ts",
+  "types": "src/index.ts",
+  "sideEffects": false,
+  "exports": {
+    ".": "./src/index.ts",
+    "./sheets": "./src/sheets/index.ts",
+    "./to-pdf": "./src/to-pdf/index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit -p .",
+    "test": "for f in test/*.check.ts; do bun \"$f\" || exit 1; done"
+  },
+  "dependencies": {
+    "@everything/pdf": "workspace:*",
+    "domhandler": "^6.0.1",
+    "fflate": "^0.8.3",
+    "htmlparser2": "^12.0.0",
+    "marked": "^18.4.0",
+    "xlsx": "https://cdn.sheetjs.com/xlsx-0.20.3/xlsx-0.20.3.tgz"
+  }
+}
