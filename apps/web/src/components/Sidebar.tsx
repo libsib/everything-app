@@ -112,15 +112,27 @@ export function Sidebar({ searchRef, onNavigate, onClose, closeRef }: Props) {
             <img src="/favicon.svg" alt="" width={20} height={20} />
             Everything
           </Link>
-          <button
-            ref={closeRef}
-            type="button"
-            onClick={onClose}
-            aria-label="Close menu"
-            className={`flex size-9 items-center justify-center rounded-md text-zinc-500 hover:bg-zinc-100 hover:text-zinc-900 md:hidden dark:text-zinc-400 dark:hover:bg-zinc-800 dark:hover:text-white ${focusRing}`}
-          >
-            <Icon name="close" size={18} />
-          </button>
+          <div className="flex items-center gap-1">
+            <a
+              href={REPO_URL}
+              target="_blank"
+              rel="noreferrer"
+              aria-label="Everything on GitHub (opens in a new tab)"
+              title="GitHub"
+              className={`flex size-9 items-center justify-center rounded-md text-zinc-500 hover:bg-zinc-100 hover:text-zinc-900 dark:text-zinc-400 dark:hover:bg-zinc-800 dark:hover:text-white ${focusRing}`}
+            >
+              <Icon name="github" size={18} />
+            </a>
+            <button
+              ref={closeRef}
+              type="button"
+              onClick={onClose}
+              aria-label="Close menu"
+              className={`flex size-9 items-center justify-center rounded-md text-zinc-500 hover:bg-zinc-100 hover:text-zinc-900 md:hidden dark:text-zinc-400 dark:hover:bg-zinc-800 dark:hover:text-white ${focusRing}`}
+            >
+              <Icon name="close" size={18} />
+            </button>
+          </div>
         </div>
 
         <div className="relative">
