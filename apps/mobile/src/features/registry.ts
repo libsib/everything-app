@@ -11,10 +11,15 @@ import { manifest as audioCut } from './audio-cut';
 import { manifest as audioExtract } from './audio-extract';
 import { manifest as audioVolume } from './audio-volume';
 import { manifest as calculators } from './calculators';
+import { manifest as comicToPdf } from './comic-to-pdf';
 import { manifest as compressHub } from './compress-hub';
 import { manifest as compressTarget } from './compress-target';
 import { manifest as currencyConvert } from './currency-convert';
 import { manifest as docScan } from './doc-scan';
+import { manifest as docViewer } from './doc-viewer';
+import { manifest as ebookReader } from './ebook-reader';
+import { manifest as epubToPdf } from './epub-to-pdf';
+import { manifest as excelToPdf } from './excel-to-pdf';
 import { manifest as fileEncrypt } from './file-encrypt';
 import { manifest as imageCollage } from './image-collage';
 import { manifest as imageCompress } from './image-compress';
@@ -25,6 +30,7 @@ import { manifest as imagePresets } from './image-presets';
 import { manifest as imageResize } from './image-resize';
 import { manifest as imageToText } from './image-to-text';
 import { manifest as imagesToPdf } from './images-to-pdf';
+import { manifest as markdownToPdf } from './markdown-to-pdf';
 import { manifest as pdfCompress } from './pdf-compress';
 import { manifest as pdfEdit } from './pdf-edit';
 import { manifest as pdfForms } from './pdf-forms';
@@ -38,7 +44,9 @@ import { manifest as pdfStamp } from './pdf-stamp';
 import { manifest as pdfSign } from './pdf-sign';
 import { manifest as pdfToImages } from './pdf-to-images';
 import { manifest as pdfToText } from './pdf-to-text';
+import { manifest as pdfViewer } from './pdf-viewer';
 import { manifest as qrCode } from './qr-code';
+import { manifest as sheetViewer } from './sheet-viewer';
 import { manifest as textToPdf } from './text-to-pdf';
 import { manifest as unitConvert } from './unit-convert';
 import { manifest as textTools } from './text-tools';
@@ -52,6 +60,7 @@ import { manifest as videoSpeed } from './video-speed';
 import { manifest as videoToMp3 } from './video-to-mp3';
 import { manifest as videoTrim } from './video-trim';
 import { manifest as voiceRecorder } from './voice-recorder';
+import { manifest as wordToPdf } from './word-to-pdf';
 import { manifest as zipTools } from './zip-tools';
 
 export const TOOLS: readonly ToolManifest[] = [
@@ -72,6 +81,15 @@ export const TOOLS: readonly ToolManifest[] = [
   videoFrame,
   videoGif,
   videoDownload,
+  pdfViewer,
+  ebookReader,
+  docViewer,
+  sheetViewer,
+  excelToPdf,
+  wordToPdf,
+  epubToPdf,
+  markdownToPdf,
+  comicToPdf,
   pdfMerge,
   pdfSplit,
   pdfToImages,

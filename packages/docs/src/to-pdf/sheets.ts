@@ -13,7 +13,8 @@ export type SheetPdfOptions = {
   headerRow: boolean;
   /** Indexes of the sheets to include (all when left out). */
   sheets?: number[];
-  onProgress?: (fraction: number) => void;
+  /** Awaited, so callers on the UI thread can yield here to repaint. */
+  onProgress?: (fraction: number) => void | Promise<void>;
   signal?: { aborted: boolean };
 };
 
@@ -109,7 +110,7 @@ export async function sheetsToPdf(
         w.drawLine(line, w.left, size, size * 1.4, GREY);
       }
     }
-    opts.onProgress?.((n + 1) / picked.length);
+    await opts.onProgress?.((n + 1) / picked.length);
   }
 
   const doc = w.finish(title);

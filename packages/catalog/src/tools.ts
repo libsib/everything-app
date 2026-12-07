@@ -301,7 +301,7 @@ const TOOL_LIST = [
   {
     id: 'pdf-viewer',
     title: 'PDF viewer',
-    description: 'Read PDFs: zoom, jump to a page, search the text',
+    description: 'Read PDFs: zoom, jump to a page, pick up where you left off',
     category: 'docs',
     icon: 'file-eye-outline',
     keywords: ['pdf', 'read', 'open', 'view', 'reader', 'viewer', 'zoom', 'search', 'pages'],

@@ -6,6 +6,9 @@ import { ViewerHeader } from './ViewerHeader';
 
 /** In full screen the toolbar fades out after this long without mouse, touch or keys. */
 const IDLE_MS = 3000;
+/** The full-screen toolbar keeps the site's colours, so its controls read on any reader theme. */
+const BAR_CLASS =
+  'rounded-lg bg-white px-2 py-1 text-zinc-900 shadow-sm dark:bg-zinc-900 dark:text-zinc-100';
 
 type Props = {
   title: string;
@@ -70,7 +73,7 @@ export function ReaderFrame({
       {active ? null : <ViewerHeader title={title} subtitle={subtitle} onClose={onClose} />}
       {active ? null : extra}
       <div
-        className={`flex flex-wrap items-center gap-x-4 gap-y-2 transition-opacity duration-300 focus-within:opacity-100 ${hidden ? 'opacity-0' : ''}`}
+        className={`flex flex-wrap items-center gap-x-4 gap-y-2 transition-opacity duration-300 focus-within:opacity-100 ${active ? BAR_CLASS : ''} ${hidden ? 'opacity-0' : ''}`}
       >
         {active ? (
           <span className="min-w-0 max-w-60 truncate text-sm font-medium" title={title}>

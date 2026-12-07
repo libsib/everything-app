@@ -15,8 +15,8 @@ export type DocPdfOptions = {
   pageSize: PageSize;
   textSize: TextSize;
   convertImage?: ImageConverter;
-  /** Called with 0..1 as sections are laid out. */
-  onProgress?: (fraction: number) => void;
+  /** Called with 0..1 as sections are laid out; awaited, so UI-thread callers can yield here. */
+  onProgress?: (fraction: number) => void | Promise<void>;
   /** Checked between sections; throw to cancel. */
   signal?: { aborted: boolean };
 };
@@ -204,7 +204,7 @@ async function comicToPdf(doc: Doc, opts: DocPdfOptions): Promise<DocPdf> {
       const page = w.doc.addPage([img.width * scale, img.height * scale]);
       page.drawImage(img, { x: 0, y: 0, width: img.width * scale, height: img.height * scale });
     }
-    opts.onProgress?.((i + 1) / doc.sections.length);
+    await opts.onProgress?.((i + 1) / doc.sections.length);
   }
   if (w.doc.getPageCount() === 0) throw new Error('None of the pages could be read.');
   w.doc.setTitle(doc.title);
@@ -251,7 +251,7 @@ export async function docToPdf(doc: Doc, opts: DocPdfOptions): Promise<DocPdf> {
       }
       await drawBlock(w, block, size, images);
     }
-    opts.onProgress?.((i + 1) / doc.sections.length);
+    await opts.onProgress?.((i + 1) / doc.sections.length);
   }
 
   const pdf = w.finish(doc.title, doc.author);
