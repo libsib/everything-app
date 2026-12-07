@@ -75,6 +75,7 @@ export async function sheetsToPdf(
     const widths = columnWidths(w, sheet.rows, size, w.contentWidth, {
       max: Math.min(260, w.contentWidth),
       fit: false,
+      boldFirstRow: opts.headerRow,
     });
     const groups = groupColumns(widths, w.contentWidth);
     for (const [g, cols] of groups.entries()) {

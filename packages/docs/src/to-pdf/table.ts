@@ -22,14 +22,14 @@ export function columnWidths(
   rows: readonly string[][],
   size: number,
   available: number,
-  { min = 28, max = 220, fit = true } = {},
+  { min = 28, max = 220, fit = true, boldFirstRow = false } = {},
 ): number[] {
   const cols = Math.max(0, ...rows.map((r) => r.length));
   const widths: number[] = new Array<number>(cols).fill(min);
-  const font = w.fonts.regular;
   // Sampling keeps this fast on 20 000-row sheets; the first rows usually set the shape.
   const sample = rows.length > 400 ? [...rows.slice(0, 300), ...rows.slice(-100)] : rows;
-  for (const r of sample) {
+  for (const [n, r] of sample.entries()) {
+    const font = boldFirstRow && n === 0 ? w.fonts.bold : w.fonts.regular;
     r.forEach((cell, i) => {
       if (!cell) return;
       const text = w.clean(cell.length > 80 ? cell.slice(0, 80) : cell);

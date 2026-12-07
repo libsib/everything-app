@@ -2,7 +2,7 @@
 import { rgb, type PDFDocument, type PDFImage } from '@everything/pdf';
 
 import { runsText, type Block, type Doc, type Resource } from '../model';
-import { drawTable } from './table';
+import { columnWidths, drawTable } from './table';
 import { BODY_PT, GREY, LIGHT, RULE, Writer, type PageSize, type TextSize } from './writer';
 
 /**
@@ -138,7 +138,12 @@ async function drawBlock(w: Writer, b: Block, size: number, images: Images) {
     }
     case 'table':
       w.gap(size * 0.3);
-      drawTable(w, b.rows, { size: size * 0.85, header: b.header, repeatHeader: true });
+      drawTable(w, b.rows, {
+        size: size * 0.85,
+        header: b.header,
+        repeatHeader: true,
+        widths: columnWidths(w, b.rows, size * 0.85, w.contentWidth, { boldFirstRow: b.header }),
+      });
       w.y -= size * 0.7;
       return;
     case 'image': {
