@@ -74,7 +74,7 @@ function PrivacyPage() {
         <p>
           The one browser tool that goes online is the <strong>Currency converter</strong>: it
           downloads ECB exchange rates from the Frankfurter API, like the app. The amounts you type
-          stay in the page. Three tools keep something in your browser’s storage, on your device
+          stay in the page. A few tools keep something in your browser’s storage, on your device
           only:
         </p>
         <ul className="list-disc space-y-2 pl-5">
@@ -84,6 +84,13 @@ function PrivacyPage() {
             the <strong>Voice recorder</strong> keeps your recordings in the browser’s IndexedDB so
             they survive a reload. They are never uploaded. Delete them one by one or with “Delete
             all” in the tool; clearing this site’s data in your browser removes them too.
+          </li>
+          <li>
+            the <strong>PDF viewer</strong>, <strong>Ebook reader</strong>,{' '}
+            <strong>Document viewer</strong> and <strong>Spreadsheet viewer</strong> keep the last
+            10 files you opened (up to 200 MB) and where you stopped reading in IndexedDB, so you
+            can reopen them. They are never uploaded. “Clear recent” in each viewer removes them.
+            The readers also remember your text size and theme (local storage).
           </li>
         </ul>
         <p>

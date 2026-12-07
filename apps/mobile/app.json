@@ -22,7 +22,57 @@
         "monochromeImage": "./assets/android-icon-monochrome.png"
       },
       "predictiveBackGestureEnabled": false,
-      "package": "com.everythingapp.app"
+      "package": "com.everythingapp.app",
+      "intentFilters": [
+        {
+          "action": "VIEW",
+          "category": ["DEFAULT"],
+          "data": [
+            {
+              "scheme": "content"
+            },
+            {
+              "scheme": "file"
+            },
+            {
+              "mimeType": "application/pdf"
+            },
+            {
+              "mimeType": "application/epub+zip"
+            },
+            {
+              "mimeType": "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+            },
+            {
+              "mimeType": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+            },
+            {
+              "mimeType": "application/vnd.ms-excel"
+            },
+            {
+              "mimeType": "application/vnd.oasis.opendocument.spreadsheet"
+            },
+            {
+              "mimeType": "text/csv"
+            },
+            {
+              "mimeType": "text/comma-separated-values"
+            },
+            {
+              "mimeType": "text/markdown"
+            },
+            {
+              "mimeType": "text/x-markdown"
+            },
+            {
+              "mimeType": "application/vnd.comicbook+zip"
+            },
+            {
+              "mimeType": "application/x-cbz"
+            }
+          ]
+        }
+      ]
     },
     "web": {
       "favicon": "./assets/favicon.png"
@@ -40,6 +90,17 @@
               "video/*",
               "image/*",
               "audio/*",
+              "application/epub+zip",
+              "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+              "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+              "application/vnd.ms-excel",
+              "application/vnd.oasis.opendocument.spreadsheet",
+              "text/csv",
+              "text/comma-separated-values",
+              "text/markdown",
+              "text/x-markdown",
+              "application/vnd.comicbook+zip",
+              "application/x-cbz",
               "application/octet-stream"
             ],
             "multipleShareMimeTypes": ["application/pdf", "image/*"]

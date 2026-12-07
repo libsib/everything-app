@@ -6,6 +6,7 @@ import { useIncomingShare } from 'expo-sharing';
 import { StatusBar } from 'expo-status-bar';
 import { useMemo, useState } from 'react';
 import { Alert } from 'react-native';
+import { fileKindOf, type FileKind } from '@everything/docs';
 
 import { persistSharedFile } from '@/core/media';
 import { AppPrefsProvider, useAppPrefs } from '@/core/prefs';
@@ -13,7 +14,19 @@ import type { ToolManifest } from '@/core/types/tool';
 import { categoryTone, ShareChooserModal, useTheme } from '@/core/ui';
 import { TOOLS } from '@/features/registry';
 
-type ShareKind = 'url' | 'video' | 'pdf' | 'image' | 'audio' | 'zip' | 'file';
+type ShareKind =
+  | 'url'
+  | 'video'
+  | 'pdf'
+  | 'image'
+  | 'audio'
+  | 'zip'
+  | 'epub'
+  | 'cbz'
+  | 'docx'
+  | 'markdown'
+  | 'sheet'
+  | 'file';
 
 const TOOL_IDS_BY_KIND: Record<ShareKind, readonly string[]> = {
   url: ['video-download'],
@@ -32,6 +45,7 @@ const TOOL_IDS_BY_KIND: Record<ShareKind, readonly string[]> = {
     'file-encrypt',
   ],
   pdf: [
+    'pdf-viewer',
     'pdf-merge',
     'pdf-split',
     'pdf-to-images',
@@ -63,9 +77,30 @@ const TOOL_IDS_BY_KIND: Record<ShareKind, readonly string[]> = {
   ],
   audio: ['audio-volume', 'audio-compress', 'audio-cut', 'audio-convert', 'file-encrypt'],
   zip: ['zip-tools', 'file-encrypt'],
+  epub: ['ebook-reader', 'epub-to-pdf', 'file-encrypt'],
+  cbz: ['ebook-reader', 'comic-to-pdf', 'file-encrypt'],
+  docx: ['doc-viewer', 'word-to-pdf', 'file-encrypt'],
+  // Markdown, HTML and plain text files.
+  markdown: ['doc-viewer', 'markdown-to-pdf', 'file-encrypt'],
+  sheet: ['sheet-viewer', 'excel-to-pdf', 'file-encrypt'],
   // Anything else (e.g. an encrypted .enc file) can still be encrypted or decrypted.
   file: ['file-encrypt'],
 };
+
+/** Share kinds of the files the document tools open (PDFs keep their own list). */
+const DOC_SHARE_KIND: Partial<Record<FileKind, ShareKind>> = {
+  pdf: 'pdf',
+  epub: 'epub',
+  cbz: 'cbz',
+  docx: 'docx',
+  markdown: 'markdown',
+  html: 'markdown',
+  text: 'markdown',
+  sheet: 'sheet',
+};
+
+// Files opened from other apps land on /open; keep home underneath so Back goes there.
+export const unstable_settings = { anchor: 'index' };
 
 function extractUrl(text: string): string | null {
   const match = /https?:\/\/\S+/i.exec(text.trim());
@@ -104,6 +139,8 @@ function RootLayoutContent() {
     const mime = (filePayloads[0].contentMimeType ?? filePayloads[0].mimeType ?? '').toLowerCase();
     const name = (filePayloads[0].originalName ?? filePayloads[0].value ?? '').toLowerCase();
     const cType = filePayloads[0].contentType;
+    const docKind = fileKindOf(name, mime);
+    const docShare = docKind ? DOC_SHARE_KIND[docKind] : undefined;
 
     const isZip =
       mime === 'application/zip' ||
@@ -111,8 +148,9 @@ function RootLayoutContent() {
       name.endsWith('.zip');
 
     let kind: ShareKind;
-    if (isZip) kind = 'zip';
-    else if (mime === 'application/pdf' || name.endsWith('.pdf')) kind = 'pdf';
+    // Before zip: EPUB, Word, xlsx and CBZ files are zip archives inside.
+    if (docShare) kind = docShare;
+    else if (isZip) kind = 'zip';
     else if (cType === 'video' || mime.startsWith('video/')) kind = 'video';
     else if (cType === 'image' || mime.startsWith('image/')) kind = 'image';
     else if (cType === 'audio' || mime.startsWith('audio/')) kind = 'audio';

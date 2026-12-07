@@ -1,5 +1,5 @@
 /** `general` holds cross-media tools (e.g. the compress hub); it is shown as "Utilities". */
-export type ToolCategory = 'general' | 'video' | 'audio' | 'pdf' | 'image';
+export type ToolCategory = 'general' | 'docs' | 'video' | 'audio' | 'pdf' | 'image';
 
 export type ToolPlatform = 'android' | 'ios' | 'web';
 

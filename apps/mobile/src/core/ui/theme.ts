@@ -57,6 +57,10 @@ export function categoryTone(t: Theme, category: ToolCategory): CategoryTone {
       return t.isDark
         ? { fg: '#60A5FA', bg: 'rgba(96, 165, 250, 0.15)' }
         : { fg: '#1D4ED8', bg: 'rgba(29, 78, 216, 0.10)' };
+    case 'docs':
+      return t.isDark
+        ? { fg: '#38BDF8', bg: 'rgba(56, 189, 248, 0.15)' }
+        : { fg: '#0369A1', bg: 'rgba(3, 105, 161, 0.10)' };
     case 'pdf':
       return t.isDark
         ? { fg: '#FB7185', bg: 'rgba(251, 113, 133, 0.15)' }

@@ -42,6 +42,21 @@ Legend: ✅ shipped · 🔀 PR open · 🛠 next up · 💡 idea
 | ✅     | **Photo info & privacy**          | Image     | See a photo's hidden details (camera, date, location) and remove them before sharing.             |
 | ✅     | **Currency converter**            | Utilities | 30+ currencies from European Central Bank daily rates; last rates cached for offline use.         |
 
+## Next — documents (🔀 single PR, `feat/documents`)
+
+Open and convert everyday documents on the device. Book and web HTML is read only for its structure and drawn as plain blocks, so a file's scripts never run and nothing loads from the internet.
+
+| Status | Item                              | What                                                                                                  |
+| ------ | --------------------------------- | ----------------------------------------------------------------------------------------------------- |
+| 🔀     | **PDF viewer**                    | Scroll, zoom, jump to page, search (web), remembers the last page.                                    |
+| 🔀     | **Ebook reader**                  | EPUB and CBZ comics: chapters, font size, light/dark/sepia, remembers where you stopped.              |
+| 🔀     | **Document viewer**               | Word (.docx), Markdown, HTML and text files.                                                          |
+| 🔀     | **Spreadsheet viewer**            | xlsx, xls, ods, csv: sheet tabs, grid with row and column labels.                                     |
+| 🔀     | **Excel to PDF**                  | Sheets as tables; wide sheets continue by columns; header row repeated on each page.                  |
+| 🔀     | **Word / EPUB / Markdown to PDF** | Real, selectable text; EPUB chapters become bookmarks. Latin text only (standard PDF fonts).          |
+| 🔀     | **Comic to PDF**                  | CBZ → one page per image.                                                                             |
+| 🔀     | **Open with Everything**          | Android: open PDF, EPUB, Word, Excel, CSV, Markdown and CBZ files from other apps; recent files list. |
+
 ## v0.12.0 — monorepo, shared packages, website (shipped)
 
 | Status | Item                                                                                                                                  | What                                                                                                                                                                                     |
