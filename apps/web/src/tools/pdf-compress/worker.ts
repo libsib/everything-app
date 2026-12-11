@@ -1,10 +1,13 @@
-/// Re-encodes JPEG photos in one or more PDFs (`compressPdfImages`) with the browser's codec.
+/// Re-encodes embedded images + optimizes PDF structure, or builds flattened PDFs from rendered pages.
 import {
+  appendRasterizedPage,
   compressPdfImages,
   LEVELS,
+  PDFDocument,
   savePdfBytes,
   type CompressLevel,
   type CompressStats,
+  type RasterizedPageInput,
 } from '@everything/pdf';
 import { buildStoredZip, dedupeNames, ZIP_MIME } from '@everything/zip';
 
@@ -18,14 +21,33 @@ export type BatchCompressInput = {
   password?: string;
 };
 
-export type CompressJob = {
-  files: BatchCompressInput[];
-  level: CompressLevel;
+export type RasterCompressInput = {
+  fileName: string;
+  beforeBytes: number;
+  pages: RasterizedPageInput[];
 };
 
+export type CompressJob =
+  | { kind?: 'optimize'; files: BatchCompressInput[]; level: CompressLevel }
+  | { kind: 'rasterize'; files: RasterCompressInput[] };
+
 export type BatchItemResult =
-  | { kind: 'done'; fileName: string; beforeBytes: number; stats: CompressStats; blob: Blob }
-  | { kind: 'compact'; fileName: string; beforeBytes: number; stats: CompressStats }
+  | {
+      kind: 'done';
+      fileName: string;
+      beforeBytes: number;
+      stats: CompressStats;
+      pageCount?: number;
+      flattened?: boolean;
+      blob: Blob;
+    }
+  | {
+      kind: 'compact';
+      fileName: string;
+      beforeBytes: number;
+      stats: CompressStats;
+      flattened?: boolean;
+    }
   | { kind: 'needs-password'; fileName: string; wrongPassword: boolean }
   | { kind: 'error'; fileName: string; message: string };
 
@@ -36,19 +58,80 @@ export type BatchCompressResult = {
   zip?: PdfOutput;
 };
 
-serveWorkerJob<CompressJob, BatchCompressResult, number>(async ({ files, level }, progress) => {
+async function packZipIfMultiple(packed: PdfOutput[]): Promise<PdfOutput | undefined> {
+  if (packed.length < 2) return undefined;
+  const names = dedupeNames(packed.map((p) => p.name));
+  const entries = await Promise.all(
+    packed.map(async (p, idx) => ({
+      name: names[idx],
+      bytes: new Uint8Array(await p.blob.arrayBuffer()),
+    })),
+  );
+  const bytes = buildStoredZip(entries);
+  return {
+    name: 'compressed-pdfs.zip',
+    blob: new Blob([bytes as Uint8Array<ArrayBuffer>], { type: ZIP_MIME }),
+  };
+}
+
+serveWorkerJob<CompressJob, BatchCompressResult, number>(async (job, progress) => {
   const items: BatchItemResult[] = [];
   const packed: PdfOutput[] = [];
-  const preset = LEVELS[level];
 
-  for (const [index, entry] of files.entries()) {
-    const startFraction = index / files.length;
-    const span = 1 / files.length;
+  if (job.kind === 'rasterize') {
+    for (const [index, entry] of job.files.entries()) {
+      const startFraction = index / job.files.length;
+      const span = 1 / job.files.length;
+      try {
+        const outDoc = await PDFDocument.create();
+        for (const [pIdx, page] of entry.pages.entries()) {
+          await appendRasterizedPage(outDoc, page);
+          progress(startFraction + ((pIdx + 1) / Math.max(1, entry.pages.length)) * span);
+        }
+        const blob = pdfBlob(await savePdfBytes(outDoc));
+        const emptyStats: CompressStats = { images: 0, recompressed: 0, optimized: 0 };
+        if (blob.size < entry.beforeBytes) {
+          items.push({
+            kind: 'done',
+            fileName: entry.fileName,
+            beforeBytes: entry.beforeBytes,
+            stats: emptyStats,
+            pageCount: entry.pages.length,
+            flattened: true,
+            blob,
+          });
+          packed.push({ name: `${baseName(entry.fileName)}-compressed.pdf`, blob });
+        } else {
+          items.push({
+            kind: 'compact',
+            fileName: entry.fileName,
+            beforeBytes: entry.beforeBytes,
+            stats: emptyStats,
+            flattened: true,
+          });
+        }
+      } catch (e) {
+        items.push({
+          kind: 'error',
+          fileName: entry.fileName,
+          message: e instanceof Error ? e.message : 'Compression failed',
+        });
+      }
+      progress((index + 1) / job.files.length);
+    }
+
+    return { items, zip: await packZipIfMultiple(packed) };
+  }
+
+  const preset = LEVELS[job.level];
+  for (const [index, entry] of job.files.entries()) {
+    const startFraction = index / job.files.length;
+    const span = 1 / job.files.length;
 
     try {
       const doc = await openPdf(entry.file, entry.password);
       if (needsPassword(doc)) {
-        if (files.length === 1) {
+        if (job.files.length === 1) {
           return {
             items: [
               {
@@ -65,22 +148,13 @@ serveWorkerJob<CompressJob, BatchCompressResult, number>(async ({ files, level }
           fileName: entry.file.name,
           wrongPassword: doc.wrongPassword,
         });
-        progress((index + 1) / files.length);
+        progress((index + 1) / job.files.length);
         continue;
       }
 
       const stats = await compressPdfImages(doc, preset, reencodePdfJpeg, (p) =>
         progress(startFraction + p * span),
       );
-      if (stats.recompressed === 0) {
-        items.push({
-          kind: 'compact',
-          fileName: entry.file.name,
-          beforeBytes: entry.file.size,
-          stats,
-        });
-        continue;
-      }
 
       const blob = pdfBlob(await savePdfBytes(doc));
       if (blob.size < entry.file.size) {
@@ -108,23 +182,8 @@ serveWorkerJob<CompressJob, BatchCompressResult, number>(async ({ files, level }
         message: e instanceof Error ? e.message : 'Compression failed',
       });
     }
+    progress((index + 1) / job.files.length);
   }
 
-  let zip: PdfOutput | undefined;
-  if (packed.length >= 2) {
-    const names = dedupeNames(packed.map((p) => p.name));
-    const entries = await Promise.all(
-      packed.map(async (p, idx) => ({
-        name: names[idx],
-        bytes: new Uint8Array(await p.blob.arrayBuffer()),
-      })),
-    );
-    const bytes = buildStoredZip(entries);
-    zip = {
-      name: 'compressed-pdfs.zip',
-      blob: new Blob([bytes as Uint8Array<ArrayBuffer>], { type: ZIP_MIME }),
-    };
-  }
-
-  return { items, zip };
+  return { items, zip: await packZipIfMultiple(packed) };
 });

@@ -106,15 +106,32 @@ function chunk(type: string, data: Uint8Array): Uint8Array {
 
 const SIGNATURE = new Uint8Array([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]);
 
+/** Prefixes every row with filter type 0 (None) without trying adaptive filters. */
+function unfilteredRows(
+  pixels: Uint8Array,
+  width: number,
+  height: number,
+  bpp: number,
+): Uint8Array {
+  const stride = width * bpp;
+  const out = new Uint8Array((stride + 1) * height);
+  for (let y = 0; y < height; y++) {
+    out.set(pixels.subarray(y * stride, (y + 1) * stride), y * (stride + 1) + 1);
+  }
+  return out;
+}
+
 /**
  * Encodes 8-bit pixels (row-major, `channels` interleaved samples per pixel) as a PNG file.
  * `channels`: 1 = gray, 2 = gray+alpha, 3 = RGB, 4 = RGBA.
+ * Pass `{ fast: true }` for temporary handoffs where size doesn't matter.
  */
 export function encodePng(
   width: number,
   height: number,
   channels: PngChannels,
   pixels: Uint8Array,
+  options?: { fast?: boolean },
 ): Uint8Array {
   if (!Number.isInteger(width) || !Number.isInteger(height) || width < 1 || height < 1) {
     throw new Error(`Invalid PNG size ${width}x${height}`);
@@ -129,7 +146,9 @@ export function encodePng(
   ihdr[9] = COLOR_TYPE[channels];
   // [10] compression, [11] filter method, [12] interlace: all 0
 
-  const idat = zlibSync(filterImage(pixels, width, height, channels), { level: 6 });
+  const idat = options?.fast
+    ? zlibSync(unfilteredRows(pixels, width, height, channels), { level: 0 })
+    : zlibSync(filterImage(pixels, width, height, channels), { level: 6 });
   const parts = [
     SIGNATURE,
     chunk('IHDR', ihdr),

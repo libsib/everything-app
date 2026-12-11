@@ -541,7 +541,7 @@ const TOOL_LIST = [
   {
     id: 'pdf-compress',
     title: 'Compress PDF',
-    description: 'Shrink PDFs with photos or scans',
+    description: 'Optimize photos, streams or flatten pages',
     category: 'pdf',
     icon: 'file-download-outline',
     keywords: ['shrink', 'size', 'reduce', 'email', 'scan', 'smaller'],

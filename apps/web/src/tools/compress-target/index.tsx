@@ -6,13 +6,13 @@ import {
   UNIT_OPTIONS,
   type SizeUnit,
 } from '@everything/media/compress-target';
+import { RASTER_TARGET_PASSES } from '@everything/pdf/compress/presets';
 import { formatBytes, percentSaved } from '@everything/shared';
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 
 import { Icon } from '../../components/Icon';
 import { HeicNote } from '../../components/image/ImageResults';
-import { JobProgress, DownloadCard } from '../../components/pdf';
-import { PasswordPrompt } from '../../components/pdf';
+import { DownloadCard, JobProgress, PasswordPrompt } from '../../components/pdf';
 import {
   Button,
   Card,
@@ -24,8 +24,10 @@ import {
   TextInput,
 } from '../../components/ui';
 import { isHeicFile } from '../../lib/imageFiles';
-import { useWorkerJob } from '../../lib/useWorkerJob';
-import type { TargetJob, TargetResult } from './lib/types';
+import { useWorkerJob, type JobStatus } from '../../lib/useWorkerJob';
+import { JobCancelledError, runWorkerJob } from '../../lib/workerJob';
+import { renderPdfPages } from '../pdf-compress/lib/flattenPages';
+import type { PdfTargetJob, TargetDone, TargetJob, TargetResult } from './lib/types';
 
 const createImageWorker = () =>
   new Worker(new URL('./image.worker.ts', import.meta.url), {
@@ -49,25 +51,115 @@ export default function CompressTargetTool() {
   const [unit, setUnit] = useState<SizeUnit>('KB');
   const [password, setPassword] = useState<string | undefined>(undefined);
   const imageTask = useWorkerJob<TargetJob, TargetResult, number>(createImageWorker);
-  const pdfTask = useWorkerJob<TargetJob, TargetResult, number>(createPdfWorker);
+  const [pdfStatus, setPdfStatus] = useState<JobStatus<TargetResult, number>>({ state: 'idle' });
+  const pdfAbort = useRef<AbortController | null>(null);
+
+  useEffect(() => () => pdfAbort.current?.abort(), []);
 
   const kind = file ? detectTargetKind(file.name, file.type) : null;
-  const task = kind === 'pdf' ? pdfTask : imageTask;
-  const { busy, status } = task;
+  const status = kind === 'pdf' ? pdfStatus : imageTask.status;
+  const busy = status.state === 'running';
   const targetBytes = parseTargetBytes(rawValue, unit);
   const invalid = rawValue.trim() !== '' && targetBytes === null;
   const alreadyUnder = !!file && targetBytes !== null && file.size <= targetBytes;
   const supported = kind === 'image' || kind === 'pdf';
 
+  const cancelPdf = () => {
+    pdfAbort.current?.abort();
+    pdfAbort.current = null;
+    setPdfStatus({ state: 'idle' });
+  };
+
   const reset = () => {
     imageTask.cancel();
-    pdfTask.cancel();
+    cancelPdf();
+  };
+
+  const runPdf = async (pickedFile: File, target: number, pw?: string) => {
+    pdfAbort.current?.abort();
+    const controller = new AbortController();
+    pdfAbort.current = controller;
+    const isCurrent = () => pdfAbort.current === controller;
+    setPdfStatus({ state: 'running', progress: null });
+
+    try {
+      const first = await runWorkerJob<PdfTargetJob, TargetResult, number>(
+        createPdfWorker,
+        { kind: 'optimize', file: pickedFile, targetBytes: target, password: pw },
+        {
+          signal: controller.signal,
+          onProgress: (p) => {
+            if (isCurrent()) setPdfStatus({ state: 'running', progress: p * 0.5 });
+          },
+        },
+      );
+      if (!isCurrent()) return;
+
+      if (first.kind === 'needs-password' || first.hitTarget) {
+        pdfAbort.current = null;
+        setPdfStatus({ state: 'done', result: first });
+        return;
+      }
+
+      // If lossless + image passes couldn't hit the target, fall back to flattening pages.
+      let best: TargetDone = first;
+      for (const [passIdx, pass] of RASTER_TARGET_PASSES.entries()) {
+        const base = 0.5 + (passIdx / RASTER_TARGET_PASSES.length) * 0.5;
+        const span = 0.5 / RASTER_TARGET_PASSES.length;
+        const pages = await renderPdfPages(pickedFile, {
+          maxWidth: pass.maxWidth,
+          quality: pass.quality,
+          password: pw,
+          signal: controller.signal,
+          onProgress: (p) => {
+            if (isCurrent()) setPdfStatus({ state: 'running', progress: base + p * span * 0.85 });
+          },
+        });
+        const transfer = pages.map((p) => p.jpeg.buffer);
+        const rasterRes = await runWorkerJob<PdfTargetJob, TargetResult, number>(
+          createPdfWorker,
+          {
+            kind: 'build-raster',
+            fileName: pickedFile.name,
+            beforeBytes: pickedFile.size,
+            targetBytes: target,
+            pages,
+          },
+          { signal: controller.signal, transfer },
+        );
+        if (!isCurrent()) return;
+        if (rasterRes.kind === 'done') {
+          if (rasterRes.output && (!best.output || rasterRes.afterBytes < best.afterBytes)) {
+            best = rasterRes;
+          }
+          if (rasterRes.hitTarget) {
+            pdfAbort.current = null;
+            setPdfStatus({ state: 'done', result: rasterRes });
+            return;
+          }
+        }
+      }
+
+      pdfAbort.current = null;
+      setPdfStatus({ state: 'done', result: best });
+    } catch (e) {
+      if (e instanceof JobCancelledError || controller.signal.aborted || !isCurrent()) return;
+      pdfAbort.current = null;
+      setPdfStatus({
+        state: 'error',
+        message: e instanceof Error && e.message ? e.message : 'Could not compress this PDF.',
+      });
+    }
   };
 
   const run = (pw = password) => {
     if (!file || targetBytes === null || !supported) return;
     setPassword(pw);
-    void task.run({ file, targetBytes, password: pw });
+    if (kind === 'pdf') {
+      void runPdf(file, targetBytes, pw);
+    } else {
+      void imageTask.run({ file, targetBytes, password: pw });
+    }
   };
 
   const presets = TARGET_PRESETS.map((p) => ({
@@ -185,7 +277,7 @@ export default function CompressTargetTool() {
             <JobProgress
               label={`Compressing ${KIND_LABEL[kind].toLowerCase()}…`}
               value={status.state === 'running' ? status.progress : null}
-              onCancel={task.cancel}
+              onCancel={kind === 'pdf' ? cancelPdf : imageTask.cancel}
             />
           ) : result?.kind !== 'needs-password' ? (
             <Button

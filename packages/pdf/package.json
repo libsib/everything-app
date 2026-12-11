@@ -25,7 +25,7 @@
   },
   "scripts": {
     "typecheck": "tsc --noEmit -p .",
-    "test": "bun test/pdf.check.ts && bun test/extract-images.check.ts && bun test/page-images.check.ts && bun test/edit.check.ts"
+    "test": "bun test/pdf.check.ts && bun test/extract-images.check.ts && bun test/page-images.check.ts && bun test/edit.check.ts && bun test/compress.check.ts"
   },
   "dependencies": {
     "@cantoo/pdf-lib": "^2.11.1",

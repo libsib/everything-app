@@ -132,9 +132,9 @@ export function resolveColorSpace(cs: unknown): ColorModel | null {
 }
 
 /** Reads /Decode: 'default', 'inverted' (gray/RGB [1 0 …]) or 'custom'. */
-function decodeKind(
+export function decodeKind(
   dict: PDFDict,
-  color: ColorModel,
+  color: ColorModel | { kind: 'cmyk' },
   bpc: number,
 ): 'default' | 'inverted' | 'custom' {
   const decode = dict.lookup(N.Decode);
@@ -150,7 +150,7 @@ function decodeKind(
       ? 'default'
       : 'custom';
   }
-  const pairs = color.kind === 'gray' ? 1 : 3;
+  const pairs = color.kind === 'gray' ? 1 : color.kind === 'cmyk' ? 4 : 3;
   if (values.length !== pairs * 2) return 'custom';
   const isPair = (lo: number, hi: number) => values.every((v, i) => v === (i % 2 === 0 ? lo : hi));
   if (isPair(0, 1)) return 'default';
@@ -169,7 +169,7 @@ function lastDecodeParms(dict: PDFDict, filterCount: number): PDFDict | undefine
   return undefined;
 }
 
-function predictorOf(dict: PDFDict, filters: PDFName[]): PredictorParams | null {
+export function predictorOf(dict: PDFDict, filters: PDFName[]): PredictorParams | null {
   const last = filters[filters.length - 1];
   if (last !== N.FlateDecode && last !== N.LZWDecode) return null;
   const parms = lastDecodeParms(dict, filters.length);

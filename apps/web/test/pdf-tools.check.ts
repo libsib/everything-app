@@ -3,12 +3,16 @@
  * the PDF logic itself is tested in packages/pdf).
  * Run: bun run --cwd apps/web test
  */
-import { PDFDocument } from '@everything/pdf';
+import { PDFDocument, PDFName, PDFRawStream } from '@everything/pdf';
 import { unzipSync } from 'fflate';
 
 import { fitLongEdge, turnedSideways } from '../src/lib/canvasJpeg';
 import { openPdf } from '../src/lib/pdf';
 import { baseName, needsPassword, plural } from '../src/lib/pdfFiles';
+import {
+  buildRasterPdfForTarget,
+  compressPdfToTarget,
+} from '../src/tools/compress-target/lib/pdfTarget';
 import { pagesLabel, toItems, zipItems } from '../src/tools/pdf-images/lib/items';
 import { beginStroke, extendStroke, MIN_STEP, nudged } from '../src/tools/pdf-sign/lib/pad';
 import { summarizePages, textStats } from '../src/tools/pdf-to-text/lib/summary';
@@ -175,6 +179,52 @@ await check('nudged clamps to the page', () => {
   const a = nudged({ x: 0.5, y: 0.5 }, 1, -1, 0.02);
   const b = nudged({ x: 0.99, y: 0.01 }, 1, -1, 0.02);
   return Math.abs(a.x - 0.52) < 1e-9 && Math.abs(a.y - 0.48) < 1e-9 && b.x === 1 && b.y === 0;
+});
+
+await check('compressPdfToTarget shrinks uncompressed non-image streams', async () => {
+  const doc = await PDFDocument.create();
+  const page = doc.addPage([400, 400]);
+  const rawContent = new TextEncoder().encode(
+    'BT /F1 12 Tf 10 10 Td (Repeat text) Tj ET\n'.repeat(120),
+  );
+  const streamRef = doc.context.register(PDFRawStream.of(doc.context.obj({}), rawContent));
+  page.node.set(PDFName.of('Contents'), streamRef);
+  const rawPdf = new Blob([
+    (await doc.save({ useObjectStreams: false })) as Uint8Array<ArrayBuffer>,
+  ]);
+  const file = new File([rawPdf], 'text-heavy.pdf', { type: 'application/pdf' });
+  const res = await compressPdfToTarget(
+    { file, targetBytes: Math.floor(file.size / 2) },
+    async () => {
+      throw new Error('should not be called');
+    },
+  );
+  return (
+    res.kind === 'done' && res.output !== null && res.hitTarget && res.afterBytes < file.size / 2
+  );
+});
+
+await check('buildRasterPdfForTarget packs flattened pages and detects hitTarget', async () => {
+  const tinyJpeg = new Uint8Array([
+    0xff, 0xd8, 0xff, 0xe0, 0x00, 0x10, 0x4a, 0x46, 0x49, 0x46, 0x00, 0x01, 0x01, 0x01, 0x00, 0x48,
+    0x00, 0x48, 0x00, 0x00, 0xff, 0xdb, 0x00, 0x43, 0x00, 0x03, 0x02, 0x02, 0x03, 0x02, 0x02, 0x03,
+    0x03, 0x03, 0x03, 0x04, 0x03, 0x03, 0x04, 0x05, 0x08, 0x05, 0x05, 0x04, 0x04, 0x05, 0x0a, 0x07,
+    0x07, 0x06, 0x08, 0x0c, 0x0a, 0x0c, 0x0c, 0x0b, 0x0a, 0x0b, 0x0b, 0x0d, 0x0e, 0x12, 0x10, 0x0d,
+    0x0e, 0x11, 0x0e, 0x0b, 0x0b, 0x10, 0x16, 0x10, 0x11, 0x13, 0x14, 0x15, 0x15, 0x15, 0x0c, 0x0f,
+    0x17, 0x18, 0x16, 0x14, 0x18, 0x12, 0x14, 0x15, 0x14, 0xff, 0xc0, 0x00, 0x0b, 0x08, 0x00, 0x01,
+    0x00, 0x01, 0x01, 0x01, 0x11, 0x00, 0xff, 0xc4, 0x00, 0x14, 0x00, 0x01, 0x00, 0x00, 0x00, 0x00,
+    0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x09, 0xff, 0xc4, 0x00, 0x14,
+    0x10, 0x01, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
+    0x00, 0x00, 0xff, 0xda, 0x00, 0x08, 0x01, 0x01, 0x00, 0x00, 0x3f, 0x00, 0xd2, 0xcf, 0x20, 0xff,
+    0xd9,
+  ]);
+  const res = await buildRasterPdfForTarget({
+    fileName: 'big.pdf',
+    beforeBytes: 500_000,
+    targetBytes: 50_000,
+    pages: [{ widthPt: 595, heightPt: 842, jpeg: tinyJpeg }],
+  });
+  return res.kind === 'done' && res.output !== null && res.hitTarget && res.afterBytes < 50_000;
 });
 
 console.log(`pdf tools: ${passed} checks passed`);

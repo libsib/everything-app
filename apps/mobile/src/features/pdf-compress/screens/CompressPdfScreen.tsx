@@ -1,7 +1,7 @@
 import { Stack, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
-import { Alert, StyleSheet, View } from 'react-native';
-import { LEVEL_OPTIONS, LEVELS, type CompressLevel } from '@everything/pdf';
+import { Alert, StyleSheet, Switch, View } from 'react-native';
+import { LEVEL_OPTIONS, type CompressLevel } from '@everything/pdf';
 import { formatBytes } from '@everything/shared';
 
 import {
@@ -56,6 +56,7 @@ export function CompressPdfScreen() {
   const { shared } = useLocalSearchParams<{ shared?: string }>();
   const [files, setFiles] = useState<PickedFile[]>(() => toPickedFiles(parseSharedFiles(shared)));
   const [level, setLevel] = useState<CompressLevel>('balanced');
+  const [flattenPages, setFlattenPages] = useState(false);
   const [progress, setProgress] = useState(0);
   const [statuses, setStatuses] = useState<Record<string, BatchItemStatus>>({});
   const [zipFile, setZipFile] = useState<OutputFile | null>(null);
@@ -82,7 +83,7 @@ export function CompressPdfScreen() {
     resetResults();
   };
 
-  const run = () => {
+  const run = (flatten = flattenPages) => {
     if (files.length === 0) return;
     const initial: Record<string, BatchItemStatus> = {};
     for (const file of files) initial[file.id] = { status: 'queued' };
@@ -91,7 +92,7 @@ export function CompressPdfScreen() {
     setProgress(0);
 
     task.run(() =>
-      compressBatchPdfs(files, LEVELS[level], setProgress, (fileId, nextStatus) => {
+      compressBatchPdfs(files, level, flatten, setProgress, (fileId, nextStatus) => {
         setStatuses((prev) => ({ ...prev, [fileId]: nextStatus }));
       }),
     );
@@ -113,12 +114,34 @@ export function CompressPdfScreen() {
   const singleFile = files.length === 1 ? files[0] : null;
   const singleItem = result && singleFile ? result.items[singleFile.id] : null;
 
+  const canSuggestFlatten =
+    !!singleFile &&
+    singleItem &&
+    (singleItem.status === 'compact' ||
+      (singleItem.status === 'done' &&
+        singleItem.savedPct < 15 &&
+        singleItem.output.size >= 512 * 1024)) &&
+    !singleItem.flattened;
+
+  const singleDoneSubtitle = (
+    item: Extract<BatchItemStatus, { status: 'done' }>,
+    sizeBefore: number,
+  ) => {
+    const sizes = `${formatBytes(sizeBefore)} → ${formatBytes(item.output.size)}`;
+    if (item.flattened && item.pageCount) return `${sizes} · Flattened ${item.pageCount} pages`;
+    if (item.stats.recompressed > 0) {
+      return `${sizes} · ${item.stats.recompressed} of ${item.stats.images} images compressed`;
+    }
+    return `${sizes} · Optimized PDF streams & structure`;
+  };
+
   return (
     <Screen>
       <Stack.Screen options={{ title: manifest.title }} />
 
       <Text muted>
-        Works best on scanned documents and PDFs with photos. Text-only PDFs are already small.
+        Compresses photos, lossless raster images, and bloated PDF streams while keeping text crisp.
+        Enable page flattening for vector-heavy or stubborn PDFs.
       </Text>
 
       {files.map((file) => {
@@ -186,9 +209,28 @@ export function CompressPdfScreen() {
             disabled={busy}
           />
 
+          <Card>
+            <View style={styles.switchRow}>
+              <View style={styles.switchText}>
+                <Text variant="heading">Flatten pages as images</Text>
+                <Text variant="caption" muted>
+                  Rebuilds pages as compressed images for minimum size (text becomes non-selectable)
+                </Text>
+              </View>
+              <Switch
+                value={flattenPages}
+                disabled={busy}
+                onValueChange={(v) => {
+                  setFlattenPages(v);
+                  resetResults();
+                }}
+              />
+            </View>
+          </Card>
+
           <Button
             label={files.length === 1 ? 'Compress' : `Compress ${files.length} PDFs`}
-            onPress={run}
+            onPress={() => run()}
             loading={busy}
           />
         </>
@@ -196,28 +238,59 @@ export function CompressPdfScreen() {
 
       {busy && (
         <Card>
-          <Text>Compressing images… {Math.round(progress * 100)}%</Text>
+          <Text>
+            {flattenPages ? 'Flattening pages…' : 'Compressing PDF…'} {Math.round(progress * 100)}%
+          </Text>
           <ProgressBar progress={progress} />
         </Card>
       )}
 
-      {/* Single-PDF result (preserves single-PDF UX cleanly) */}
+      {/* Single-PDF result */}
       {result && singleFile && singleItem?.status === 'done' && (
-        <OutputCard
-          title={`${singleItem.savedPct}% smaller`}
-          subtitle={`${formatBytes(singleFile.size)} → ${formatBytes(singleItem.output.size)} · ${singleItem.stats.recompressed} of ${singleItem.stats.images} images compressed`}
-          files={[singleItem.output]}
-          mimeType={PDF_MIME}
-        />
+        <>
+          <OutputCard
+            title={`${singleItem.savedPct}% smaller`}
+            subtitle={singleDoneSubtitle(singleItem, singleFile.size)}
+            files={[singleItem.output]}
+            mimeType={PDF_MIME}
+          />
+          {canSuggestFlatten && (
+            <Card>
+              <Text variant="caption" muted>
+                Still large? Flattening pages can shrink dense vectors or fonts much further.
+              </Text>
+              <Button
+                label="Flatten pages to shrink further"
+                variant="secondary"
+                onPress={() => {
+                  setFlattenPages(true);
+                  run(true);
+                }}
+              />
+            </Card>
+          )}
+        </>
       )}
 
       {result && singleFile && singleItem?.status === 'compact' && (
         <Card>
           <Text>
-            {singleItem.stats.images === 0
-              ? "This PDF has no photos we can compress — it's likely text or vector graphics, which are already compact."
-              : 'Could not make this PDF smaller at this level. Try "Strong".'}
+            {singleItem.flattened
+              ? 'Flattening pages did not shrink this PDF further at this level. Try "Strong".'
+              : singleItem.stats.images === 0
+                ? 'This PDF has no raster photos and its streams are already compact.'
+                : 'Could not make this PDF smaller at this level. Try "Strong" or flatten pages.'}
           </Text>
+          {!singleItem.flattened && (
+            <Button
+              label="Flatten pages as images"
+              variant="secondary"
+              onPress={() => {
+                setFlattenPages(true);
+                run(true);
+              }}
+            />
+          )}
         </Card>
       )}
 
@@ -263,8 +336,8 @@ export function CompressPdfScreen() {
       {result && files.length > 1 && result.compressedOutputs.length === 0 && (
         <Card>
           <Text>
-            None of the selected PDFs could be made smaller at this level. Try &quot;Strong&quot; or
-            check any failed items above.
+            None of the selected PDFs could be made smaller at this level. Try &quot;Strong&quot;,
+            enable page flattening, or check any failed items above.
           </Text>
         </Card>
       )}
@@ -286,4 +359,6 @@ const styles = StyleSheet.create({
     paddingHorizontal: spacing.sm,
     paddingVertical: 3,
   },
+  switchRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
+  switchText: { flex: 1, gap: 2 },
 });
