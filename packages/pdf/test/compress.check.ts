@@ -78,6 +78,12 @@ await check('compresses Flate-wrapped and identity-Decode JPEG images', async ()
   );
   const ref = doc.context.register(stream);
   page.node.set(PDFName.of('Resources'), doc.context.obj({ XObject: { Im1: ref } }));
+  page.node.set(
+    PDFName.of('Contents'),
+    doc.context.register(
+      PDFRawStream.of(doc.context.obj({}), new TextEncoder().encode('q /Im1 Do Q')),
+    ),
+  );
 
   const formats: (string | undefined)[] = [];
   const stats = await compressPdfImages(
@@ -158,6 +164,12 @@ await check(
     page.node.set(
       PDFName.of('Resources'),
       doc.context.obj({ XObject: { Im1: r1, Im2: r2, Im3: r3 } }),
+    );
+    page.node.set(
+      PDFName.of('Contents'),
+      doc.context.register(
+        PDFRawStream.of(doc.context.obj({}), new TextEncoder().encode('/Im1 Do /Im2 Do /Im3 Do')),
+      ),
     );
 
     const seenPngHeaders: number[] = [];
@@ -284,6 +296,12 @@ await check('drops opaque SMask and resizes non-opaque SMask safely even when sh
     PDFName.of('Resources'),
     doc.context.obj({ XObject: { Im1: im1, Im2: im2, Im3: im3 } }),
   );
+  page.node.set(
+    PDFName.of('Contents'),
+    doc.context.register(
+      PDFRawStream.of(doc.context.obj({}), new TextEncoder().encode('/Im1 Do /Im2 Do /Im3 Do')),
+    ),
+  );
 
   let call = 0;
   const stats = await compressPdfImages(
@@ -367,6 +385,51 @@ await check(
     assert(reloaded.getPageCount() === 2, 'reloaded 2 pages');
     const p1c = reloaded.getPage(0).node.Contents();
     assert(p1c instanceof PDFRawStream || p1c instanceof PDFArray, 'valid contents');
+  },
+);
+
+await check(
+  'pruneUnusedPageResources removes unreferenced fallback fonts and drops their streams',
+  async () => {
+    const doc = await PDFDocument.create();
+    const page = doc.addPage([400, 400]);
+
+    const usedFontStream = doc.context.register(
+      PDFRawStream.of(doc.context.obj({ Length1: 200 }), new Uint8Array(200).fill(1)),
+    );
+    const unusedFontStream = doc.context.register(
+      PDFRawStream.of(doc.context.obj({ Subtype: 'OpenType' }), new Uint8Array(20_000).fill(7)),
+    );
+    const usedFont = doc.context.register(
+      doc.context.obj({
+        Type: 'Font',
+        Subtype: 'Type1',
+        FontDescriptor: doc.context.obj({ FontFile2: usedFontStream }),
+      }),
+    );
+    const unusedFont = doc.context.register(
+      doc.context.obj({
+        Type: 'Font',
+        Subtype: 'Type0',
+        FontDescriptor: doc.context.obj({ FontFile3: unusedFontStream }),
+      }),
+    );
+
+    page.node.set(
+      PDFName.of('Resources'),
+      doc.context.obj({ Font: { F1: usedFont, cjk: unusedFont } }),
+    );
+    page.node.set(
+      PDFName.of('Contents'),
+      doc.context.register(
+        PDFRawStream.of(doc.context.obj({}), new TextEncoder().encode('BT /F1 12 Tf (Hi) Tj ET')),
+      ),
+    );
+
+    const stats = optimizePdfStructure(doc);
+    assert(stats.removedUnusedResources >= 1, 'removed unused /cjk font resource');
+    assert(!doc.context.lookup(unusedFontStream), 'pruned unused font stream');
+    assert(!!doc.context.lookup(usedFontStream), 'kept used font stream');
   },
 );
 

@@ -47,6 +47,7 @@ import {
   compressNonImageStreams,
   deduplicateStreams,
   pruneUnreachableObjects,
+  pruneUnusedPageResources,
   stripEditorJunk,
 } from './optimize';
 import type { Level } from './presets';
@@ -278,7 +279,8 @@ export async function compressPdfImages(
   reencode: ReencodeJpeg,
   onProgress: (fraction: number) => void,
 ): Promise<CompressStats> {
-  let optimized = stripEditorJunk(doc) + pruneUnreachableObjects(doc);
+  let optimized =
+    stripEditorJunk(doc) + pruneUnusedPageResources(doc) + pruneUnreachableObjects(doc);
 
   const smaskRefCounts = countSmaskRefs(doc);
   const candidates: [PDFRef, PDFRawStream][] = [];
