@@ -1,27 +1,33 @@
 /**
- * Device side of PDF compression: the JPEG re-encode (expo-image-manipulator via `toJpeg`)
- * and file IO. Which images to touch and how they're swapped in is in '@everything/pdf'.
+ * PDF batch & single-file compression on mobile (delegates image/structure optimization
+ * and optional page rasterization to `@/core/pdf`).
  */
-import { File, Paths } from 'expo-file-system';
-import {
-  compressPdfImages,
-  type CompressStats,
-  type Level,
-  type ReencodeJpeg,
-} from '@everything/pdf';
+import { LEVELS, RASTER_LEVELS, type CompressLevel, type CompressStats } from '@everything/pdf';
 import { percentSaved } from '@everything/shared';
 
-import { baseName, deleteFile, toJpeg, type OutputFile, type PickedFile } from '@/core/media';
-import { errorMessage, loadPdf, savePdf } from '@/core/pdf';
+import { baseName, writeOutput, type OutputFile, type PickedFile } from '@/core/media';
+import { errorMessage, flattenPdfFile, optimizePdfFile } from '@/core/pdf';
 
 export type { CompressStats } from '@everything/pdf';
-export type CompressResult = { output: OutputFile | null; stats: CompressStats };
+export type CompressResult = {
+  output: OutputFile | null;
+  stats: CompressStats;
+  flattened?: boolean;
+  pageCount?: number;
+};
 
 export type BatchItemStatus =
   | { status: 'queued' }
   | { status: 'running' }
-  | { status: 'done'; output: OutputFile; stats: CompressStats; savedPct: number }
-  | { status: 'compact'; stats: CompressStats }
+  | {
+      status: 'done';
+      output: OutputFile;
+      stats: CompressStats;
+      savedPct: number;
+      flattened?: boolean;
+      pageCount?: number;
+    }
+  | { status: 'compact'; stats: CompressStats; flattened?: boolean }
   | { status: 'error'; message: string };
 
 export type BatchPdfResult = {
@@ -32,45 +38,34 @@ export type BatchPdfResult = {
   items: Record<string, BatchItemStatus>;
 };
 
-let tempSeq = 0;
-
-/** Round-trips the JPEG through a cache file, since the image manipulator works on uris. */
-const reencodeJpeg: ReencodeJpeg = async (original, options) => {
-  const temp = new File(Paths.cache, `pdfimg-${Date.now().toString(36)}-${tempSeq++}.jpg`);
-  let jpegUri: string | null = null;
-  try {
-    await temp.write(original);
-    const jpeg = await toJpeg(temp.uri, options);
-    jpegUri = jpeg.uri;
-    const bytes = await new File(jpeg.uri).bytes();
-    return { bytes, width: jpeg.width, height: jpeg.height };
-  } finally {
-    deleteFile(temp.uri);
-    if (jpegUri) deleteFile(jpegUri);
-  }
-};
-
 export async function compressPdf(
   file: PickedFile,
-  level: Level,
+  level: CompressLevel,
+  flatten: boolean,
   onProgress: (fraction: number) => void,
 ): Promise<CompressResult> {
-  const doc = await loadPdf(file.uri);
-  const stats = await compressPdfImages(doc, level, reencodeJpeg, onProgress);
-  if (stats.recompressed === 0) return { output: null, stats };
-
-  const output = await savePdf(doc, `${baseName(file.name)}-compressed.pdf`);
-  if (output.size >= file.size) {
-    deleteFile(output.uri);
-    return { output: null, stats };
+  const outName = `${baseName(file.name)}-compressed.pdf`;
+  if (flatten) {
+    const { bytes, pageCount } = await flattenPdfFile(file.uri, RASTER_LEVELS[level], onProgress);
+    const emptyStats: CompressStats = { images: 0, recompressed: 0, optimized: 0 };
+    if (bytes.length >= file.size) {
+      return { output: null, stats: emptyStats, flattened: true, pageCount };
+    }
+    const output = await writeOutput(outName, bytes);
+    return { output, stats: emptyStats, flattened: true, pageCount };
   }
+
+  const { bytes, stats } = await optimizePdfFile(file.uri, LEVELS[level], onProgress);
+  if (bytes.length >= file.size) return { output: null, stats };
+  const output = await writeOutput(outName, bytes);
   return { output, stats };
 }
 
 /** Sequentially compresses one or more PDFs, reporting overall progress and per-item status. */
 export async function compressBatchPdfs(
   files: readonly PickedFile[],
-  level: Level,
+  level: CompressLevel,
+  flatten: boolean,
   onProgress: (fraction: number) => void,
   onItemUpdate: (fileId: string, status: BatchItemStatus) => void,
 ): Promise<BatchPdfResult> {
@@ -85,7 +80,7 @@ export async function compressBatchPdfs(
     onItemUpdate(file.id, running);
 
     try {
-      const res = await compressPdf(file, level, (fraction) => {
+      const res = await compressPdf(file, level, flatten, (fraction) => {
         onProgress((index + fraction) / files.length);
       });
       if (res.output) {
@@ -95,6 +90,8 @@ export async function compressBatchPdfs(
           output: res.output,
           stats: res.stats,
           savedPct,
+          flattened: res.flattened,
+          pageCount: res.pageCount,
         };
         items[file.id] = doneStatus;
         onItemUpdate(file.id, doneStatus);
@@ -102,7 +99,11 @@ export async function compressBatchPdfs(
         totalBefore += file.size;
         totalAfter += res.output.size;
       } else {
-        const compactStatus: BatchItemStatus = { status: 'compact', stats: res.stats };
+        const compactStatus: BatchItemStatus = {
+          status: 'compact',
+          stats: res.stats,
+          flattened: res.flattened,
+        };
         items[file.id] = compactStatus;
         onItemUpdate(file.id, compactStatus);
         totalBefore += file.size;

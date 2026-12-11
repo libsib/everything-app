@@ -19,6 +19,7 @@ import {
 import { writeOutput, type OutputFile } from '../media/output';
 
 export * from '@everything/pdf';
+export * from './compress';
 export * from './thumbnails';
 export * from './usePdfPreview';
 

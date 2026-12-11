@@ -1,9 +1,14 @@
-import { LEVEL_OPTIONS, type CompressLevel } from '@everything/pdf/compress/presets';
+import { LEVEL_OPTIONS, RASTER_LEVELS, type CompressLevel } from '@everything/pdf/compress/presets';
 import { percentSaved } from '@everything/shared';
 import { useEffect, useRef, useState } from 'react';
 
 import { Icon } from '../../components/Icon';
-import { DownloadCard, JobProgress, PasswordPrompt } from '../../components/pdf';
+import {
+  DownloadCard,
+  JobProgress,
+  PasswordPrompt,
+  PreviewPasswordError,
+} from '../../components/pdf';
 import {
   Button,
   Card,
@@ -12,15 +17,23 @@ import {
   FileDrop,
   formatBytes,
   Segmented,
+  Toggle,
 } from '../../components/ui';
 import { useHandoff } from '../../lib/handoff';
 import { recordWebOutput } from '../../lib/history';
 import { baseName, PDF_ACCEPT } from '../../lib/pdfFiles';
-import { useWorkerJob } from '../../lib/useWorkerJob';
-import type { BatchCompressResult, CompressJob } from './worker';
+import { JobCancelledError, runWorkerJob } from '../../lib/workerJob';
+import { renderPdfPages } from './lib/flattenPages';
+import type { BatchCompressResult, CompressJob, RasterCompressInput } from './worker';
 
 const createWorker = () =>
   new Worker(new URL('./worker.ts', import.meta.url), { type: 'module', name: 'pdf-compress' });
+
+type RunState =
+  | { state: 'idle' }
+  | { state: 'running'; label: string; progress: number | null }
+  | { state: 'done'; result: BatchCompressResult }
+  | { state: 'error'; message: string };
 
 export default function PdfCompressTool() {
   // A PDF handed over by the compress hub opens ready to go.
@@ -28,20 +41,161 @@ export default function PdfCompressTool() {
   const [files, setFiles] = useState<File[]>(() => handed);
   const [password, setPassword] = useState<string | undefined>(undefined);
   const [level, setLevel] = useState<CompressLevel>('balanced');
-  const task = useWorkerJob<CompressJob, BatchCompressResult, number>(createWorker);
-  const { busy, status } = task;
+  const [flattenPages, setFlattenPages] = useState(false);
+  const [status, setStatus] = useState<RunState>({ state: 'idle' });
+  const abortRef = useRef<AbortController | null>(null);
+  const recordedBatchRef = useRef<WeakSet<Blob>>(new WeakSet());
 
-  const run = (pw = password) => {
+  const busy = status.state === 'running';
+
+  useEffect(() => () => abortRef.current?.abort(), []);
+
+  const cancel = () => {
+    abortRef.current?.abort();
+    abortRef.current = null;
+    setStatus({ state: 'idle' });
+  };
+
+  const reset = () => {
+    abortRef.current?.abort();
+    abortRef.current = null;
+    setStatus({ state: 'idle' });
+  };
+
+  const run = async (pw = password, flatten = flattenPages) => {
     if (files.length === 0) return;
+    abortRef.current?.abort();
+    const controller = new AbortController();
+    abortRef.current = controller;
+    const isCurrent = () => abortRef.current === controller;
     setPassword(pw);
-    void task.run({
-      files: files.map((file) => ({ file, password: files.length === 1 ? pw : undefined })),
-      level,
-    });
+
+    if (!flatten) {
+      setStatus({
+        state: 'running',
+        label: files.length > 1 ? `Compressing ${files.length} PDFs…` : 'Compressing PDF…',
+        progress: null,
+      });
+      try {
+        const result = await runWorkerJob<CompressJob, BatchCompressResult, number>(
+          createWorker,
+          {
+            kind: 'optimize',
+            files: files.map((file) => ({ file, password: files.length === 1 ? pw : undefined })),
+            level,
+          },
+          {
+            signal: controller.signal,
+            onProgress: (p) => {
+              if (isCurrent()) {
+                setStatus({
+                  state: 'running',
+                  label:
+                    files.length > 1 ? `Compressing ${files.length} PDFs…` : 'Compressing PDF…',
+                  progress: p,
+                });
+              }
+            },
+          },
+        );
+        if (isCurrent()) {
+          abortRef.current = null;
+          setStatus({ state: 'done', result });
+        }
+      } catch (e) {
+        if (e instanceof JobCancelledError || !isCurrent()) return;
+        abortRef.current = null;
+        setStatus({
+          state: 'error',
+          message: e instanceof Error && e.message ? e.message : 'Compression failed.',
+        });
+      }
+      return;
+    }
+
+    // Rasterize / "Flatten pages" mode: renders pages via pdf.js, builds compressed PDF in worker.
+    const preset = RASTER_LEVELS[level];
+    const rasterInputs: RasterCompressInput[] = [];
+    try {
+      for (const [idx, file] of files.entries()) {
+        try {
+          const pages = await renderPdfPages(file, {
+            maxWidth: preset.maxWidth,
+            quality: preset.quality,
+            password: files.length === 1 ? pw : undefined,
+            signal: controller.signal,
+            onProgress: (p) => {
+              if (isCurrent()) {
+                setStatus({
+                  state: 'running',
+                  label: `Flattening ${files.length > 1 ? `PDF ${idx + 1}/${files.length}` : 'pages'}…`,
+                  progress: ((idx + p) / files.length) * 0.85,
+                });
+              }
+            },
+          });
+          rasterInputs.push({ fileName: file.name, beforeBytes: file.size, pages });
+        } catch (e) {
+          if (e instanceof PreviewPasswordError) {
+            if (files.length === 1 && isCurrent()) {
+              abortRef.current = null;
+              setStatus({
+                state: 'done',
+                result: {
+                  items: [
+                    { kind: 'needs-password', fileName: file.name, wrongPassword: e.wrongPassword },
+                  ],
+                  needsPassword: {
+                    kind: 'needs-password',
+                    index: 0,
+                    wrongPassword: e.wrongPassword,
+                  },
+                },
+              });
+              return;
+            }
+            throw e;
+          }
+          throw e;
+        }
+      }
+
+      const transfer: Transferable[] = [];
+      for (const item of rasterInputs) {
+        for (const page of item.pages) transfer.push(page.jpeg.buffer);
+      }
+
+      if (isCurrent()) {
+        setStatus({ state: 'running', label: 'Saving PDF…', progress: 0.9 });
+      }
+      const result = await runWorkerJob<CompressJob, BatchCompressResult, number>(
+        createWorker,
+        { kind: 'rasterize', files: rasterInputs },
+        {
+          signal: controller.signal,
+          transfer,
+          onProgress: (p) => {
+            if (isCurrent()) {
+              setStatus({ state: 'running', label: 'Saving PDF…', progress: 0.85 + p * 0.15 });
+            }
+          },
+        },
+      );
+      if (isCurrent()) {
+        abortRef.current = null;
+        setStatus({ state: 'done', result });
+      }
+    } catch (e) {
+      if (e instanceof JobCancelledError || controller.signal.aborted || !isCurrent()) return;
+      abortRef.current = null;
+      setStatus({
+        state: 'error',
+        message: e instanceof Error && e.message ? e.message : 'Compression failed.',
+      });
+    }
   };
 
   const result = status.state === 'done' ? status.result : null;
-  const recordedBatchRef = useRef<WeakSet<Blob>>(new WeakSet());
 
   useEffect(() => {
     if (!result || files.length <= 1) return;
@@ -60,11 +214,32 @@ export default function PdfCompressTool() {
   const singleItem = result && result.items.length === 1 ? result.items[0] : null;
   const needsPw = result?.needsPassword;
 
+  const canSuggestFlatten =
+    !!singleFile &&
+    singleItem &&
+    (singleItem.kind === 'compact' ||
+      (singleItem.kind === 'done' &&
+        percentSaved(singleFile.size, singleItem.blob.size) < 15 &&
+        singleItem.blob.size >= 512 * 1024)) &&
+    !singleItem.flattened;
+
+  const singleDoneSubtitle = (
+    item: Extract<typeof singleItem, { kind: 'done' }>,
+    sizeBefore: number,
+  ) => {
+    const sizes = `${formatBytes(sizeBefore)} → ${formatBytes(item.blob.size)}`;
+    if (item.flattened && item.pageCount) return `${sizes} · Flattened ${item.pageCount} pages`;
+    if (item.stats.recompressed > 0) {
+      return `${sizes} · ${item.stats.recompressed} of ${item.stats.images} images compressed`;
+    }
+    return `${sizes} · Optimized PDF streams & structure`;
+  };
+
   return (
     <div className="flex flex-col gap-5">
       <p className="text-sm text-zinc-600 dark:text-zinc-400">
-        Works best on scanned documents and PDFs with photos. Text-only PDFs are already small. Pick
-        one or multiple PDFs to batch compress.
+        Compresses photos, lossless raster images, and bloated PDF streams while keeping text crisp.
+        Turn on page flattening for vector-heavy or stubborn PDFs.
       </p>
 
       <FileDrop
@@ -72,7 +247,7 @@ export default function PdfCompressTool() {
         onChange={(next) => {
           setFiles(next);
           setPassword(undefined);
-          task.reset();
+          reset();
         }}
         multiple
         accept={PDF_ACCEPT}
@@ -93,20 +268,29 @@ export default function PdfCompressTool() {
               value={level}
               onChange={(l) => {
                 setLevel(l);
-                if (status.state !== 'done' || !status.result.needsPassword) task.reset();
+                if (!needsPw) reset();
               }}
               disabled={busy}
             />
           </div>
 
-          {busy ? (
-            <JobProgress
-              label={files.length > 1 ? `Compressing ${files.length} PDFs…` : 'Compressing images…'}
-              value={status.state === 'running' ? status.progress : null}
-              onCancel={task.cancel}
+          <Card>
+            <Toggle
+              checked={flattenPages}
+              disabled={busy}
+              onChange={(v) => {
+                setFlattenPages(v);
+                if (!needsPw) reset();
+              }}
+              label="Flatten pages as images"
+              hint="Rebuilds each page as a compressed image for minimum file size (text becomes non-selectable)"
             />
+          </Card>
+
+          {busy ? (
+            <JobProgress label={status.label} value={status.progress} onCancel={cancel} />
           ) : !needsPw ? (
-            <Button block icon="file-download-outline" onClick={() => run()}>
+            <Button block icon="file-download-outline" onClick={() => void run()}>
               {files.length > 1 ? `Compress ${files.length} PDFs` : 'Compress'}
             </Button>
           ) : null}
@@ -118,26 +302,60 @@ export default function PdfCompressTool() {
           key={String(needsPw.wrongPassword)}
           fileName={singleFile.name}
           wrongPassword={needsPw.wrongPassword}
-          onSubmit={(pw) => run(pw)}
+          onSubmit={(pw) => void run(pw)}
         />
       ) : null}
 
       {singleFile && singleItem?.kind === 'done' ? (
         <DownloadCard
           title={`${percentSaved(singleFile.size, singleItem.blob.size)}% smaller`}
-          subtitle={`${formatBytes(singleFile.size)} → ${formatBytes(singleItem.blob.size)} · ${singleItem.stats.recompressed} of ${singleItem.stats.images} images compressed`}
+          subtitle={singleDoneSubtitle(singleItem, singleFile.size)}
           blob={singleItem.blob}
           name={`${baseName(singleFile.name)}-compressed.pdf`}
-        />
+        >
+          {canSuggestFlatten ? (
+            <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
+              <p className="text-xs text-zinc-500 dark:text-zinc-400">
+                Still large? Flattening pages can shrink dense vectors or fonts much further.
+              </p>
+              <Button
+                variant="secondary"
+                size="sm"
+                onClick={() => {
+                  setFlattenPages(true);
+                  void run(password, true);
+                }}
+              >
+                Flatten pages
+              </Button>
+            </div>
+          ) : null}
+        </DownloadCard>
       ) : null}
 
       {singleFile && singleItem?.kind === 'compact' ? (
-        <Card aria-live="polite">
+        <Card aria-live="polite" className="flex flex-col gap-3">
           <p className="text-sm">
-            {singleItem.stats.images === 0
-              ? 'This PDF has no photos we can compress. It’s likely text or vector graphics, which are already compact.'
-              : 'Could not make this PDF smaller at this level. Try “Strong”.'}
+            {singleItem.flattened
+              ? 'Flattening pages did not shrink this PDF further at this level. Try “Strong”.'
+              : singleItem.stats.images === 0
+                ? 'This PDF has no raster photos and its streams are already compact.'
+                : 'Could not make this PDF smaller at this level. Try “Strong” or flatten pages.'}
           </p>
+          {!singleItem.flattened ? (
+            <div>
+              <Button
+                variant="secondary"
+                size="sm"
+                onClick={() => {
+                  setFlattenPages(true);
+                  void run(password, true);
+                }}
+              >
+                Flatten pages as images
+              </Button>
+            </div>
+          ) : null}
         </Card>
       ) : null}
 

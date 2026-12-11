@@ -1,4 +1,3 @@
-import { File, Paths } from 'expo-file-system';
 import { getVideoMetaData, Video } from 'react-native-compressor';
 
 import {
@@ -8,14 +7,13 @@ import {
   fileSize,
   IMAGE_MIME,
   toFileUri,
-  toJpeg,
   transformImage,
   VIDEO_MIME,
   writeOutput,
   type OutputFile,
   type TransformImageResult,
 } from '@/core/media';
-import { loadPdf, PDF_MIME, PDFArray, PDFDict, PDFName, PDFNumber, PDFRawStream } from '@/core/pdf';
+import { flattenPdfFile, optimizePdfFile, PDF_MIME, RASTER_TARGET_PASSES } from '@/core/pdf';
 import { PDF_TARGET_PASSES, type TargetKind } from '@everything/media/compress-target';
 
 export type TargetCompressInput = {
@@ -57,24 +55,6 @@ const IMAGE_EDGE_STEPS = [2048, 1600, 1280, 960, 720, 480, 320, 240] as const;
 const IMAGE_BINARY_ITERS = 5;
 
 const PDF_PASSES = PDF_TARGET_PASSES;
-
-const PDF_NAMES = {
-  Subtype: PDFName.of('Subtype'),
-  Image: PDFName.of('Image'),
-  Filter: PDFName.of('Filter'),
-  DCTDecode: PDFName.of('DCTDecode'),
-  Width: PDFName.of('Width'),
-  Height: PDFName.of('Height'),
-  ColorSpace: PDFName.of('ColorSpace'),
-  BitsPerComponent: PDFName.of('BitsPerComponent'),
-  DecodeParms: PDFName.of('DecodeParms'),
-  Decode: PDFName.of('Decode'),
-  ImageMask: PDFName.of('ImageMask'),
-  DeviceRGB: PDFName.of('DeviceRGB'),
-  DeviceCMYK: PDFName.of('DeviceCMYK'),
-  ICCBased: PDFName.of('ICCBased'),
-  N: PDFName.of('N'),
-};
 
 function checkCancelled(signal: CancelSignal): void {
   if (signal.cancelled) throw new CancelledError();
@@ -233,31 +213,6 @@ async function compressImageToTarget(
   }
 }
 
-function isCmyk(d: PDFDict): boolean {
-  const cs = d.lookup(PDF_NAMES.ColorSpace);
-  if (cs === PDF_NAMES.DeviceCMYK) return true;
-  if (cs instanceof PDFArray && cs.lookup(0) === PDF_NAMES.ICCBased) {
-    const icc = cs.lookup(1);
-    const n = icc && 'dict' in icc ? (icc as PDFRawStream).dict.lookup(PDF_NAMES.N) : undefined;
-    return n instanceof PDFNumber && n.asNumber() === 4;
-  }
-  return false;
-}
-
-function isSafeJpegImage(stream: PDFRawStream): boolean {
-  const d = stream.dict;
-  if (d.lookup(PDF_NAMES.Subtype) !== PDF_NAMES.Image) return false;
-  if (d.has(PDF_NAMES.ImageMask) || d.has(PDF_NAMES.Decode)) return false;
-
-  const filter = d.lookup(PDF_NAMES.Filter);
-  const isDct =
-    filter === PDF_NAMES.DCTDecode ||
-    (filter instanceof PDFArray && filter.size() === 1 && filter.lookup(0) === PDF_NAMES.DCTDecode);
-  if (!isDct) return false;
-
-  return !isCmyk(d);
-}
-
 async function compressPdfToTarget(
   input: TargetCompressInput,
   targetBytes: number,
@@ -265,106 +220,59 @@ async function compressPdfToTarget(
   signal: CancelSignal,
 ): Promise<TargetCompressResult> {
   let bestBytes: Uint8Array | null = null;
-  let hadSafeJpegs = false;
+  let flattenedBest = false;
 
   for (const [passIdx, pass] of PDF_PASSES.entries()) {
     checkCancelled(signal);
-    const doc = await loadPdf(input.uri);
-    const candidates = doc.context
-      .enumerateIndirectObjects()
-      .filter(
-        (entry): entry is [(typeof entry)[0], PDFRawStream] =>
-          entry[1] instanceof PDFRawStream && isSafeJpegImage(entry[1]),
-      );
+    const { bytes, stats } = await optimizePdfFile(input.uri, pass, (f) =>
+      onProgress(((passIdx + f) / PDF_PASSES.length) * 0.5),
+    );
+    checkCancelled(signal);
 
-    if (candidates.length === 0) {
-      const saved = await doc.save({ useObjectStreams: true });
+    if (!bestBytes || bytes.length < bestBytes.length) bestBytes = bytes;
+    if (bytes.length <= targetBytes) {
       onProgress(1);
-      if (saved.length < input.size) {
-        const output = await writeOutput(`${baseName(input.name)}-compressed.pdf`, saved);
-        const hitTarget = output.size <= targetBytes;
-        return {
-          output,
-          mimeType: PDF_MIME,
-          beforeBytes: input.size,
-          afterBytes: output.size,
-          targetBytes,
-          hitTarget,
-          note: hitTarget
-            ? undefined
-            : 'This PDF has no recompressible JPEG photos — text, vector graphics, or non-JPEG content kept it above the target.',
-        };
-      }
+      const output = await writeOutput(`${baseName(input.name)}-compressed.pdf`, bytes);
       return {
-        output: null,
+        output,
         mimeType: PDF_MIME,
         beforeBytes: input.size,
-        afterBytes: input.size,
+        afterBytes: output.size,
         targetBytes,
-        hitTarget: false,
-        note: 'This PDF has no recompressible JPEG photos — text, vector graphics, or non-JPEG content keep it at its current size.',
+        hitTarget: true,
       };
     }
 
-    hadSafeJpegs = true;
-    let recompressed = 0;
+    if (stats.images === 0) break;
+  }
 
-    for (const [i, [, stream]] of candidates.entries()) {
-      checkCancelled(signal);
-      const temp = new File(Paths.cache, `pdf-target-${Date.now().toString(36)}-${i}.jpg`);
-      let jpegUri: string | null = null;
-      try {
-        const width = stream.dict.lookup(PDF_NAMES.Width, PDFNumber).asNumber();
-        const height = stream.dict.lookup(PDF_NAMES.Height, PDFNumber).asNumber();
-        const original = stream.getContents();
+  // Fallback to page rasterization when structural + image optimization cannot reach targetBytes.
+  for (const [passIdx, pass] of RASTER_TARGET_PASSES.entries()) {
+    checkCancelled(signal);
+    const { bytes } = await flattenPdfFile(
+      input.uri,
+      pass,
+      (f) => onProgress(0.5 + ((passIdx + f) / RASTER_TARGET_PASSES.length) * 0.5),
+      () => signal.cancelled,
+    );
+    checkCancelled(signal);
 
-        await temp.write(original);
-        const jpeg = await toJpeg(temp.uri, {
-          width,
-          height,
-          maxEdge: pass.maxEdge,
-          quality: pass.quality,
-        });
-        jpegUri = jpeg.uri;
-        const smaller = await new File(jpeg.uri).bytes();
-
-        if (smaller.length < original.length * 0.95) {
-          stream.updateContents(smaller);
-          stream.dict.set(PDF_NAMES.Width, PDFNumber.of(jpeg.width));
-          stream.dict.set(PDF_NAMES.Height, PDFNumber.of(jpeg.height));
-          stream.dict.set(PDF_NAMES.ColorSpace, PDF_NAMES.DeviceRGB);
-          stream.dict.set(PDF_NAMES.BitsPerComponent, PDFNumber.of(8));
-          stream.dict.set(PDF_NAMES.Filter, PDF_NAMES.DCTDecode);
-          stream.dict.delete(PDF_NAMES.DecodeParms);
-          recompressed++;
-        }
-      } catch (e) {
-        if (e instanceof CancelledError) throw e;
-        // Leave streams the device cannot decode untouched.
-      } finally {
-        deleteFile(temp.uri);
-        if (jpegUri) deleteFile(jpegUri);
-      }
-      onProgress((passIdx + (i + 1) / candidates.length) / PDF_PASSES.length);
+    if (!bestBytes || bytes.length < bestBytes.length) {
+      bestBytes = bytes;
+      flattenedBest = true;
     }
-
-    if (recompressed > 0 || !bestBytes) {
-      const saved = await doc.save({ useObjectStreams: true });
-      if (!bestBytes || saved.length < bestBytes.length) {
-        bestBytes = saved;
-      }
-      if (saved.length <= targetBytes) {
-        onProgress(1);
-        const output = await writeOutput(`${baseName(input.name)}-compressed.pdf`, saved);
-        return {
-          output,
-          mimeType: PDF_MIME,
-          beforeBytes: input.size,
-          afterBytes: output.size,
-          targetBytes,
-          hitTarget: true,
-        };
-      }
+    if (bytes.length <= targetBytes) {
+      onProgress(1);
+      const output = await writeOutput(`${baseName(input.name)}-compressed.pdf`, bytes);
+      return {
+        output,
+        mimeType: PDF_MIME,
+        beforeBytes: input.size,
+        afterBytes: output.size,
+        targetBytes,
+        hitTarget: true,
+        note: 'Flattened pages as images to fit under your target size.',
+      };
     }
   }
 
@@ -378,7 +286,9 @@ async function compressPdfToTarget(
       afterBytes: output.size,
       targetBytes,
       hitTarget: false,
-      note: 'Embedded JPEG photos were compressed as far as practical, but non-JPEG images, fonts, or text content kept the PDF above your target.',
+      note: flattenedBest
+        ? 'Flattened pages as images for maximum reduction, though the file stays above your target.'
+        : 'Embedded images and streams were compressed as far as practical, but the PDF remains above your target.',
     };
   }
 
@@ -389,9 +299,7 @@ async function compressPdfToTarget(
     afterBytes: input.size,
     targetBytes,
     hitTarget: false,
-    note: hadSafeJpegs
-      ? 'Could not shrink this PDF further — non-JPEG images, fonts, or text content keep it larger than the target.'
-      : 'This PDF has no recompressible JPEG photos — text, vector graphics, or non-JPEG content keep it at its current size.',
+    note: 'Could not shrink this PDF further — content streams, fonts, or images keep it above your target.',
   };
 }
 
