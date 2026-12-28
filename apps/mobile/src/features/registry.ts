@@ -47,6 +47,7 @@ import { manifest as pdfToText } from './pdf-to-text';
 import { manifest as pdfViewer } from './pdf-viewer';
 import { manifest as qrCode } from './qr-code';
 import { manifest as sheetViewer } from './sheet-viewer';
+import { manifest as textCompare } from './text-compare';
 import { manifest as textToPdf } from './text-to-pdf';
 import { manifest as unitConvert } from './unit-convert';
 import { manifest as textTools } from './text-tools';
@@ -73,6 +74,7 @@ export const TOOLS: readonly ToolManifest[] = [
   zipTools,
   fileEncrypt,
   textTools,
+  textCompare,
   videoCompress,
   videoTrim,
   videoMerge,

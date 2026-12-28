@@ -54,6 +54,7 @@ export const webTools = {
   'pdf-viewer': lazy(() => import('./pdf-viewer')),
   'qr-code': lazy(() => import('./qr-code')),
   'sheet-viewer': lazy(() => import('./sheet-viewer')),
+  'text-compare': lazy(() => import('./text-compare')),
   'text-to-pdf': lazy(() => import('./text-to-pdf')),
   'text-tools': lazy(() => import('./text-tools')),
   'unit-convert': lazy(() => import('./unit-convert')),
