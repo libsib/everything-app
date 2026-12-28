@@ -4,7 +4,7 @@
 
 # Everything
 
-A minimal, privacy-first toolbox: video, PDF, image, and audio tools that run **entirely on your device**, with no uploads and no accounts. It comes as an Android app (`apps/mobile`) and a website (`apps/web`), where 41 of the 44 tools run right in the browser. Both share their logic through `packages/*`.
+A minimal, privacy-first toolbox: video, PDF, image, and audio tools that run **entirely on your device**, with no uploads and no accounts. It comes as an Android app (`apps/mobile`) and a website (`apps/web`), where 55 of the 58 tools run right in the browser. Both share their logic through `packages/*`.
 
 Built with:
 
@@ -12,7 +12,7 @@ Built with:
 - **Website:** React 19, Vite, TanStack Router, ffmpeg.wasm.
 - **Shared:** TypeScript, bun workspaces.
 
-Current version: **0.12.0** · **[Download Android APK (Releases)](https://github.com/libsib/everything-app/releases/latest)**
+Current version: **0.13.0** · **[Download Android APK (Releases)](https://github.com/libsib/everything-app/releases/latest)**
 
 ---
 
@@ -39,6 +39,7 @@ Current version: **0.12.0** · **[Download Android APK (Releases)](https://githu
 | Utility | **Unit converter**           | 12 categories incl. data size and cooking units — offline.                                                                                                                                               | pure TS                                                                         |
 | Utility | **Calculators**              | EMI / loan (with yearly breakdown), GST add/remove with CGST/SGST, percentage, age and bill split — offline, ₹ formatting.                                                                               | pure TS                                                                         |
 | Utility | **Text tools**               | Word/char counter, case converter, Base64/URL encode, SHA/MD5 of text or files, password & passphrase generator.                                                                                         | `expo-crypto`                                                                   |
+| Utility | **Compare text**             | Check if two texts are the same; line diff with changed words highlighted, ignore case / spaces.                                                                                                         | pure TS (Myers diff)                                                            |
 | Utility | **Encrypt / decrypt**        | Lock any file or text with a password or a reusable key file. Pick AES-256-GCM, ChaCha20-Poly1305 or XChaCha20-Poly1305; decrypt restores the original file name. Tamper-proof, fully on-device.         | `@noble/ciphers` + local Expo module (native scrypt & AEAD on Android)          |
 | Any     | **Compress anything**        | Pick any file (or a gallery photo/video) → opens the matching compressor with the file loaded.                                                                                                           | Routes to the tools below                                                       |
 | Any     | **Compress to size**         | Shrink a video, PDF or image to fit under a target MB/KB — picks the settings for you.                                                                                                                   | Wraps the compress tools                                                        |
